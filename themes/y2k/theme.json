@@ -42,14 +42,14 @@
       "label": "Enter the booth",
       "action": "camera",
       "anchor": [
-        0.25,
-        13.4,
-        -4.0
+        4.5,
+        16.9,
+        -4.1
       ],
       "anchorPortrait": [
-        0.25,
-        13.4,
-        -4.0
+        4.5,
+        16.9,
+        -4.1
       ]
     },
     {

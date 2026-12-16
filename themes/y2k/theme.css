@@ -73,6 +73,11 @@ html[data-theme='y2k'] .tag[data-kind='callout'] .tag-face {
   text-shadow: 0 1px 0 rgb(255 255 255 / 0.6);
 }
 html[data-theme='y2k'] .tag-sub { font-family: var(--f-lcd); font-size: 0.95rem; letter-spacing: 0.06em; opacity: 0.8; }
+@media (max-width: 40rem) {
+  html[data-theme='y2k'] .hotspot .tag-face { padding: 0.45rem 0.9rem; }
+  html[data-theme='y2k'] .hotspot[data-kind='callout'] .tag-face { padding: 0.3rem 0.7rem; }
+  html[data-theme='y2k'] .hotspot .tag-sub { font-size: 0.75rem; }
+}
 
 /* ---- Caption ------------------------------------------------------------- */
 

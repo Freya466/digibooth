@@ -138,6 +138,15 @@
 .hotspot .tag-face { box-shadow: 0 0.6rem 1.2rem -0.6rem rgb(0 0 0 / 0.25); }
 .hotspot[data-kind='callout'] { --depth: 4px; }
 .hotspot[data-kind='callout'] .tag-face { padding: 0.5rem 0.9rem; font-size: 0.95rem; text-align: left; }
+/* Phones: smaller tags, so the room is not crowded; the tap area stays full size. */
+@media (max-width: 40rem) {
+  .hotspot { --depth: 4px; }
+  .hotspot .tag-face { min-height: 0; padding: 0.45rem 0.85rem; font-size: 0.85rem; }
+  .hotspot[data-kind='callout'] { --depth: 3px; }
+  .hotspot[data-kind='callout'] .tag-face { padding: 0.3rem 0.6rem; font-size: 0.78rem; }
+  .hotspot .tag-sub { font-size: 0.6rem; }
+  .hotspot::after { content: ''; position: absolute; inset: -0.5rem -0.25rem; }
+}
 .tag-sub {
   display: block;
   font-family: var(--f-body);
