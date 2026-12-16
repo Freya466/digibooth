@@ -204,7 +204,7 @@
   .stage-frame.entering, .paper-stage.entering { transform: none; }
 }
 
-: a page curling up from the corner ------------------ */
+/* ---- Theme switcher: a page curling up from the corner ------------------ */
 
 .curl {
   position: absolute;
