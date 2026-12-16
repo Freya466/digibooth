@@ -60,6 +60,22 @@ const chromeFill = (ctx, x0, x1) => {
   return gr;
 };
 
+const leopard = (ctx, x0, y0, w, h, n, seed, scale = 1) => {
+  const r = rng(seed * 7919 + 1); for (let i = 0; i < 4; i++) r();   // small seeds start with tiny values
+  for (let i = 0; i < n; i++) {
+    const x = x0 + r() * w, y = y0 + r() * h, s = (5 + r() * 6) * scale;
+    ctx.fillStyle = '#3a2a22'; ctx.beginPath(); ctx.ellipse(x, y, s * 1.3, s, r() * 3, 0, 7); ctx.fill();
+    ctx.fillStyle = '#c08a50'; ctx.beginPath(); ctx.ellipse(x, y, s * 0.6, s * 0.45, r() * 3, 0, 7); ctx.fill();
+  }
+};
+const holoDisc = (g, x, y, R) => {
+  const gr = g.createConicGradient ? g.createConicGradient(0.6, x, y) : null;
+  if (gr) ['#e8ecf5', '#ff9fd0', '#9fe4ff', '#fff2a8', '#c9b0ff', '#e8ecf5'].forEach((c, i, a) => gr.addColorStop(i / (a.length - 1), c));
+  g.fillStyle = gr || '#e8ecf5'; g.beginPath(); g.arc(x, y, R, 0, 7); g.arc(x, y, R * 0.17, 0, 7, true); g.fill('evenodd');
+  g.lineWidth = 2.5; g.strokeStyle = '#9aa3b5'; g.beginPath(); g.arc(x, y, R, 0, 7); g.stroke();
+  g.strokeStyle = 'rgba(255,255,255,0.85)'; g.beginPath(); g.arc(x, y, R * 0.55, 0, 7); g.stroke();
+};
+
 // ---- frames -------------------------------------------------------------------------------------------------------
 export const frames = [
   {
@@ -138,6 +154,29 @@ export const frames = [
       }
     },
   },
+  {
+    id: 'leopard',
+    name: 'Leopard & stars',
+    colors: { paper: '#f2d9b5', ink: '#3a2a22', muted: '#8a5a3a' },
+    under(ctx, { width, height }) {
+      ctx.fillStyle = '#e8c79a'; ctx.fillRect(0, 0, width, height);
+      leopard(ctx, 0, 0, width, height, Math.round((width * height) / 5200), 21, width / 600);
+    },
+    over(ctx, { slots, width, footerTop }) {
+      for (const s of slots) {
+        ctx.lineWidth = 14; ctx.strokeStyle = '#ff7fbf';
+        ctx.beginPath(); ctx.roundRect(s.x - 7, s.y - 7, s.w + 14, s.h + 14, 14); ctx.stroke();
+        ctx.lineWidth = 4; ctx.strokeStyle = '#ffffff';
+        ctx.beginPath(); ctx.roundRect(s.x - 1, s.y - 1, s.w + 2, s.h + 2, 10); ctx.stroke();
+      }
+      ctx.fillStyle = 'rgba(255,255,255,0.82)'; ctx.fillRect(0, footerTop + 8, width, 1e4);   // a calm footer for the watermark
+      const r = rng(9);
+      slots.forEach((s, i) => {
+        const [x, y] = i % 2 ? [s.x + s.w + 2, s.y + 8] : [s.x - 2, s.y + s.h - 8];
+        starPath(ctx, x, y, 26 + r() * 10, 0.45, r()); jelly(ctx, i % 2 ? '#b9ebff' : '#ff8cc6', i % 2 ? '#3d9fd6' : '#d92f86', { y: y - 30, h: 60 });
+      });
+    },
+  },
 ];
 
 // ---- stickers (each draws into a box 100 units tall, 100 × aspect wide) -------------------------------------------
@@ -210,6 +249,117 @@ export const stickers = [
       ['#ff5f57', '#febc2e', '#28c840'].forEach((c, k) => { g.fillStyle = c; g.beginPath(); g.arc(17 + k * 13, 18.5, 4.2, 0, 7); g.fill(); });
       g.fillStyle = NAVY; g.font = `20px ${LCD}`; g.textAlign = 'left'; g.textBaseline = 'middle';
       g.fillText('note to self:', 16, 50); g.fillText('be kind to yourself <3', 16, 72, w - 24);
+    },
+  },
+  { id: 'y2003', name: '2003', ...bubbleWord('2003', ['#ffffff', '#d4dbe8', '#9aa3b5', '#eef1f6'], '#5a6390', 2.5) },
+  { id: 'cutie', name: 'cutie', ...bubbleWord('cutie', ['#ffe1f0', '#ff8cc6', '#e0388f'], '#b81f6e', 2.6) },
+  {
+    id: 'leopard-star', name: 'Leopard star',
+    draw(g) {
+      starPath(g, 50, 53, 46, 0.46, 0.15); g.save(); g.clip(); g.fillStyle = '#e8c79a'; g.fillRect(0, 0, 100, 100); leopard(g, 0, 0, 100, 100, 70, 4, 0.45); g.restore();
+      starPath(g, 50, 53, 46, 0.46, 0.15); g.lineWidth = 5; g.strokeStyle = '#ff4fa3'; g.stroke(); shine(g, 38, 36, 8, 4);
+    },
+  },
+  {
+    id: 'zebra-star', name: 'Zebra star',
+    draw(g) {
+      starPath(g, 50, 53, 46, 0.46, -0.2); g.save(); g.clip(); g.fillStyle = '#ffd1e8'; g.fillRect(0, 0, 100, 100);
+      g.strokeStyle = '#1b1f3a'; g.lineCap = 'round';
+      for (let i = -1; i < 8; i++) { g.lineWidth = 3 + (i & 1) * 2.5; g.beginPath(); g.moveTo(i * 15, 0); g.bezierCurveTo(i * 15 + 14, 30, i * 15 - 8, 60, i * 15 + 10, 100); g.stroke(); }
+      g.restore(); starPath(g, 50, 53, 46, 0.46, -0.2); g.lineWidth = 4; g.strokeStyle = '#1b1f3a'; g.stroke();
+    },
+  },
+  { id: 'cd', name: 'CD', draw(g) { holoDisc(g, 50, 50, 45); shine(g, 32, 30, 10, 4, -0.7); } },
+  {
+    id: 'disco', name: 'Disco ball', aspect: 0.9,
+    draw(g) {
+      g.fillStyle = '#9aa3b5'; g.fillRect(41, 2, 8, 9);
+      g.save(); g.beginPath(); g.arc(45, 55, 42, 0, 7); g.clip();
+      const r = rng(8), cols = ['#f4f6fa', '#c9cfdb', '#9aa3b5', '#ffffff', '#ffd1ea', '#cdeeff'];
+      for (let y = 10; y < 100; y += 9) for (let x = 0; x < 90; x += 9) { g.fillStyle = cols[Math.floor(r() * cols.length)]; g.fillRect(x + 0.8, y + 0.8, 7.4, 7.4); }
+      const sh = g.createRadialGradient(32, 40, 4, 45, 55, 44); sh.addColorStop(0, 'rgba(255,255,255,0.4)'); sh.addColorStop(1, 'rgba(60,60,100,0.35)');
+      g.fillStyle = sh; g.fillRect(0, 10, 90, 90); g.restore();
+      g.lineWidth = 2.5; g.strokeStyle = '#6a7389'; g.beginPath(); g.arc(45, 55, 42, 0, 7); g.stroke();
+      g.fillStyle = '#ffffff'; for (const [x, y, k] of [[28, 38, 10], [62, 72, 7]]) { g.beginPath(); g.moveTo(x, y - k); g.quadraticCurveTo(x, y, x + k, y); g.quadraticCurveTo(x, y, x, y + k); g.quadraticCurveTo(x, y, x - k, y); g.quadraticCurveTo(x, y, x, y - k); g.fill(); }
+    },
+  },
+  {
+    id: 'digicam', name: 'Digicam', aspect: 1.45,
+    draw(g) {
+      g.beginPath(); g.roundRect(5, 20, 135, 72, 14); g.fillStyle = chromeFill(g, 5, 140); g.fill(); g.lineWidth = 3; g.strokeStyle = '#6a7389'; g.stroke();
+      g.fillStyle = '#c9cfdb'; g.beginPath(); g.roundRect(96, 10, 28, 12, 4); g.fill(); g.stroke();
+      g.fillStyle = '#8a92a6'; g.beginPath(); g.arc(82, 56, 27, 0, 7); g.fill(); g.stroke();
+      g.fillStyle = '#22263a'; g.beginPath(); g.arc(82, 56, 17, 0, 7); g.fill();
+      g.fillStyle = 'rgba(160,220,255,0.8)'; g.beginPath(); g.arc(76, 50, 5, 0, 7); g.fill();
+      g.fillStyle = '#ffffff'; g.beginPath(); g.roundRect(18, 32, 26, 14, 3); g.fill(); g.stroke();
+      g.fillStyle = '#ff4fa3'; g.beginPath(); g.arc(126, 36, 4, 0, 7); g.fill();
+      g.fillStyle = '#5a6390'; g.font = `13px ${LCD}`; g.textAlign = 'left'; g.fillText('3.2 MP', 16, 82);
+    },
+  },
+  {
+    id: 'pet', name: 'Pocket pet', aspect: 0.85,
+    draw(g) {
+      g.strokeStyle = '#9aa3b5'; g.lineWidth = 3; g.beginPath(); g.arc(42, 12, 8, 0, 7); g.stroke();
+      g.beginPath(); g.ellipse(42, 58, 36, 40, 0, 0, 7); jelly(g, '#bff2df', '#3fae8c', { y: 18, h: 80 });
+      g.fillStyle = '#d8f7ff'; g.beginPath(); g.roundRect(23, 34, 38, 30, 6); g.fill(); g.lineWidth = 2; g.strokeStyle = '#3fae8c'; g.stroke();
+      g.fillStyle = '#1b1f3a'; const px = 3.4, pet = ['10001', '11111', '10101', '11111', '01110'];
+      pet.forEach((row, y) => [...row].forEach((b, x) => { if (b === '1') g.fillRect(33.5 + x * px, 40.5 + y * px, px, px); }));
+      g.fillStyle = '#ff4fa3'; for (const x of [28, 42, 56]) { g.beginPath(); g.arc(x, 80, 5, 0, 7); g.fill(); }
+      shine(g, 24, 28, 7, 4);
+    },
+  },
+  {
+    id: 'bottle-cap', name: 'Bottle cap',
+    draw(g) {
+      g.fillStyle = '#c9cfdb'; g.beginPath(); for (let k = 0; k < 42; k++) { const a = (k / 42) * Math.PI * 2, rr = k % 2 ? 42 : 47; g.lineTo(50 + Math.cos(a) * rr, 50 + Math.sin(a) * rr); } g.closePath(); g.fill();
+      g.lineWidth = 2; g.strokeStyle = '#8f98ad'; g.stroke();
+      g.fillStyle = '#ff4fa3'; g.beginPath(); g.arc(50, 50, 36, 0, 7); g.fill();
+      g.fillStyle = '#ffffff'; g.beginPath(); g.ellipse(50, 50, 30, 14, -0.15, 0, 7); g.fill();
+      g.fillStyle = '#e0388f'; g.font = `700 22px ${ROUND}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('fizz', 50, 50);
+      shine(g, 34, 26, 9, 4);
+    },
+  },
+  {
+    id: 'cherries', name: 'Cherries', aspect: 0.95,
+    draw(g) {
+      g.strokeStyle = '#2f8a4a'; g.lineWidth = 4; g.lineCap = 'round';
+      g.beginPath(); g.moveTo(30, 64); g.quadraticCurveTo(38, 30, 56, 10); g.moveTo(68, 62); g.quadraticCurveTo(64, 30, 56, 10); g.stroke();
+      g.fillStyle = '#5fc46f'; g.beginPath(); g.ellipse(68, 14, 14, 6, -0.4, 0, 7); g.fill();
+      for (const [x, y] of [[28, 72], [68, 70]]) { g.beginPath(); g.arc(x, y, 21, 0, 7); jelly(g, '#ff5a7a', '#c0123f', { y: y - 21, h: 42 }); shine(g, x - 7, y - 8, 6, 3.5); }
+    },
+  },
+  {
+    id: 'shades', name: 'Shades', aspect: 2.0,
+    draw(g) {
+      g.strokeStyle = '#eef1f6'; g.lineWidth = 6; g.beginPath(); g.moveTo(14, 38); g.lineTo(186, 38); g.stroke();
+      g.lineWidth = 3; g.strokeStyle = '#6a7389';
+      for (const x of [16, 104]) {
+        g.beginPath(); g.ellipse(x + 40, 56, 40, 30, 0, 0, 7);
+        const gr = g.createLinearGradient(0, 26, 0, 86); gr.addColorStop(0, '#ff8cc6'); gr.addColorStop(1, '#8a5bd6'); g.fillStyle = gr; g.fill(); g.stroke();
+        shine(g, x + 26, 44, 12, 5, -0.3);
+      }
+      g.beginPath(); g.moveTo(96, 46); g.quadraticCurveTo(100, 38, 104, 46); g.stroke();
+    },
+  },
+  {
+    id: 'pixel-heart', name: 'Pixel heart', aspect: 1.15,
+    draw(g) {
+      const px = 12.5, heart = ['011000110', '111101111', '111111111', '111111111', '011111110', '001111100', '000111000', '000010000'];
+      heart.forEach((row, y) => [...row].forEach((b, x) => { if (b === '1') { g.fillStyle = (x === 1 && y === 1) || (x === 2 && y === 1) ? '#ffffff' : y > 4 ? '#e0388f' : '#ff4fa3'; g.fillRect(1 + x * px, 1 + y * px, px, px); } }));
+    },
+  },
+  {
+    id: 'loading', name: 'Loading love', aspect: 2.4,
+    draw(g) {
+      const w = 236;
+      g.fillStyle = '#ffffff'; g.strokeStyle = NAVY; g.lineWidth = 3;
+      g.beginPath(); g.roundRect(3, 8, w, 84, 8); g.fill(); g.stroke();
+      const gr = g.createLinearGradient(0, 8, 0, 30); gr.addColorStop(0, '#d4efff'); gr.addColorStop(1, '#7fd6ff');
+      g.fillStyle = gr; g.beginPath(); g.roundRect(4.5, 9.5, w - 3, 21, [7, 7, 0, 0]); g.fill();
+      g.fillStyle = NAVY; g.fillRect(4.5, 30, w - 3, 2); g.font = `17px ${LCD}`; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillText('loading_love.exe', 12, 20);
+      g.strokeRect(14, 48, w - 26, 20);
+      for (let i = 0; i < 13; i++) { g.fillStyle = i % 2 ? '#ff8cc6' : '#ff4fa3'; g.fillRect(17 + i * 14.6, 51, 12, 14); }
+      g.fillStyle = NAVY; g.fillText('99% complete <3', 14, 81);
     },
   },
 ];

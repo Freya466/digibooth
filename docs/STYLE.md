@@ -177,6 +177,13 @@ Colour is the point here. Pink, lilac and baby blue lead, with chrome and glitte
 - The same base booth, re-dressed: chrome body, neon star sign "Digicam", holographic curtain, glowing pink and blue
   tubes, jelly buttons, stickers.
 - The room is the lilac glitter bedroom from the mockup. Props are cutouts with thickness.
+- **Floor:** a pastel pink-and-lilac checkerboard (from the mockup) with glitter, a fluffy pink heart rug, CDs, a
+  vinyl half out of its sleeve, made-up soda bottle caps ("fizz", "pop!", "yum"), butterfly clips and stars.
+- **Walls:** holographic CDs, chrome bubble "2003" and "xoxo 2003", leopard-print stars, taped photo strips and a
+  polaroid, besides the window, poster collage, bead curtain and butterfly.
+- **Props:** bed, nightstand + lava lamp, CD tower, a chrome boombox, a mirror disco ball, the shopping bag, the big
+  strip and a chrome star; on the desk a CRT, digicam, flip phone, keyboard, a pocket-pet keychain and a pink mini
+  photo printer. Board ideas for later decorations: an mp3 player, a cassette, a tiara, lip gloss.
 - Paper scene: `themes/y2k/paper.js`. Neon prints (sign stars, tubes, lava lamp, screens) glow in their own colour.
 - Entrance: tap the booth's curtain (caption in Fredoka under the booth). Hotspots: CCD Flash (the desk digicam), Overexposed Party (the big strip),
   Low Battery (the lava lamp), and Gallery (Coming soon) in the masthead.
@@ -185,9 +192,12 @@ Colour is the point here. Pink, lilac and baby blue lead, with chrome and glitte
 - **Theme filters:** CCD Flash, Overexposed Party, Low Battery. Default: Digicam.
 - **Frames** (`themes/y2k/decor.js`): Plain; Chrome bezel (brushed chrome, dark rounded bezels, a REC / battery /
   corner-bracket LCD overlay); Glitter stars (pink glitter paper, white borders, jelly stars); Retro window (lilac
-  pixel grid, each photo in an OS window titled photo_01.jpg…, pixel hearts).
+  pixel grid, each photo in an OS window titled photo_01.jpg…, pixel hearts); Leopard & stars (leopard print,
+  pink borders, jelly stars, a pale footer so the watermark reads).
 - **Stickers:** glossy pink and blue stars, a jelly heart, a sparkle, a butterfly, a pink flip phone, chrome bubble
-  words "cool" and "xoxo", an OS dialog "note to self: be kind to yourself <3".
+  words "cool" and "xoxo", an OS dialog "note to self: be kind to yourself <3"; plus "2003" and "cutie" bubble words,
+  leopard and zebra stars, a holographic CD, a disco ball, a silver digicam, a pocket pet, a "fizz" bottle cap,
+  cherries, pink shades, a pixel heart and a "loading_love.exe" progress window. Everything invented, no brands.
 - **Caption:** Fredoka 600 in hot pink. **Date:** a digicam stamp, orange LCD digits ('26 12 16) in the corner of
   the last photo.
 - **Sound:** digicam self-timer beeps, a digital shutter with a blip, an inkjet whir, a sparkly startup chime on

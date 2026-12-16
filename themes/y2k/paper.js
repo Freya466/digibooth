@@ -12,9 +12,12 @@
 //          glitter pink #ffb3d9 · neon blue #7fd6ff · baby blue #cfe3ff · ink navy #1b1f3a · shadow lilac #6c4f9e
 // LIGHT    key soft pink-white #fff0fa from the window (left), cool fill #d6e4ff, lilac shadows; neon prints glow.
 // LENS     fov 26, pitch 37, a wide sharp band on the booth, the desk and the bed, soft blur at the top and bottom.
-// GROUND   shaggy lilac carpet: soft washes, fluff flecks and glitter; CDs, stars and a strip printed into the page.
-// LAYOUT   back wall in three staggered panels (window + posters left, plain middle, bead curtain right), booth centre
-//          right, bed + nightstand + lava lamp + CD tower left, desk + CRT + digicam + flip phone right, a shopping
+// GROUND   a pastel pink-and-lilac checkerboard with glitter; a fluffy heart rug, CDs, vinyl, bottle caps, clips and
+//          stars printed into the page.
+// LAYOUT   back wall in three staggered panels (window + posters + strips left, CDs + "2003" middle, bead curtain,
+//          CDs and leopard stars right), booth centre
+//          right, bed + nightstand + lava lamp + CD tower + boombox left, desk + CRT + digicam + flip phone + keyboard +
+//          pet keychain + mini printer right, a disco ball, a heart rug, vinyl, bottle caps and clips, a shopping
 //          bag and a big photo strip at the front.
 // MOTION   rise nearest first, staggered; the curtain folds away on Enter.
 // TYPES    flat cards (walls, posters, props), prism folds (booth, bed, nightstand, desk), layered prints, glowing prints
@@ -98,17 +101,70 @@ export function build(H) {
     }, '#000', { depth: 0.2, lip: 0.3, shadow: 0.4 });
   };
 
+  // a holographic CD on a wall (cut layer + rainbow sheen + hole)
+  const cd = (P, x, y, R) => P.layer((g) => {
+    const disc = new Path2D(); disc.arc(x, y, R, 0, 7); disc.arc(x, y, R * 0.18, 0, 7, true);
+    g.save(); g.clip(disc, 'evenodd');
+    const gr = g.createConicGradient ? g.createConicGradient(0.6, x, y) : null;
+    if (gr) ['#dfe4ef', '#ff9fd0', '#9fe4ff', '#fff2a8', '#c9b0ff', '#dfe4ef'].forEach((c, i, a) => gr.addColorStop(i / (a.length - 1), c));
+    g.fillStyle = gr || '#dfe4ef'; g.fillRect(x - R, y - R, 2 * R, 2 * R);
+    g.strokeStyle = 'rgba(255,255,255,0.85)'; g.lineWidth = R * 0.06; g.beginPath(); g.arc(x, y, R * 0.55, 0, 7); g.stroke();
+    g.strokeStyle = 'rgba(120,128,150,0.6)'; g.lineWidth = R * 0.05; g.beginPath(); g.arc(x, y, R * 0.97, 0, 7); g.stroke();
+    g.restore();
+  }, '#000', { depth: 0.35, rim: 0.3 });
+  // a leopard-print star sticker: tan base, dark rosettes, a pink rim
+  const leopardStar = (P, x, y, R, rot = 0) => P.layer((g) => {
+    const st = starPath(x, y, R, rot), r = P2.rng(Math.round(x * 13 + y * 7));
+    g.save(); g.clip(st);
+    g.fillStyle = '#e8c79a'; g.fillRect(x - R, y - R, 2 * R, 2 * R);
+    for (let i = 0; i < 22; i++) {
+      const sx = x - R + r() * 2 * R, sy = y - R + r() * 2 * R, sr = R * (0.08 + r() * 0.06);
+      g.fillStyle = '#3a2a22'; g.beginPath(); g.ellipse(sx, sy, sr * 1.3, sr, r() * 3, 0, 7); g.fill();
+      g.fillStyle = '#c08a50'; g.beginPath(); g.ellipse(sx, sy, sr * 0.6, sr * 0.45, r() * 3, 0, 7); g.fill();
+    }
+    g.lineWidth = R * 0.16; g.strokeStyle = C.pink; g.stroke(st);
+    g.restore();
+  }, '#000', { depth: 0.4, rim: 0.3 });
+  // chrome bubble lettering (e.g. "2003"): a white outline, a navy rim, a chrome gradient and a shine
+  const bubbleText = (P, t, x, y, size, fill = ['#ffffff', '#c9cfdb', '#8f98ad', '#eef1f6']) => P.draw((g) => {
+    g.save(); g.translate(x, y); g.scale(1, -1);
+    g.font = `700 ${size}px ${ROUND}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
+    g.lineWidth = size * 0.22; g.strokeStyle = '#ffffff'; g.strokeText(t, 0, 0);
+    g.lineWidth = size * 0.08; g.strokeStyle = '#5a6390'; g.strokeText(t, 0, 0);
+    const gr = g.createLinearGradient(0, -size / 2, 0, size / 2); fill.forEach((c, i) => gr.addColorStop(i / (fill.length - 1), c));
+    g.fillStyle = gr; g.fillText(t, 0, 0);
+    g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(255,255,255,0.5)'; g.fillRect(-size * 3, -size * 0.38, size * 6, size * 0.16);
+    g.restore();
+  });
+
   // ---- the printed ground: shaggy lilac carpet ---------------------------------------------------------------------
   H.printGround(({ g, ppu, X, Z, rnd: r, washes }) => {
     washes([C.carpet, C.carpetC, C.carpet, mix(C.carpet, C.carpetB, 0.5)]);
-    for (let k = 0; k < 9000; k++) {   // fluff and glitter
-      const x = -90 + r() * 180, z = -45 + r() * 90, rr = (0.03 + r() * 0.07) * ppu, t = r();
-      g.fillStyle = t < 0.45 ? 'rgba(150,120,200,0.22)' : t < 0.85 ? 'rgba(250,244,255,0.5)' : 'rgba(255,150,205,0.6)';
+    // a pastel checkerboard (pink and lilac tiles, from the mockup), with thin grout and a soft gloss
+    const T = 3.6;
+    for (let i = Math.floor(-90 / T); i < 90 / T; i++) for (let j = Math.floor(-45 / T); j < 45 / T; j++) {
+      g.fillStyle = (i + j) & 1 ? 'rgba(236,196,236,0.92)' : 'rgba(198,166,232,0.92)';
+      g.fillRect(X(i * T), Z(j * T), T * ppu, T * ppu);
+      g.fillStyle = 'rgba(255,255,255,0.10)'; g.fillRect(X(i * T) + 0.15 * ppu, Z(j * T) + 0.15 * ppu, T * ppu * 0.5, T * ppu * 0.12);
+    }
+    g.strokeStyle = 'rgba(255,245,252,0.55)'; g.lineWidth = 0.06 * ppu;
+    for (let i = Math.floor(-90 / T); i < 90 / T; i++) { g.beginPath(); g.moveTo(X(i * T), Z(-45)); g.lineTo(X(i * T), Z(45)); g.stroke(); }
+    for (let j = Math.floor(-45 / T); j < 45 / T; j++) { g.beginPath(); g.moveTo(X(-90), Z(j * T)); g.lineTo(X(90), Z(j * T)); g.stroke(); }
+    for (let k = 0; k < 4000; k++) {   // glitter and a little paper fleck
+      const x = -90 + r() * 180, z = -45 + r() * 90, rr = (0.025 + r() * 0.05) * ppu, t = r();
+      g.fillStyle = t < 0.35 ? 'rgba(150,120,200,0.18)' : t < 0.8 ? 'rgba(255,250,255,0.55)' : 'rgba(255,150,205,0.55)';
       g.beginPath(); g.arc(X(x), Z(z), rr, 0, 7); g.fill();
     }
     // window light from the left
     g.fillStyle = 'rgba(255,244,251,0.35)';
     g.beginPath(); g.moveTo(X(-36), Z(-13)); g.lineTo(X(-26), Z(-13)); g.lineTo(X(-16), Z(0)); g.lineTo(X(-27), Z(0)); g.closePath(); g.fill();
+    // a fluffy pink heart rug at the front left
+    { const cx = X(-5.5), cz = Z(3.0), s = 3.0 * ppu;
+      const heart = () => { g.beginPath(); g.moveTo(cx, cz + s * 0.9); g.bezierCurveTo(cx - s * 1.5, cz - s * 0.1, cx - s * 0.75, cz - s * 1.15, cx, cz - s * 0.45); g.bezierCurveTo(cx + s * 0.75, cz - s * 1.15, cx + s * 1.5, cz - s * 0.1, cx, cz + s * 0.9); g.closePath(); };
+      g.shadowColor = 'rgba(70,40,110,0.25)'; g.shadowBlur = 0.3 * ppu; heart(); g.fillStyle = '#ffb8dc'; g.fill(); g.shadowColor = 'transparent';
+      g.save(); heart(); g.clip();
+      for (let k = 0; k < 2200; k++) { g.fillStyle = r() < 0.5 ? 'rgba(255,255,255,0.45)' : 'rgba(230,80,160,0.25)'; g.beginPath(); g.arc(cx + (r() - 0.5) * 3.2 * s, cz + (r() - 0.6) * 2.2 * s, (0.04 + r() * 0.06) * ppu, 0, 7); g.fill(); }
+      g.restore(); g.lineWidth = 0.12 * ppu; g.strokeStyle = 'rgba(255,255,255,0.8)'; g.setLineDash([0.2 * ppu, 0.18 * ppu]); heart(); g.stroke(); g.setLineDash([]); }
     // CDs on the floor
     for (const [x, z] of [[-6, 6.5], [-3.6, 7.6]]) {
       const cx = X(x), cz = Z(z), R = 1.1 * ppu;
@@ -122,6 +178,26 @@ export function build(H) {
     for (const [x, z, s, c] of [[8.5, 5.5, 0.5, C.pink], [12, 8, 0.4, C.blue], [-12, 9, 0.45, C.pinkSoft], [4, 10, 0.35, '#fff3a8']]) {
       g.fillStyle = c; g.beginPath(); starPts(X(x), Z(z), s * ppu, 0.45, r()).forEach(([px, pz], i) => (i ? g.lineTo(px, pz) : g.moveTo(px, pz))); g.closePath(); g.fill();
     }
+    // a pink vinyl record half out of its sleeve
+    { const cx = X(7.5), cz = Z(9.2), R = 1.5 * ppu;
+      g.fillStyle = '#cfe3ff'; g.shadowColor = 'rgba(70,40,110,0.3)'; g.shadowBlur = 0.2 * ppu; g.fillRect(cx - 0.4 * R, cz - R, 2 * R, 2 * R); g.shadowColor = 'transparent';
+      g.fillStyle = '#ff7fbf'; g.beginPath(); g.arc(cx + 0.6 * R, cz, R * 0.55, 0, 7); g.fill();
+      g.fillStyle = '#26223a'; g.beginPath(); g.arc(cx - 0.4 * R, cz, R * 0.95, 0, 7); g.fill();
+      g.strokeStyle = 'rgba(255,255,255,0.12)'; g.lineWidth = 1; for (let k = 3; k < 9; k++) { g.beginPath(); g.arc(cx - 0.4 * R, cz, R * k / 10, 0, 7); g.stroke(); }
+      g.fillStyle = '#ff7fbf'; g.beginPath(); g.arc(cx - 0.4 * R, cz, R * 0.3, 0, 7); g.fill(); }
+    // bottle caps with made-up sodas
+    [[13.2, 8.6, '#ff4fa3', 'fizz'], [14.9, 9.6, '#7fd6ff', 'pop!'], [12.4, 10.3, '#fff3a8', 'yum']].forEach(([x, z, c, t]) => {
+      const cx = X(x), cz = Z(z), R = 0.55 * ppu;
+      g.fillStyle = '#c9cfdb'; g.beginPath(); for (let k = 0; k < 42; k++) { const a = (k / 42) * Math.PI * 2, rr = k % 2 ? R : R * 1.1; g.lineTo(cx + Math.cos(a) * rr, cz + Math.sin(a) * rr); } g.closePath(); g.fill();
+      g.fillStyle = c; g.beginPath(); g.arc(cx, cz, R * 0.85, 0, 7); g.fill();
+      g.fillStyle = '#1b1f3a'; g.font = `600 ${0.36 * ppu}px ${ROUND}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(t, cx, cz);
+    });
+    // butterfly hair clips
+    [[0.5, 3.6, '#7fd6ff', 0.3], [2.2, 5.0, '#ffb3d9', -0.5], [-0.8, 6.2, '#c9b6f2', 1.1]].forEach(([x, z, c, a]) => {
+      g.save(); g.translate(X(x), Z(z)); g.rotate(a); g.fillStyle = c;
+      for (const sx of [-1, 1]) { g.beginPath(); g.ellipse(sx * 0.22 * ppu, -0.08 * ppu, 0.22 * ppu, 0.28 * ppu, sx * 0.5, 0, 7); g.fill(); g.beginPath(); g.ellipse(sx * 0.16 * ppu, 0.2 * ppu, 0.13 * ppu, 0.17 * ppu, -sx * 0.4, 0, 7); g.fill(); }
+      g.fillStyle = '#ffffff'; g.fillRect(-0.03 * ppu, -0.3 * ppu, 0.06 * ppu, 0.6 * ppu); g.restore();
+    });
   });
 
   // ---- the back wall: three staggered panels -----------------------------------------------------------------------
@@ -146,9 +222,23 @@ export function build(H) {
       .forEach(([x, y, w, h, c]) => pair(P, x, y, w, h, c));
     P.layer((g) => { g.save(); g.translate(px, py + 10.6); g.rotate(-0.5); g.fillRect(-0.9, -0.3, 1.8, 0.6); g.restore(); g.save(); g.translate(px + 8.2, py + 10.6); g.rotate(0.5); g.fillRect(-0.9, -0.3, 1.8, 0.6); g.restore(); }, 'rgba(255,160,210,0.85)', { depth: 0.2, lip: 0.3 });
     P.layer(starPath(px + 7.6, py + 0.4, 0.9, 0.2), C.pink, { depth: 0.4 });
+    // two photo strips taped beside the poster, and a leopard star
+    for (const [sx, sy, rot] of [[10.6, 12.2, 0.05], [12.1, 13.4, -0.06]]) {
+      P.layer(rectPath(sx - 0.7, sy, 1.4, 6.8), '#ffffff', { depth: 0.4 });
+      for (let i = 0; i < 3; i++) pair(P, sx - 0.55, sy + 4.6 - i * 2.2, 1.1, 1.9, C.photo[(i + Math.round(sx)) % 4]);
+      P.layer(rectPath(sx - 0.5, sy + 6.6, 1.0, 0.45), 'rgba(127,214,255,0.8)', { depth: 0.15, lip: 0.2 });
+    }
+    leopardStar(P, 0.2, 21.6, 1.1, 0.3);
   }, { x: -24, z: -14, yaw: 0, res: 0.75 });
 
-  popup(P2.shape.rect(22, WALL_H), wallPaint(22, 5), { x: 0, z: -15.2, yaw: 0, effects: 0 });
+  popup(P2.shape.rect(22, WALL_H), (P) => {
+    wallPaint(22, 5)(P);
+    cd(P, -8.6, 19.6, 1.25); cd(P, -6.4, 17.6, 1.05); cd(P, -9.2, 16.0, 0.95);
+    bubbleText(P, '2003', -7.6, 13.0, 1.7);
+    leopardStar(P, -9.4, 10.0, 1.3, 0.2);
+    P.layer(rectPath(-7.6, 6.0, 2.4, 2.9), '#ffffff', { depth: 0.4 }); pair(P, -7.4, 6.6, 2.0, 2.1, C.photo[1]);
+    P.layer(rectPath(-7.0, 8.65, 1.2, 0.45), 'rgba(255,160,210,0.85)', { depth: 0.15, lip: 0.2 });
+  }, { x: 0, z: -15.2, yaw: 0, effects: 0, res: 0.6 });
   for (const [x, z, w, s] of [[-55, -14.6, 36, 7], [57, -14.8, 34, 9]]) popup(P2.shape.rect(w, WALL_H), wallPaint(w, s), { x, z, yaw: 0, effects: 0, res: 0.4 });
 
   // right panel: a second window behind a bead curtain, and a butterfly and a heart sticker
@@ -169,8 +259,11 @@ export function build(H) {
     // butterfly
     P.layer((g) => { for (const sx of [-1, 1]) { g.beginPath(); g.ellipse(-10 + sx * 0.75, 15.6, 0.8, 1.05, sx * 0.5, 0, 7); g.fill(); g.beginPath(); g.ellipse(-10 + sx * 0.6, 14.4, 0.55, 0.7, -sx * 0.4, 0, 7); g.fill(); } }, C.blue, { depth: 0.5 });
     P.layer(rectPath(-10.1, 13.8, 0.2, 2.6), C.ink, { depth: 0.2 });
-    P.layer(heartPath(-11.5, 9.5, 0.9), C.pink, { depth: 0.5 });
-    P.text('xoxo', -11.5, 8.0, { size: 0.6, font: ROUND, weight: 600, color: C.ink });
+    P.layer(heartPath(-12.8, 9.5, 0.9), C.pink, { depth: 0.5 });
+    P.text('<3', -12.8, 8.0, { size: 0.6, font: ROUND, weight: 600, color: C.ink });
+    cd(P, -13.4, 19.8, 1.15); cd(P, -10.8, 20.2, 1.15); cd(P, -8.2, 19.8, 1.15);
+    bubbleText(P, 'xoxo 2003', -10.6, 12.3, 1.05, ['#ffe1f0', '#ff8cc6', '#e0388f']);
+    leopardStar(P, -14, 15.6, 1.2, -0.3); leopardStar(P, -6.9, 8.4, 0.95, 0.5);
   }, { x: 25, z: -14.2, yaw: 0, res: 0.75 });
 
   // ---- the booth: a chrome prism fold with a cut opening; interior, curtain, tubes and the neon sign ----------------
@@ -330,6 +423,53 @@ export function build(H) {
     P.layer(heartPath(0, 2.75, 0.12), C.pink, { depth: 0.2 });
   }, { parent: deskNode.userData.top, x: -0.9, z: -1.2, order: desk.order + 0.65 });
   lit(phone);
+  // a keyboard at the front of the desk, a pet keychain and a pink mini photo printer
+  popup(P2.shape.roundedRect(4.4, 0.9, 0.2), (P) => {
+    P.gradient('#f4f2ec', '#d6d2c6', 0.4);
+    P.layer((g) => { for (let rr = 0; rr < 2; rr++) for (let c = 0; c < 12; c++) g.fillRect(-2.0 + c * 0.335, 0.12 + rr * 0.36, 0.27, 0.27); }, '#ffffff', { depth: 0.25, lip: 0.3 });
+  }, { parent: deskNode.userData.top, x: 2.8, z: -0.7, order: desk.order + 0.7 });
+  popup(P2.fromDrawing((g) => P2.draw2.ell(g, 0, 0.75, 0.62, 0.75), { w: 1.4, h: 1.6 }), (P) => {
+    P.gradient('#bff2df', '#7fd6b8', 0.3);
+    const s = roundPath(-0.32, 0.55, 0.64, 0.5, 0.1); P.layer(s, '#d8f7ff', { depth: 0.2 });
+    P.layer((g) => { g.beginPath(); g.arc(-0.12, 0.82, 0.06, 0, 7); g.arc(0.12, 0.82, 0.06, 0, 7); g.fill(); }, C.ink, { depth: 0.05, lip: 0 });
+    P.layer((g) => { for (const x of [-0.25, 0, 0.25]) { g.beginPath(); g.arc(x, 0.3, 0.08, 0, 7); g.fill(); } }, C.pink, { depth: 0.2 });
+  }, { parent: deskNode.userData.top, x: -5.2, z: -0.6, order: desk.order + 0.72 });
+  popup(P2.shape.roundedRect(2.0, 1.2, 0.3), (P) => {
+    P.gradient(C.pinkSoft, '#f07ab6', 0.3);
+    P.layer(rectPath(-0.7, 0.75, 1.4, 0.12), C.ink, { depth: 0.2 });
+    P.layer(rectPath(-0.45, 0.85, 0.9, 0.9), C.white, { depth: 0.3 });
+    pair(P, -0.36, 1.0, 0.72, 0.6, C.photo[2]);
+    P.layer(heartPath(0.65, 0.35, 0.12), '#ffffff', { depth: 0.2 });
+  }, { parent: deskNode.userData.top, x: 5.3, z: -1.0, order: desk.order + 0.74 });
+
+  // a chrome boombox on the floor by the bed, and a mirror disco ball in front of the desk
+  popup(P2.fromDrawing((g) => { P2.draw2.rect(g, -2.6, 0, 5.2, 2.9, 0.5); P2.draw2.rect(g, -1.6, 2.7, 3.2, 0.6, 0.25); }, { w: 5.4, h: 3.4 }), (P) => {
+    chrome(-2.6, 2.6, 3.4)(P);
+    P.layer(rectPath(-1.4, 2.85, 2.8, 0.25), C.chromeMid, { depth: 0.3 });   // the handle's gap reads as a bar
+    for (const x of [-1.6, 1.6]) {
+      P.layer((g) => { g.beginPath(); g.arc(x, 1.3, 0.85, 0, 7); g.fill(); }, '#5a6390', { depth: 0.6, rim: 0.4 });
+      P.layer((g) => { g.beginPath(); g.arc(x, 1.3, 0.5, 0, 7); g.fill(); }, '#2a2f45', { depth: 0.3 });
+      P.layer((g) => { g.beginPath(); g.arc(x, 1.3, 0.16, 0, 7); g.fill(); }, C.chromeMid, { depth: 0.2 });
+    }
+    P.layer(roundPath(-0.6, 1.5, 1.2, 0.75, 0.1), '#3a3f58', { depth: 0.4 });
+    const lcd = roundPath(-0.5, 1.6, 1.0, 0.55, 0.08); P.layer(lcd, '#bfe8ff', { depth: 0.1 }); neon(P, lcd, '#8fdcff');
+    P.layer((g) => { for (let i = 0; i < 4; i++) g.fillRect(-0.55 + i * 0.3, 0.55, 0.2, 0.35); }, C.pink, { depth: 0.3 });
+  }, { x: -11.5, z: 0.8, yaw: 0.12 });
+  const DR = 2.3, DY = DR + 0.15;   // the ball's radius and centre height
+  const disco = popup(P2.fromDrawing((g) => { P2.draw2.ell(g, 0, DY, DR, DR); P2.draw2.rect(g, -0.3, DY + DR - 0.15, 0.6, 0.5); }, { w: 2 * DR + 0.2, h: DY + DR + 0.5 }), (P) => {
+    const ball = new Path2D(); ball.arc(0, DY, DR, 0, 7);
+    P.layer((g) => {
+      g.save(); g.clip(ball);
+      const r = P2.rng(77), cols = ['#f4f6fa', '#c9cfdb', '#9aa3b5', '#ffffff', '#ffd1ea', '#cdeeff'], t = 0.34;
+      for (let y = 0; y < 2 * DY; y += t) for (let x = -DR; x < DR; x += t) { g.fillStyle = cols[Math.floor(r() * cols.length)]; g.fillRect(x + 0.025, y + 0.025, t - 0.05, t - 0.05); }
+      const sh = g.createRadialGradient(-0.7, DY + 0.7, 0.1, 0, DY, DR); sh.addColorStop(0, 'rgba(255,255,255,0.35)'); sh.addColorStop(1, 'rgba(60,60,100,0.4)');
+      g.fillStyle = sh; g.fillRect(-DR, 0, 2 * DR, 2 * DY); g.restore();
+    }, '#000', { depth: 0.3, rim: 0.3 });
+    P.layer(rectPath(-0.3, DY + DR - 0.1, 0.6, 0.45), C.chromeDark, { depth: 0.3 });
+    const glints = new Path2D(); for (const [x, y, s] of [[-0.9, DY + 0.9, 0.42], [0.7, DY - 0.8, 0.3], [1.2, DY + 1.0, 0.25]]) { glints.moveTo(x, y - s); glints.quadraticCurveTo(x, y, x + s, y); glints.quadraticCurveTo(x, y, x, y + s); glints.quadraticCurveTo(x, y, x - s, y); glints.quadraticCurveTo(x, y, x, y - s); }
+    P.layer(glints, '#ffffff', { depth: 0.2 }); neon(P, glints, '#ffffff');
+  }, { x: 11.2, z: 3.2 });
+  lit(disco);
 
   // a pink shopping bag and a big photo strip leaning at the front
   popup(P2.fromDrawing((g) => { P2.draw2.rect(g, -1.9, 0, 3.8, 4.2, 0.2); P2.draw2.poly(g, [[-1.0, 4.1], [-0.7, 4.1], [-0.7, 5.3], [0.7, 5.3], [0.7, 4.1], [1.0, 4.1], [1.0, 5.6], [-1.0, 5.6]]); }, { w: 4.2, h: 5.8 }), (P) => {
