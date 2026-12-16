@@ -35,7 +35,10 @@
     .mast { flex-wrap: wrap; gap: .2rem .8rem; } .mast b { font-size: 1.3rem; } .mast span { font-size: .6rem; }
     .tag { font-size: .62rem; } .tag > span { padding: .5rem .7rem .46rem; } .note { display: none; }
   }
-  .loading { position: fixed; inset: 0; display: grid; place-items: center; font: italic .95rem 'Bodoni Moda', serif; color: var(--muted); }
+  .poster { position: fixed; inset: 0; z-index: 1; pointer-events: none; transition: opacity .6s; }
+  .poster img { width: 100%; height: 100%; object-fit: cover; filter: blur(3px); transform: scale(1.02); }
+  .poster.gone { opacity: 0; }
+  .loading { position: fixed; inset: 0; z-index: 2; display: grid; place-items: center; font: italic .95rem 'Bodoni Moda', serif; color: var(--muted); }
 </style>
 <script type="importmap">{ "imports": {
   "three": "../../vendor/three/three.module.min.js",
@@ -45,7 +48,12 @@
 </head>
 <body>
 <header class="mast"><b>Digibooth</b><span>Issue 01 · Minimal Editorial · paper test</span><a href="../../">Back to the live site</a></header>
+<picture class="poster" id="poster">
+  <source media="(orientation: portrait)" srcset="baked/poster-portrait.webp">
+  <img src="baked/poster-landscape.webp" alt="" decoding="async">
+</picture>
 <div class="loading" id="loading">Cutting the paper…</div>
+<noscript><p class="loading">This page needs JavaScript.</p></noscript>
 <p class="note">Fig. 001 — The gallery room, as a pop-up. Drag or use the arrow keys to turn and tilt the view; double-click to reset. Tap Enter to fold the curtain away.</p>
 <script type="module" src="./scene.js"></script>
 </body>

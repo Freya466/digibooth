@@ -542,12 +542,37 @@ function labelDirection(text) {
   return first === '\u200f' || isRtlText(first) ? 'rtl' : 'ltr';
 }
 
+// Digibooth patch: prebaked prints. setPrintBake({ mode: 'record' }) keeps every print canvas in call order;
+// setPrintBake({ mode: 'load', images, items }) draws the baked image instead of painting, when the outline matches.
+let _bake = null;
+export function setPrintBake(b) { _bake = b ? { next: 0, records: [], ...b } : null; }
+export function printBake() { return _bake; }
+
 export function printCard(pts, { pxPerUnit = 64, scale = 1, sheet = null, seed = 1, paint = null, maxPx = 2048, bleed = null, tooth = 0.45, effects = 1, holes = null } = {}) {
   const t0 = performance.now();
   // effects: 0 = layers print flat (no lip / shadow / shade / cut edge): for pieces the lens blurs anyway (far, near)
   // holes: outlines cut out of the card (a door you walk through, windows, the gaps between rungs or spokes), in shape
   // units and inside the outline; each is cut away at the end and P.rim prints its cut edge like the outline's
   const box = bbox(pts);
+  const bakeIdx = _bake ? _bake.next++ : -1;
+  const bakeItem = _bake && _bake.mode === 'load' ? _bake.items?.[bakeIdx] : null;
+  const bakedImg = bakeItem && bakeItem.n === pts.length && Math.abs(bakeItem.bw - box.w) < 1e-3 && Math.abs(bakeItem.bh - box.h) < 1e-3 ? _bake.images[bakeIdx] : null;
+  if (_bake && _bake.mode === 'load' && !bakedImg) _bake.misses = (_bake.misses || 0) + 1;
+  if (bakedImg) {   // a baked print: the image is the finished card (cut, fibre, tooth); only the mean is recomputed
+    const c = makeCanvas(bakedImg.width, bakedImg.height), g = c.getContext('2d', { willReadFrequently: true });
+    g.drawImage(bakedImg, 0, 0);
+    let glow = null;
+    const gi = _bake.glows?.[bakeIdx];
+    if (gi) { glow = makeCanvas(gi.width, gi.height); glow.getContext('2d').drawImage(gi, 0, 0); }
+    const m = makeCanvas(8, 8), mg = m.getContext('2d', { willReadFrequently: true });
+    mg.drawImage(c, 0, 0, 8, 8);
+    const md = mg.getImageData(0, 0, 8, 8).data;
+    let sr = 0, sg = 0, sb = 0, sa = 0;
+    for (let i = 0; i < md.length; i += 4) { const a = md[i + 3] / 255; sr += md[i] * a; sg += md[i + 1] * a; sb += md[i + 2] * a; sa += a; }
+    const mean = sa > 0 ? toHex([sr / sa, sg / sa, sb / sa]) : '#cbb89a';
+    if (bleed) { g.save(); g.globalCompositeOperation = 'destination-over'; g.fillStyle = bleed; g.fillRect(0, 0, c.width, c.height); g.restore(); }
+    return { canvas: c, box, pxPerUnit: c.width / box.w, mean, glow };
+  }
   // scale: print finer (a 4K frame: 2) with every pixel-sized detail (blurs, minimum widths, the fibre sheet) scaled
   // too, so the card reads the same, only sharper
   const ppu = Math.min(pxPerUnit * scale, maxPx * scale / Math.max(box.w, box.h));
@@ -854,6 +879,7 @@ export function printCard(pts, { pxPerUnit = 64, scale = 1, sheet = null, seed =
   // bleed: for cards cut by GEOMETRY, fill outside the cut with a colour so mipmaps never pull in transparent black
   if (bleed) { g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'destination-over'; g.fillStyle = bleed; g.fillRect(0, 0, W, H); g.restore(); }
   if (_onPrint) _onPrint(performance.now() - t0, W, H);
+  if (_bake && _bake.mode === 'record') _bake.records[bakeIdx] = { canvas: c, glow: P.glowCanvas || null, n: pts.length, bw: box.w, bh: box.h, bleed: !!bleed };
   return { canvas: c, box, pxPerUnit: ppu, mean, glow: P.glowCanvas || null };
 }
 

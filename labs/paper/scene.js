@@ -23,6 +23,10 @@
 import * as P2 from 'papercraft/lib/paperkit-2d.js';
 import { prismFold } from 'papercraft/lib/paperkit-3d.js';
 import { createHarness } from './harness.js';
+import { startBake, exportBake, bakeReport } from './bake.js';
+
+const BAKE = await startBake();   // baked prints first: the build then only decodes images (bake.js)
+const COARSE = matchMedia('(pointer: coarse)').matches;
 
 await Promise.all([
   document.fonts.load('italic 500 40px "Bodoni Moda"'),
@@ -48,7 +52,7 @@ const H = createHarness({
   focus: [2, 5, -6], subject: [3, -6], autoOpen: false,
   light: { key: '#fff1dc', keyIntensity: 3.1, keyDir: [-0.85, 0.95, 0.3], fill: '#eef0f2', fillIntensity: 1.0, fillDir: [0.3, 0.55, 1.0],
            sky: '#f5f4f0', ground: '#bdb3a6', skyIntensity: 0.5, leak: '#8a6f58', shadowExtent: 45 },
-  lens: { focusBand: 0.42, ramp: 0.34, maxBlur: 12, haze: '#e4e1da', hazeAmount: 0.18, aoTint: '#6b5644', shadowTint: '#3b3027',
+  lens: { taps: COARSE ? 24 : 40, ao: COARSE ? 0.8 : 1.2, focusBand: 0.42, ramp: 0.34, maxBlur: 12, haze: '#e4e1da', hazeAmount: 0.18, aoTint: '#6b5644', shadowTint: '#3b3027',
           tint: [1.0, 1.0, 1.0], saturation: 0.92, exposure: 0.86, contrast: 1.12, greenDesat: 0.1, vignette: 0.02 },
 });
 const { popup } = H;
@@ -257,6 +261,10 @@ popup(P2.fromDrawing((g) => { const D = P2.draw2; D.rect(g, -2.6, 3.2, 5.2, 6.6)
 H.start();
 H.setOpen(true);
 H.onRestart(() => H.setOpen(true));
+window.__paperBake = { export: exportBake, report: bakeReport };
+document.documentElement.dataset.prints = BAKE;
+// the poster (a baked picture of the flat page) fades out once the live page is drawing
+requestAnimationFrame(() => requestAnimationFrame(() => document.getElementById('poster')?.classList.add('gone')));
 
 // ---- free camera: drag (or arrow keys) to swing round the booth and to look from lower or higher ------------------
 // The harness eases view.yaw / view.pitch toward view.tyaw / view.tpitch; these limits replace its narrow ones.
@@ -285,7 +293,7 @@ H.renderer.domElement.addEventListener('dblclick', () => { V.tyaw = yaw0; V.tpit
 // ---- HTML tags pinned to 3D points (the app's printed-card tags, real text) ----------------------------------------
 const THREE = H.THREE;
 const tags = [
-  { label: 'Enter the booth', at: [BX - FRONT / 2 + 2.45, 11.6, BZ + 0.2], go: 'enter' },
+  { label: 'Enter the booth', at: [BX - FRONT / 2 + 2.45, 13.4, BZ + 0.2], go: 'enter' },
   { label: 'Gallery Mono', sub: 'Filter', dot: true, at: [-19, 11.5, 5.5], go: '../../#/camera' },
   { label: 'Matte Portrait', sub: 'Filter', dot: true, at: [23.8, 18.8, -14], go: '../../#/camera' },
 ].map((t) => {

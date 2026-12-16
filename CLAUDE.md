@@ -70,6 +70,11 @@ A themeable digital photobooth web app. It makes nostalgic printed photobooth st
   `vendor/papercraft/`). `harness.js` is the kit's harness kept as is; `scene.js` is the world. It is not wired into the
   app yet: if the owner approves, it becomes the landing stage behind the same stage interface.
 - The camera orbits by drag or arrow keys (yaw ±38°, pitch 22–56°); double-click resets.
+- **Prebaked prints:** every card print is painted ahead of time into `labs/paper/baked/` (WebP + manifest) and
+  only decoded at load. Light, shadows, lens, motion and HTML tags stay live. **After changing anything printed in
+  `scene.js`, re-bake:** `python3 -m http.server 8000 &` then `node tools/bake-paper.mjs` (Playwright). A print that no
+  longer matches its baked image is painted live (`window.__paperBake.report()` counts these as misses). `?live`
+  ignores the bake. `vendor/papercraft/lib/paperkit-2d.js` carries a small marked patch (`setPrintBake`) for this.
 
 ## Filters: how to add one
 
