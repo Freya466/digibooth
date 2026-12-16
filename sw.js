@@ -4,7 +4,7 @@
 //  - Media (images, fonts, audio): cache first, since those files are
 //    renamed rather than edited.
 
-const VERSION = 'v0.1.0';
+const VERSION = 'v0.2.0';
 const CACHE = `digibooth-${VERSION}`;
 const NETWORK_TIMEOUT_MS = 3000;
 
@@ -13,6 +13,9 @@ const SHELL = [
   'index.html',
   'manifest.webmanifest',
   'css/base.css',
+  'css/booth.css',
+  'core/filters/index.json',
+  'core/fonts/pinyon-script-normal.woff2',
   'js/app.js',
   'js/router.js',
   'js/themes.js',
@@ -20,10 +23,17 @@ const SHELL = [
   'js/sound.js',
   'js/store.js',
   'js/ui.js',
+  'js/strip.js',
+  'js/save.js',
+  'js/filters/engine.js',
+  'js/filters/registry.js',
   'js/screens/landing.js',
   'js/screens/camera.js',
   'themes/index.json',
   'themes/editorial/theme.json',
+  'themes/editorial/fonts/bodoni-moda-normal.woff2',
+  'themes/editorial/fonts/bodoni-moda-italic.woff2',
+  'themes/editorial/fonts/archivo-normal.woff2',
   'themes/y2k/theme.json',
   'icons/icon-192.png',
   'icons/apple-touch-icon.png',

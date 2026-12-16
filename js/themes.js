@@ -54,7 +54,29 @@ export function onThemeChange(fn) {
   return () => listeners.delete(fn);
 }
 
+const loadedFonts = new Set();
+
+// Registers a theme's self-hosted fonts. They load in the background; the
+// CSS fallbacks show until they arrive.
+function loadThemeFonts(theme) {
+  if (!('FontFace' in window)) return;
+  for (const f of theme.fontFiles ?? []) {
+    const url = theme.base + f.file;
+    if (loadedFonts.has(url)) continue;
+    loadedFonts.add(url);
+    const face = new FontFace(f.family, `url(${url}) format('woff2')`, {
+      style: f.style ?? 'normal',
+      weight: f.weight ?? '400',
+      stretch: f.stretch ?? '100%',
+      display: 'swap',
+    });
+    document.fonts.add(face);
+    face.load().catch((err) => console.warn(`Font ${f.family} did not load`, err));
+  }
+}
+
 function applyTheme(theme) {
+  loadThemeFonts(theme);
   const root = document.documentElement;
   root.dataset.theme = theme.id;
   for (const [name, value] of Object.entries(theme.colors ?? {})) {

@@ -16,11 +16,56 @@
   },
   "booth": {},
   "hotspots": [
-    { "id": "enter", "label": "Power on", "action": "camera" }
+    {
+      "id": "enter",
+      "label": "Power on",
+      "action": "camera"
+    },
+    {
+      "id": "gallery",
+      "label": "Gallery",
+      "soon": true
+    }
   ],
   "defaultFilter": "core/digicam",
-  "filters": [],
+  "filters": [
+    {
+      "id": "ccd-flash",
+      "name": "CCD Flash",
+      "exposure": 1.12,
+      "contrast": 1.15,
+      "saturation": 1.2,
+      "warmth": -0.35,
+      "glow": 0.15,
+      "vignette": 0.3
+    },
+    {
+      "id": "overexposed-party",
+      "name": "Overexposed Party",
+      "exposure": 1.3,
+      "contrast": 1.05,
+      "saturation": 1.25,
+      "glow": 0.4,
+      "tint": -0.1
+    },
+    {
+      "id": "low-battery",
+      "name": "Low Battery",
+      "saturation": 0.6,
+      "warmth": -0.5,
+      "tint": 0.3,
+      "fade": 0.1,
+      "grain": 0.2,
+      "contrast": 0.95
+    }
+  ],
   "frames": [],
   "stickers": [],
-  "sounds": {}
+  "sounds": {},
+  "strip": {
+    "paper": "#eef3fb",
+    "ink": "#1b1f3a",
+    "muted": "#5a6390"
+  },
+  "fontFiles": []
 }

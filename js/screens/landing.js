@@ -40,8 +40,10 @@ export function mount(root, ctx) {
     tagline.textContent = theme.tagline ?? '';
     dots.replaceChildren(...Array.from({ length: themeCount() }, (_, i) =>
       h('span.dot', { dataset: { active: String(i === themePosition()) } })));
-    hotspots.replaceChildren(...(theme.hotspots ?? []).map((spot) =>
-      h('button.tag', { type: 'button', dataset: { hotspot: spot.id }, onclick: () => ctx.go(spot.action) },
+    hotspots.replaceChildren(...(theme.hotspots ?? []).map((spot) => spot.soon
+      ? h('button.tag', { type: 'button', disabled: true, dataset: { hotspot: spot.id, soon: 'true' } },
+        h('span.tag-face', spot.label, h('small.tag-soon', 'Coming soon')))
+      : h('button.tag', { type: 'button', dataset: { hotspot: spot.id }, onclick: () => ctx.go(spot.action) },
         h('span.tag-face', spot.label))));
   }
 

@@ -44,11 +44,20 @@ A themeable digital photobooth web app. It makes nostalgic printed photobooth st
 ## Build phases
 
 0. Skeleton: app shell, PWA, router, theme loader, device mode, camera check. **(done)**
-1. Photobooth core: camera, countdown, burst, retake, filter engine + core filters, strip compositor, save/share. One theme, flat landing.
+1. Photobooth core: camera, countdown, burst, retake, filter engine + core filters, strip compositor, save/share. One theme, flat landing. **(done)**
 2. 3D hero booth with hotspots, 2.5D phone landing, still fallback, teardown on leave.
 3. Second theme, theme filters, switcher animation.
 4. Decorate: themed frames, stickers, caption, date stamp.
 5. Polish: sounds, print/develop animations, more themes, extras (GIF, etc).
+
+## Filters: how to add one
+
+Core filters live in `core/filters/index.json`; theme filters in the theme's `theme.json` under `filters`.
+Settings (all optional): `exposure` (1), `contrast` (1), `saturation` (1), `warmth` (0, ±), `tint` (0, ±),
+`fade` (0–0.3), `mono` (0–1), `tone` ([r,g,b] multiplier for mono), `glow` (0–1), `grain` (0–0.3),
+`vignette` (0–1). For a designed look add `"lut": "filters/name.png"` (path relative to the theme folder):
+a standard 512×512 PNG LUT, 8×8 tiles of 64×64. Export one from Photoshop/Lightroom or any LUT tool,
+starting from an identity LUT image. `lutMix` (0–1) blends it in.
 
 ## Local testing
 
