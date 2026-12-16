@@ -1,0 +1,26 @@
+{
+  "id": "y2k",
+  "name": "Y2K Digicam",
+  "tagline": "Say cheese, it's 2003.",
+  "colors": {
+    "bg": "#cfe3ff",
+    "surface": "#eef3fb",
+    "ink": "#1b1f3a",
+    "muted": "#5a6390",
+    "accent": "#ff4fa3",
+    "edge": "#9aa6c8"
+  },
+  "fonts": {
+    "display": "'Trebuchet MS', 'Arial Rounded MT Bold', system-ui, sans-serif",
+    "body": "system-ui, -apple-system, 'Segoe UI', sans-serif"
+  },
+  "booth": {},
+  "hotspots": [
+    { "id": "enter", "label": "Power on", "action": "camera" }
+  ],
+  "defaultFilter": "core/digicam",
+  "filters": [],
+  "frames": [],
+  "stickers": [],
+  "sounds": {}
+}

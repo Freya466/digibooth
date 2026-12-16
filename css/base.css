@@ -1,0 +1,226 @@
+/* Digibooth base styles. Theme colors and fonts arrive as CSS variables
+   (--c-*, --f-*) set by js/themes.js from each theme.json. */
+
+:root {
+  --c-bg: #f4f1ea;
+  --c-surface: #ffffff;
+  --c-ink: #141414;
+  --c-muted: #6f6a62;
+  --c-accent: #d2452c;
+  --c-edge: #c9c2b5;
+  --f-display: Georgia, serif;
+  --f-body: system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  color-scheme: light;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body { height: 100%; margin: 0; }
+
+body {
+  background: var(--c-bg);
+  color: var(--c-ink);
+  font-family: var(--f-body);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: none;
+  transition: background-color 300ms var(--ease-out), color 300ms var(--ease-out);
+}
+
+button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulation; }
+
+#app {
+  min-height: 100%;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  padding: calc(var(--safe-top) + 1rem) calc(var(--safe-right) + 1rem)
+           calc(var(--safe-bottom) + 1rem) calc(var(--safe-left) + 1rem);
+}
+
+.boot { margin: auto; color: var(--c-muted); }
+
+/* ---- Top bar ---------------------------------------------------------- */
+
+.topbar {
+  width: 100%;
+  max-width: 64rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  min-height: 2.75rem;
+}
+
+.wordmark {
+  margin: 0;
+  font-family: var(--f-display);
+  font-size: 1.5rem;
+  font-weight: 400;
+  font-style: italic;
+  letter-spacing: 0.01em;
+}
+
+.back {
+  position: absolute;
+  left: 0;
+  background: none;
+  border: 0;
+  padding: 0.5rem 0.25rem;
+  min-height: 2.75rem;
+  color: var(--c-muted);
+}
+
+/* ---- Theme switcher --------------------------------------------------- */
+
+.switcher { display: flex; align-items: center; gap: 0.75rem; }
+
+.switcher-arrow {
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+  border: 1px solid var(--c-edge);
+  background: var(--c-surface);
+  font-size: 1.5rem;
+  line-height: 1;
+  transition: transform 160ms var(--ease-out);
+}
+.switcher-arrow:active { transform: scale(0.94); }
+
+.switcher-label { display: grid; justify-items: center; gap: 0.35rem; min-width: 11rem; }
+.switcher-name { margin: 0; font-family: var(--f-display); font-size: 1.15rem; font-weight: 400; }
+.switcher-dots { display: flex; gap: 0.4rem; }
+.dot { width: 0.4rem; height: 0.4rem; border-radius: 50%; background: var(--c-edge); }
+.dot[data-active='true'] { background: var(--c-ink); }
+
+.tagline { margin: 0; color: var(--c-muted); font-size: 0.95rem; text-align: center; }
+
+/* ---- Stage (booth hero) ----------------------------------------------- */
+
+.stage {
+  flex: 1;
+  width: 100%;
+  max-width: 64rem;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 0.75rem;
+  min-height: 18rem;
+}
+
+.stage-note { margin: 0; color: var(--c-muted); font-size: 0.8rem; letter-spacing: 0.04em; }
+
+/* Placeholder booth, replaced in Phase 2. */
+.booth-placeholder { display: grid; justify-items: center; }
+.booth-sign {
+  padding: 0.35rem 1.25rem;
+  background: var(--c-ink);
+  color: var(--c-bg);
+  font-family: var(--f-display);
+  letter-spacing: 0.3em;
+  font-size: 0.85rem;
+  border-radius: 0.25rem 0.25rem 0 0;
+}
+.booth-body {
+  width: min(14rem, 52vw);
+  aspect-ratio: 3 / 5;
+  background: var(--c-surface);
+  border: 1px solid var(--c-edge);
+  border-radius: 0.5rem;
+  box-shadow: 0 1.5rem 3rem -1.5rem rgb(0 0 0 / 0.35);
+  display: grid;
+  grid-template-rows: 1fr auto;
+  padding: 0.9rem;
+  gap: 0.9rem;
+}
+.booth-curtain {
+  border-radius: 0.25rem;
+  background: repeating-linear-gradient(90deg,
+    var(--c-accent) 0 10%, color-mix(in srgb, var(--c-accent) 75%, black) 10% 12%);
+}
+.booth-slot { height: 0.5rem; border-radius: 1rem; background: var(--c-ink); width: 60%; justify-self: center; }
+
+/* ---- Printed-thickness tags (shared by every landing mode) -------------- */
+
+.hotspots { display: flex; flex-wrap: wrap; justify-content: center; gap: 1rem; }
+
+.tag {
+  --depth: 6px;
+  position: relative;
+  border: 0;
+  padding: 0;
+  background: none;
+  margin-bottom: var(--depth);
+}
+/* The tag's edge: a darker copy of the face, offset downward. */
+.tag::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  transform: translateY(var(--depth));
+  border-radius: 0.6rem;
+  background: color-mix(in srgb, var(--c-ink) 85%, var(--c-accent));
+}
+.tag-face {
+  position: relative;
+  display: block;
+  padding: 0.85rem 1.6rem;
+  min-height: 2.75rem;
+  border-radius: 0.6rem;
+  background: var(--c-surface);
+  border: 1.5px solid var(--c-ink);
+  font-family: var(--f-display);
+  font-size: 1.05rem;
+  transition: transform 140ms var(--ease-out);
+}
+.tag:hover .tag-face { transform: translateY(-1px); }
+.tag:active .tag-face { transform: translateY(calc(var(--depth) - 1px)); }
+.tag:focus-visible { outline: none; }
+.tag:focus-visible .tag-face { outline: 3px solid var(--c-accent); outline-offset: 3px; }
+
+.privacy { color: var(--c-muted); font-size: 0.8rem; text-align: center; }
+
+/* ---- Camera ----------------------------------------------------------- */
+
+.viewfinder {
+  position: relative;
+  width: 100%;
+  max-width: 40rem;
+  aspect-ratio: 4 / 3;
+  border-radius: 0.75rem;
+  overflow: hidden;
+  background: #111;
+  display: grid;
+  place-items: center;
+}
+.preview { width: 100%; height: 100%; object-fit: cover; }
+.preview.mirrored { transform: scaleX(-1); }
+.camera-status {
+  position: absolute;
+  inset: auto 1rem 1rem;
+  margin: 0;
+  padding: 0.75rem 1rem;
+  border-radius: 0.5rem;
+  background: rgb(0 0 0 / 0.65);
+  color: #fff;
+  font-size: 0.9rem;
+  text-align: center;
+}
+.camera-status[hidden] { display: none; }
+
+@media (orientation: portrait) and (max-width: 40rem) {
+  .viewfinder { aspect-ratio: 3 / 4; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0ms !important; animation-duration: 0ms !important; }
+}

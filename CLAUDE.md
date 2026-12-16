@@ -1,0 +1,46 @@
+# Digibooth
+
+A themeable digital photobooth web app. It makes nostalgic printed photobooth strips. No backend: photos never leave the device. It is hosted on GitHub Pages and installable with "Add to Home Screen" on iPhone/iPad, and it also works on desktop.
+
+## Stack and constraints
+
+- Plain HTML, CSS and JavaScript ES modules. **No build step, no framework, no npm dependencies at runtime.** Pushing to `main` is the deploy.
+- All URLs are **relative** (the site is served from `/<repo>/` on GitHub Pages).
+- Third-party libraries (e.g. Three.js) and fonts are **vendored into the repo**, never loaded from a CDN, so the installed app works offline.
+- Every file the app needs at startup is listed in `sw.js` (`SHELL`). Bump `VERSION` in `sw.js` on each release.
+- Routing is hash-based (`#/`, `#/camera`, ...). Each screen is a module exporting `mount(root, ctx)` that returns an `unmount()` cleanup. Screens must release everything heavy (camera tracks, WebGL contexts, animation loops) in `unmount()`.
+
+## Architecture: one engine, many theme packs
+
+- `js/` is the engine. It must never contain theme-specific branches (`if (theme === 'y2k')`). Everything theme-specific comes from data in `themes/<id>/theme.json`.
+- `themes/index.json` lists the themes in switcher order. The first is the default.
+- A theme pack holds: colors and fonts, landing decor, booth decoration (one shared base booth, re-decorated per theme), clickable hotspots, frames, stickers, theme filters, sound slots and a default filter.
+- **Filters:** core filters in `core/filters/` are available in every theme. Themes add their own in `themes/<id>/filters/`. IDs are namespaced (`core/sepia`, `y2k/ccd-flash`). A filter is settings-only, settings plus a LUT PNG, or (rarely) a custom shader. Filters are applied with WebGL, not `ctx.filter` (Safari doesn't support it reliably). Unfiltered originals are kept so the filter can be changed after shooting.
+- **Sounds** are named slots per theme (`shutter`, `countdown`, `print`, ...) that point to files. To change a sound, swap the file. No code changes.
+- **Frames** are transparent PNGs plus slot rectangles, which the strip compositor fills.
+
+## Product decisions (agreed with the owner)
+
+- App name: **Digibooth**. A calligraphy "Digibooth" watermark is the logo on every strip.
+- First two themes: **Minimal Editorial** (built first, the clean baseline) and **Y2K Digicam** (second; stress-tests the theme system).
+- Landing page: an interactive **3D booth** (Three.js) on large screens with WebGL; a **2.5D textured landing** on phones. Pick the mode by screen size and capability (`js/device.js`), not by device type. The fallback is a **sharp, high-resolution still image**, preferably rendered from the same 3D booth.
+- Clickable elements on the landing page are **2D elements printed with visible thickness**, shared by the 3D, 2.5D and fallback modes.
+- The theme switcher lives on the landing page.
+- Layouts at launch: **strip of 4** and **2×2 grid**.
+- Saved photos are **mirrored**, exactly as the user saw themselves in the preview.
+- Strip export: 2×6 in at **1200×3600 px**.
+- Saving on iOS uses the Web Share API (`navigator.share` with files) so "Save Image" goes to Photos; desktop downloads the file.
+- Fonts: Google Fonts chosen to fit each theme, self-hosted as woff2.
+
+## Build phases
+
+0. Skeleton: app shell, PWA, router, theme loader, device mode, camera check. **(done)**
+1. Photobooth core: camera, countdown, burst, retake, filter engine + core filters, strip compositor, save/share. One theme, flat landing.
+2. 3D hero booth with hotspots, 2.5D phone landing, still fallback, teardown on leave.
+3. Second theme, theme filters, switcher animation.
+4. Decorate: themed frames, stickers, caption, date stamp.
+5. Polish: sounds, print/develop animations, more themes, extras (GIF, etc).
+
+## Local testing
+
+`python3 -m http.server 8000` from the repo root, then open http://localhost:8000. The camera needs `localhost` or HTTPS.

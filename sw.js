@@ -1,0 +1,81 @@
+// Offline support. Bump VERSION on every release so installed apps update.
+//  - App code and data (HTML, JS, CSS, JSON): network first, cache as fallback,
+//    so online users always get the newest version.
+//  - Media (images, fonts, audio): cache first, since those files are
+//    renamed rather than edited.
+
+const VERSION = 'v0.1.0';
+const CACHE = `digibooth-${VERSION}`;
+const NETWORK_TIMEOUT_MS = 3000;
+
+const SHELL = [
+  './',
+  'index.html',
+  'manifest.webmanifest',
+  'css/base.css',
+  'js/app.js',
+  'js/router.js',
+  'js/themes.js',
+  'js/device.js',
+  'js/sound.js',
+  'js/store.js',
+  'js/ui.js',
+  'js/screens/landing.js',
+  'js/screens/camera.js',
+  'themes/index.json',
+  'themes/editorial/theme.json',
+  'themes/y2k/theme.json',
+  'icons/icon-192.png',
+  'icons/apple-touch-icon.png',
+];
+
+self.addEventListener('install', (event) => {
+  event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(SHELL)));
+  self.skipWaiting();
+});
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil((async () => {
+    const keys = await caches.keys();
+    await Promise.all(keys.filter((k) => k.startsWith('digibooth-') && k !== CACHE).map((k) => caches.delete(k)));
+    await self.clients.claim();
+  })());
+});
+
+const isMedia = (url) => /\.(png|jpe?g|webp|avif|gif|svg|woff2?|mp3|m4a|ogg|wav|glb|ktx2)$/i.test(url.pathname);
+
+self.addEventListener('fetch', (event) => {
+  const { request } = event;
+  const url = new URL(request.url);
+  if (request.method !== 'GET' || url.origin !== location.origin) return;
+  event.respondWith(isMedia(url) ? cacheFirst(request) : networkFirst(request));
+});
+
+async function cacheFirst(request) {
+  const cached = await caches.match(request);
+  if (cached) return cached;
+  const response = await fetch(request);
+  if (response.ok) (await caches.open(CACHE)).put(request, response.clone());
+  return response;
+}
+
+async function networkFirst(request) {
+  const cache = await caches.open(CACHE);
+  try {
+    const response = await withTimeout(fetch(request), NETWORK_TIMEOUT_MS);
+    if (response.ok) cache.put(request, response.clone());
+    return response;
+  } catch {
+    const cached = await cache.match(request, { ignoreSearch: request.mode === 'navigate' });
+    if (cached) return cached;
+    if (request.mode === 'navigate') return (await cache.match('index.html')) ?? Response.error();
+    return Response.error();
+  }
+}
+
+function withTimeout(promise, ms) {
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error('timeout')), ms);
+    promise.then((v) => { clearTimeout(timer); resolve(v); }, (e) => { clearTimeout(timer); reject(e); });
+  });
+}

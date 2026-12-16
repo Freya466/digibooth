@@ -1,0 +1,26 @@
+{
+  "id": "editorial",
+  "name": "Minimal Editorial",
+  "tagline": "A quiet gallery for loud memories.",
+  "colors": {
+    "bg": "#f4f1ea",
+    "surface": "#ffffff",
+    "ink": "#141414",
+    "muted": "#6f6a62",
+    "accent": "#d2452c",
+    "edge": "#c9c2b5"
+  },
+  "fonts": {
+    "display": "Georgia, 'Times New Roman', serif",
+    "body": "system-ui, -apple-system, 'Segoe UI', sans-serif"
+  },
+  "booth": {},
+  "hotspots": [
+    { "id": "enter", "label": "Enter the booth", "action": "camera" }
+  ],
+  "defaultFilter": "core/classic-bw",
+  "filters": [],
+  "frames": [],
+  "stickers": [],
+  "sounds": {}
+}
