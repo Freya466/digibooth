@@ -56,7 +56,10 @@ A themeable digital photobooth web app. It makes nostalgic printed photobooth st
 2. Landing hero with hotspots, 2.5D phone landing, still fallback, teardown on leave. **(done; rebuilt as a pop-up paper diorama)**
 3. Second theme (Y2K paper bedroom), theme filters, per-theme switcher and stylesheet. **(done)**
 4. Decorate: themed frames, stickers, caption, date stamp. **(done)**
-5. Polish: sounds and print/develop animations **(done)**; next: more themes, extras (GIF, etc).
+5. Polish: sounds and print/develop animations **(done)**; next: more themes.
+6. Gallery (future): an interactive gallery behind the Gallery / Archive links. GIF mode is part of this build, not a
+   separate feature (owner's decision): the flipbook loop of a session's 4 photos, and later "live" shots, live in the
+   gallery. Plan agreed so far: a small vendored GIF encoder, saved like the strip (share sheet / download).
 
 ## Landing scene (pop-up paper)
 
