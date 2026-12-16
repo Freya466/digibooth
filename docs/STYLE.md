@@ -199,7 +199,118 @@ Colour is the point here. Pink, lilac and baby blue lead, with chrome and glitte
 
 ---
 
-## 6. Landing render style: pop-up paper (adopted)
+## 6. Theme: Retro Indie (`themes/retro/`, planned)
+
+**In one line:** an indie-rock den in the 70s. A burgundy wooden booth under a marquee sign, in a room papered with
+gig posters, vinyl and string lights.
+
+Status: **brief, waiting for the owner's approval.** Open questions are listed at the end of this section.
+
+### References
+- **Landing mockup:** `docs/references/retro.webp` ("Issue 03 — Retro Indie Edition").
+  - **The room:** walls collaged edge to edge with torn gig posters, band photos, newspaper clippings and film strips;
+    vinyl records pinned among them; a string of warm bulbs across the top; a glowing orange-red "ON AIR" sign; a
+    small wooden wall shelf of framed photos. A black-and-white checkered floor, a zebra-skin rug, an electric guitar
+    on a stand, a crate of records, a mustard corduroy armchair, a side table with a record player and a lava lamp,
+    and a stack of records leaning on the wall.
+  - **The booth:** burgundy lacquered wood with brass corner trims, a bulb-lit marquee sign reading "PHOTOBOOTH" and a
+    small "ON AIR" box on top, a deep red velvet curtain, a brass-framed "ENTER" placard, a brass coin slot and print
+    slot with a strip coming out, and the side covered in road-sign stickers (STOP, ONE WAY, DEAD END, a speed
+    limit, a route shield), stars, a heart, an 8-ball and cassette stickers.
+  - **The UI:** a cream masthead with a serif "DIGIBOOTH" in caps, "ISSUE 03 — RETRO INDIE EDITION", and uppercase
+    nav links joined by thin rules (Gallery, Themes, About, Enter booth). Crop marks in the corners, a cream "RETRO
+    INDIE" tag on the left wall, and a torn-paper corner "NEXT THEME →" at the bottom right.
+- **Camera mockup:** `docs/references/retro-camera.webp` (the people in it are blurred on purpose; only the layout
+  matters).
+  - Cream paper page edged with torn paper, burgundy film strips with sprocket holes, zebra print and washi tape.
+    Chrome stars top right, an 8-ball and a cassette bottom left, a grid-paper scrap bottom right.
+  - Serif italic headings ("Digibooth", "Layout", "Timer", "Filter", "Strip of four, Classic B&W."), a black
+    viewfinder frame with crop marks, burgundy selected buttons, outlined cream buttons, small square filter
+    thumbnails with captions, and a tan "Take 4 photos" button with a dark burgundy edge.
+- **Pinterest board** (described here, not stored):
+  - Rooms: retro indie-rock living rooms with checkered floors, gig-poster walls, record players, warm lamps, ON AIR
+    signs, a mid-century living room with orange and red furniture.
+  - Textures: zebra and tiger print, black-and-white houndstooth and green plaid, silver sequins, burgundy and black
+    lace trims, burgundy satin, green and black croc leather, dark florals and orchids, torn vintage paper and
+    wallpaper scraps.
+  - Frames: zebra photo mounts, a burgundy film strip, a vinyl record with burgundy instant-photo frames, a clipboard
+    on zebra, CRT TVs and a burgundy music-player screen used as frames.
+  - Stickers: road signs (STOP, EXIT, ONE WAY, DEAD END, YIELD, a speed limit, a route shield), 8-balls, red lips,
+    martini glasses, chrome stars and sparkles, a disco ball, balloon animals in chrome, cassette tapes, vinyl, dice,
+    playing cards, ticket stubs, matchbooks ("good things are coming", "how lucky are we?"), red bows, cherries.
+  - Letters: ransom-note cut-out letters, glossy bubble letters (green, burgundy, leopard), and white round
+    typewriter-key letters.
+  - Collages: "bff" memory collages mixing photos, film strips, a disco ball, an 8-ball and a "memories" plate.
+
+### Palette (proposed)
+| Role | Hex |
+|---|---|
+| Background (cream paper) | `#f1e8d6` |
+| Surface (lighter cream) | `#f8f2e6` |
+| Ink (espresso) | `#2a1712` |
+| Muted | `#7a6253` |
+| **Accent (burgundy)** | `#6e1d24` |
+| Edges | `#c9b79c` |
+| Supporting | brass `#c39a45`, tan button `#e3c896`, ON AIR orange `#ff5a26`, mustard `#c8902f`, racing green `#2f4a33`, zebra black `#161211` |
+
+Warm, low and slightly worn: cream and burgundy lead; brass and the ON AIR orange are the only bright notes.
+
+### Type (proposed)
+- **Display: Fraunces** (a soft vintage serif with a real italic). Caps for the "DIGIBOOTH" masthead; italic for
+  headings, captions and the camera screen, as in the camera mockup.
+- **Body and labels: Archivo** (already in the project), uppercase with wide tracking for the nav, as in the mockup.
+- **Stickers only:** ransom-note lettering made of mixed cut-out letters, drawn in code.
+
+### Layout and details
+- Cream paper pages edged with **torn paper**, burgundy **film strips** and **zebra print**, held down with washi tape.
+  Small chrome stars, an 8-ball and a cassette sit on the page corners as decoration (never over controls).
+- **Buttons:** selected = burgundy with cream text; unselected = cream with a thin espresso outline; the shutter is
+  tan with a dark burgundy printed edge (the tag rule: a face plus a visible edge).
+- **Masthead:** serif caps wordmark, "Issue 03 — Retro Indie Edition", uppercase nav joined by thin rules.
+- **Switcher:** a torn-paper corner reading "Next theme →" (a torn edge, not Editorial's clean curl). The change could
+  play a record-scratch with the page tearing away.
+- **Tags:** cream paper labels with a torn bottom edge and a strip of washi tape; the label "Filter" in small caps.
+
+### Booth and room (paper)
+- The same base booth, re-dressed: burgundy wood print with brass corners, a marquee "PHOTOBOOTH" sign whose bulbs
+  glow, a small ON AIR box, a red velvet curtain (the way in), the brass coin and print slots, and road-sign and
+  cassette stickers printed on the side.
+- The room as printed cards: poster-collage walls (all posters are **made-up bands and venues**), vinyl records, a
+  glowing string of bulbs, the glowing ON AIR sign, a wall shelf of framed photos, the checkered floor, a zebra rug,
+  a guitar, a record crate, the armchair, a side table with a record player and a glowing lava lamp.
+- Entrance: tap the velvet curtain; caption in Fraunces italic under the booth.
+- Hotspots (proposed): three theme filters pinned to props: the record player, the ON AIR sign, and the poster wall.
+  Gallery (Coming soon) in the masthead.
+
+### Filters, frames, stickers and sound (proposed)
+- **Theme filters:** *Sleeve Fade* (warm, faded blacks, brown shadows, like an old record sleeve) on the record
+  player; *On Air* (hard flash, deep reds, crushed blacks, a dive-bar look) on the ON AIR sign; *Zine Xerox*
+  (high-contrast black and white with heavy grain, a photocopied zine) on the poster wall.
+- **Frames:** *Film strip* (burgundy film with sprocket holes and edge numbers), *Zebra* (zebra-print mount with a
+  torn cream inner edge), *Collage* (torn paper scraps, washi tape and a lace trim).
+- **Stickers:** road signs (STOP, ONE WAY, DEAD END), an 8-ball, a cassette, a vinyl record, a chrome star, red lips,
+  a martini glass, a ticket stub "Admit one", a matchbook "good things are coming", and a ransom-note "MEMORIES".
+- **Caption and date:** Fraunces italic caption; the date as a small typewriter-style stamp.
+- **Sound:** a needle drop and crackle on entering, a record scratch on changing theme, a tape-deck clunk for the
+  shutter, an old photobooth motor for printing, tape tearing for stickers, a jukebox ding on save, a clock tick for
+  the countdown.
+- **Print:** a new `drop` style: the strip drops out of the slot with a small bounce, then develops (wet chemical
+  look), like a real 70s booth.
+
+### Don't
+- No real bands, artists, albums, venues or logos on posters, records or stickers: everything is invented.
+- No third-party brands from the board (drink cans, "I ♥ NY", cartoon characters, card-game logos, cassette brands).
+- Not grungy to the point of mess: the camera controls sit on clean cream paper; the collage lives at the edges.
+- Don't let zebra print or film strips cover the viewfinder, the shutter or text.
+
+### Open questions for the owner
+1. **Masthead nav:** the mockup shows *Themes* and *About*. Should Themes open a theme picker (useful now there are 3
+   themes) and About be "Coming soon"?
+2. **Name and order:** "Retro Indie" as the theme name, third in the switcher after Y2K?
+3. **Fonts:** Fraunces + Archivo as above, or a different serif you have in mind?
+4. **Theme filters:** happy with Sleeve Fade, On Air and Zine Xerox?
+
+## 7. Landing render style: pop-up paper (adopted)
 
 - Every landing is a **pop-up paper** diorama, built with the papercraft kit. Everything is printed cardstock with
   thin cut edges that folds up from a printed floor, with soft coloured shadows and a camera looking down a little
@@ -216,7 +327,7 @@ Colour is the point here. Pink, lilac and baby blue lead, with chrome and glitte
 
 ---
 
-## 7. Review checklist (before shipping anything visible)
+## 8. Review checklist (before shipping anything visible)
 
 - [ ] Brand: only "Digibooth"; no third-party names, logos or shipped reference photos.
 - [ ] Colours and fonts come from the theme's `theme.json`, with no hard-coded theme values in `js/`.

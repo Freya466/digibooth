@@ -44,7 +44,8 @@ A themeable digital photobooth web app. It makes nostalgic printed photobooth st
 ## Design references
 
 - **`docs/STYLE.md` is the style guide** (brand, interaction, per-theme palette/type/props, do/don't, review checklist). Read it before any visible change and keep it up to date.
-- Mockups are the main reference: `docs/references/editorial.webp` and `docs/references/y2k.webp`.
+- Mockups are the main reference: `docs/references/editorial.webp`, `docs/references/y2k.webp`, and for the planned
+  Retro Indie theme `docs/references/retro.webp` (landing) and `retro-camera.webp` (camera screen; its people are blurred).
 - Rooms, booth and props are **printed paper card** that folds up from a printed floor (pop-up book). New decorations are added as paper pieces in the theme's `paper.js`. On phones, renders of the same scene become a 2.5D parallax.
 - Each theme styles its own switcher (Editorial: page curl "Turn the page to…"; Y2K: a TV-remote "CH" button with a static flash).
 - Brand is always **Digibooth**; "Digicam" is only the Y2K booth's sign. No third-party brands (e.g. the media player is generic).
