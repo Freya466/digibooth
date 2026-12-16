@@ -1,52 +1,127 @@
-// Landing screen. Phase 0: placeholder booth + working theme switcher and
-// hotspots. Phase 2 replaces the stage with the 3D / 2.5D / still booth.
+// Landing: the themed room with the booth as the hero.
+//   3D on large screens, 2.5D layered stills on phones, one still as fallback.
+// Hotspot tags (printed, with thickness) are the same elements in every mode.
 
 import { h } from '../ui.js';
-import { currentTheme, stepTheme, themeCount, themePosition, onThemeChange } from '../themes.js';
-
-const MODE_LABEL = { '3d': '3D booth', '2.5d': '2.5D booth', still: 'Still booth' };
+import { save } from '../store.js';
+import { currentTheme, stepTheme, peekTheme, themeCount, onThemeChange } from '../themes.js';
 
 export function mount(root, ctx) {
-  const name = h('h2.switcher-name');
-  const tagline = h('p.tagline');
-  const dots = h('div.switcher-dots', { 'aria-hidden': 'true' });
-  const hotspots = h('div.hotspots');
+  let stage = null;
+  let token = 0;
+  let leaving = false;
 
-  const switcher = h('nav.switcher', { 'aria-label': 'Booth theme' },
-    h('button.switcher-arrow', { type: 'button', 'aria-label': 'Previous booth', onclick: () => stepTheme(-1) }, '‹'),
-    h('div.switcher-label', name, dots),
-    h('button.switcher-arrow', { type: 'button', 'aria-label': 'Next booth', onclick: () => stepTheme(1) }, '›'),
-  );
+  const issue = h('p.mast-issue');
+  const navSoon = h('div.mast-nav');
+  const enterNav = h('button.mast-link', { type: 'button', onclick: () => enter() }, 'Enter booth');
+  const masthead = h('header.mast',
+    h('h1.mast-title', 'Digibooth'),
+    issue,
+    h('nav.mast-actions', { 'aria-label': 'Booth' }, navSoon, enterNav));
 
-  const stage = h('section.stage', { dataset: { mode: ctx.mode } },
-    h('div.booth-placeholder', { 'aria-hidden': 'true' },
-      h('div.booth-sign', 'PHOTOS'),
-      h('div.booth-body', h('div.booth-curtain'), h('div.booth-slot')),
-    ),
-    h('p.stage-note', `${MODE_LABEL[ctx.mode]} goes here (Phase 2)`),
-  );
+  const hero = h('section.hero', { 'aria-label': 'Photobooth' });
+  const caption = h('p.hero-caption');
+  const curlName = h('span.curl-name');
+  const curlLabel = h('span.curl-label');
+  const curl = h('button.curl', { type: 'button', onclick: () => turnPage() }, curlLabel, curlName);
+  const fallback = h('p.hero-loading', 'Setting up the booth…');
 
-  root.append(
-    h('header.topbar', h('h1.wordmark', 'Digibooth')),
-    switcher,
-    tagline,
-    stage,
-    hotspots,
-    h('footer.privacy', 'Your photos stay on this device. Nothing is uploaded.'),
-  );
+  root.append(masthead, hero);
 
-  function render(theme) {
-    name.textContent = theme.name;
-    tagline.textContent = theme.tagline ?? '';
-    dots.replaceChildren(...Array.from({ length: themeCount() }, (_, i) =>
-      h('span.dot', { dataset: { active: String(i === themePosition()) } })));
-    hotspots.replaceChildren(...(theme.hotspots ?? []).map((spot) => spot.soon
-      ? h('button.tag', { type: 'button', disabled: true, dataset: { hotspot: spot.id, soon: 'true' } },
-        h('span.tag-face', spot.label, h('small.tag-soon', 'Coming soon')))
-      : h('button.tag', { type: 'button', dataset: { hotspot: spot.id }, onclick: () => ctx.go(spot.action) },
-        h('span.tag-face', spot.label))));
+  async function enter(spot) {
+    if (leaving) return;
+    leaving = true;
+    if (spot?.filter) save('filter', spot.filter);
+    try { await stage?.playEnter(); } catch {}
+    ctx.go(spot?.action ?? 'camera');
   }
 
+  function makeTags(theme) {
+    return (theme.hotspots ?? [])
+      .filter((spot) => spot.place !== 'nav')
+      .map((spot) => {
+        const el = spot.soon
+          ? h('button.tag.hotspot', { type: 'button', disabled: true, dataset: { hotspot: spot.id } },
+            h('span.tag-face', spot.label, h('small.tag-soon', 'Coming soon')))
+          : h('button.tag.hotspot', { type: 'button', dataset: { hotspot: spot.id, kind: spot.sub ? 'callout' : 'main' }, onclick: () => enter(spot) },
+            h('span.tag-face', spot.sub ? h('small.tag-sub', spot.sub) : null, spot.label));
+        return { spot, el };
+      });
+  }
+
+  async function mountStage(theme, tags) {
+    if (!theme.booth?.room) return mountPlaceholder(theme, tags);
+    if (ctx.mode === '3d') {
+      try {
+        const { mountStage3D } = await import('../booth/stage3d.js');
+        return await mountStage3D(hero, theme, { tags, onHotspot: (id) => enter(theme.hotspots.find((s) => s.id === id)) });
+      } catch (err) {
+        console.warn('3D booth unavailable, using the still image', err);
+      }
+    }
+    const { mountStage2D } = await import('../booth/stage2d.js');
+    return mountStage2D(hero, theme, { mode: ctx.mode === '3d' ? 'still' : ctx.mode, tags });
+  }
+
+  // Themes without a booth scene yet get a simple drawn booth.
+  function mountPlaceholder(theme, tags) {
+    const el = h('div.booth-placeholder', { 'aria-hidden': 'true' },
+      h('div.booth-sign', 'PHOTOS'),
+      h('div.booth-body', h('div.booth-curtain'), h('div.booth-slot')));
+    const row = h('div.placeholder-tags', tags.map((t) => t.el));
+    const wrap = h('div.placeholder-stage', el, row);
+    hero.prepend(wrap);
+    return { playEnter: () => Promise.resolve(), dispose: () => wrap.remove() };
+  }
+
+  async function render(theme) {
+    const mine = ++token;
+    stage?.dispose();
+    stage = null;
+    root.dataset.theme = theme.id;
+    issue.textContent = [theme.landing?.issue, theme.name].filter(Boolean).join(', ');
+    caption.textContent = theme.tagline ?? '';
+    navSoon.replaceChildren(...(theme.hotspots ?? []).filter((s) => s.place === 'nav').map((s) =>
+      h('span.mast-soon', { title: 'Coming soon' }, s.label, h('small', 'Soon'))));
+    curl.classList.remove('turning');
+    curl.dataset.style = theme.switcher?.style ?? 'button';
+    curl.hidden = themeCount() < 2;
+    curlLabel.textContent = theme.switcher?.label ?? 'Next booth';
+    peekTheme(1).then((next) => { if (mine === token) curlName.textContent = next.name; });
+
+    hero.replaceChildren(fallback, caption, curl);
+    hero.dataset.mode = theme.booth?.room ? ctx.mode : 'placeholder';
+    const tags = makeTags(theme);
+    try {
+      const s = await mountStage(theme, tags);
+      if (mine !== token) { s.dispose(); return; }
+      stage = s;
+      fallback.remove();
+    } catch (err) {
+      console.error(err);
+      if (mine === token) fallback.textContent = 'The booth could not load. Tap Enter booth to start taking photos.';
+    }
+  }
+
+  async function turnPage() {
+    if (leaving) return;
+    curl.classList.add('turning');
+    await stepTheme(1);
+  }
+
+  const stop = onThemeChange((theme) => render(theme));
+  const onKey = (e) => {
+    if (e.target.closest('input, textarea')) return;
+    if (e.key === 'ArrowRight') stepTheme(1);
+    if (e.key === 'ArrowLeft') stepTheme(-1);
+  };
+  addEventListener('keydown', onKey);
   render(currentTheme());
-  return onThemeChange(render);
+
+  return () => {
+    token++;
+    stop();
+    removeEventListener('keydown', onKey);
+    stage?.dispose();
+  };
 }

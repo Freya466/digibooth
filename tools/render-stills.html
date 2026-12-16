@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Digibooth stills renderer</title>
+  <!-- Development tool: renders the landing scene to images for phones and
+       the fallback. Run it with tools/render-stills.mjs (see the README). -->
+  <script type="importmap">
+    { "imports": { "three": "../vendor/three/three.module.min.js", "three/addons/": "../vendor/three/addons/" } }
+  </script>
+</head>
+<body style="margin:0;background:#888">
+<script type="module">
+  import { THREE, buildLanding } from '../js/booth/scene.js';
+
+  async function loadTheme(id) {
+    const theme = await (await fetch(`../themes/${id}/theme.json`)).json();
+    theme.base = `themes/${id}/`;
+    for (const f of theme.fontFiles ?? []) {
+      const face = new FontFace(f.family, `url(../${theme.base}${f.file})`, { style: f.style, weight: f.weight, stretch: f.stretch ?? '100%' });
+      document.fonts.add(await face.load());
+    }
+    return theme;
+  }
+
+  // Renders one layer and returns a WebP data URL plus each hotspot's
+  // position as a fraction of the image (0–1).
+  window.renderStill = async ({ themeId, layer, width, height, quality = 0.9 }) => {
+    const theme = await loadTheme(themeId);
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: layer === 'booth', preserveDrawingBuffer: true });
+    renderer.setPixelRatio(1);
+    renderer.setSize(width, height, false);
+    const land = await buildLanding(renderer, theme, { layer });
+    const { camera } = land.makeCamera(width / height);
+    land.booth.update(0);
+    renderer.render(land.scene, camera);
+    const url = renderer.domElement.toDataURL('image/webp', quality);
+    const hotspots = {};
+    for (const spot of theme.hotspots ?? []) {
+      const anchor = (width < height && spot.anchorPortrait) || spot.anchor;
+      if (!anchor) continue;
+      const p = new THREE.Vector3().fromArray(anchor).project(camera);
+      hotspots[spot.id] = [+((p.x + 1) / 2).toFixed(4), +((1 - p.y) / 2).toFixed(4)];
+    }
+    land.dispose();
+    renderer.dispose();
+    renderer.forceContextLoss();
+    return { url, hotspots };
+  };
+  window.ready = true;
+</script>
+</body>
+</html>

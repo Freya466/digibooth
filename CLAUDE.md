@@ -45,10 +45,23 @@ A themeable digital photobooth web app. It makes nostalgic printed photobooth st
 
 0. Skeleton: app shell, PWA, router, theme loader, device mode, camera check. **(done)**
 1. Photobooth core: camera, countdown, burst, retake, filter engine + core filters, strip compositor, save/share. One theme, flat landing. **(done)**
-2. 3D hero booth with hotspots, 2.5D phone landing, still fallback, teardown on leave.
+2. 3D hero booth with hotspots, 2.5D phone landing, still fallback, teardown on leave. **(done)**
 3. Second theme, theme filters, switcher animation.
 4. Decorate: themed frames, stickers, caption, date stamp.
 5. Polish: sounds, print/develop animations, more themes, extras (GIF, etc).
+
+## Landing scene
+
+- `js/booth/booth.js` builds the shared booth from `theme.json` `booth` settings (colours, materials, sign text and font).
+- Each theme's room is its own module, `themes/<id>/room.js` (`booth.room` in theme.json). It returns the room group,
+  lights, where the booth stands, and two camera framings (`landscape`, `portrait`).
+- Hotspots in theme.json: `anchor` is a 3D point ([x, y, z] metres) the tag is pinned to; `anchorPortrait` overrides it
+  for tall screens. `place: "nav"` puts it in the masthead instead. `filter` preselects a filter on the camera screen.
+- Phone (2.5D) and fallback images are rendered from the same scene. **After changing a room, the booth or hotspot
+  anchors, re-render them:** `python3 -m http.server 8000 &` then `node tools/render-stills.mjs <theme>` (needs Playwright).
+  Output goes to `themes/<id>/landing/` (webp layers + `hotspots.json`).
+- Three.js r187 is vendored in `vendor/three/` and mapped with an import map in `index.html` (and in `tools/render-stills.html`).
+  Use `PCFShadowMap` (PCFSoft is deprecated), `THREE.Timer` (Clock is deprecated) and physical light units.
 
 ## Filters: how to add one
 

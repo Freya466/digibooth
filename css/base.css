@@ -12,7 +12,7 @@
   --c-surface: #f9f9f7;
   --c-ink: #000000;
   --c-muted: #66655f;
-  --c-accent: #6b7a2a;
+  --c-accent: #7a2e35;
   --c-edge: #cfcdc7;
   --f-display: Georgia, serif;
   --f-body: system-ui, -apple-system, 'Segoe UI', sans-serif;
@@ -86,46 +86,7 @@ button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulat
   color: var(--c-muted);
 }
 
-/* ---- Theme switcher --------------------------------------------------- */
-
-.switcher { display: flex; align-items: center; gap: 0.75rem; }
-
-.switcher-arrow {
-  width: 2.75rem;
-  height: 2.75rem;
-  border-radius: 50%;
-  border: 1px solid var(--c-edge);
-  background: var(--c-surface);
-  font-size: 1.5rem;
-  line-height: 1;
-  transition: transform 160ms var(--ease-out);
-}
-.switcher-arrow:active { transform: scale(0.94); }
-
-.switcher-label { display: grid; justify-items: center; gap: 0.35rem; min-width: 11rem; }
-.switcher-name { margin: 0; font-family: var(--f-display); font-size: 1.15rem; font-weight: 400; }
-.switcher-dots { display: flex; gap: 0.4rem; }
-.dot { width: 0.4rem; height: 0.4rem; border-radius: 50%; background: var(--c-edge); }
-.dot[data-active='true'] { background: var(--c-ink); }
-
-.tagline { margin: 0; color: var(--c-muted); font-size: 0.95rem; text-align: center; }
-
-/* ---- Stage (booth hero) ----------------------------------------------- */
-
-.stage {
-  flex: 1;
-  width: 100%;
-  max-width: 64rem;
-  display: grid;
-  place-items: center;
-  align-content: center;
-  gap: 0.75rem;
-  min-height: 18rem;
-}
-
-.stage-note { margin: 0; color: var(--c-muted); font-size: 0.8rem; letter-spacing: 0.04em; }
-
-/* Placeholder booth, replaced in Phase 2. */
+/* Drawn booth for themes that don't have a 3D scene yet. */
 .booth-placeholder { display: grid; justify-items: center; }
 .booth-sign {
   padding: 0.35rem 1.25rem;
@@ -197,7 +158,6 @@ button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulat
 .tag:disabled .tag-face { border-color: var(--c-edge); color: var(--c-muted); transform: none; }
 .tag-soon { display: block; font-family: var(--f-body); font-size: 0.7rem; letter-spacing: 0.02em; }
 
-.privacy { color: var(--c-muted); font-size: 0.8rem; text-align: center; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: 0ms !important; animation-duration: 0ms !important; }

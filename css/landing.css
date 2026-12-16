@@ -1,0 +1,205 @@
+/* Landing: masthead, the booth hero, hotspot tags and the theme switcher. */
+
+#app[data-screen='landing'] {
+  padding: 0;
+  gap: 0;
+  height: 100%;
+  height: 100dvh;
+  overflow: hidden;
+}
+
+/* ---- Masthead ---------------------------------------------------------- */
+
+.mast {
+  width: 100%;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 1.25rem;
+  padding: calc(var(--safe-top) + 0.8rem) calc(var(--safe-right) + 1.5rem) 0.8rem calc(var(--safe-left) + 1.5rem);
+  border-bottom: 1px solid var(--c-edge);
+  background: var(--c-bg);
+  position: relative;
+  z-index: 3;
+}
+.mast-title {
+  margin: 0;
+  font-family: var(--f-display);
+  font-style: italic;
+  font-weight: 500;
+  font-size: 1.65rem;
+  line-height: 1;
+}
+.mast-issue {
+  margin: 0;
+  padding-left: 1.25rem;
+  border-left: 1px solid var(--c-edge);
+  color: var(--c-muted);
+  font-size: 0.85rem;
+}
+.mast-actions { display: flex; align-items: center; gap: 1.5rem; }
+.mast-nav { display: flex; gap: 1.5rem; }
+.mast-soon { color: var(--c-muted); font-size: 0.9rem; display: inline-flex; gap: 0.4rem; align-items: baseline; }
+.mast-soon small { font-size: 0.68rem; padding: 0.1rem 0.35rem; border: 1px solid var(--c-edge); border-radius: 1rem; }
+.mast-link {
+  min-height: 2.75rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 0.95rem;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.25em;
+}
+.mast-link:focus-visible { outline: 3px solid var(--c-accent); outline-offset: 3px; }
+
+@media (max-width: 40rem) {
+  .mast { grid-template-columns: 1fr auto; padding-left: calc(var(--safe-left) + 1rem); padding-right: calc(var(--safe-right) + 1rem); }
+  .mast-issue, .mast-nav { display: none; }
+}
+
+/* ---- Hero -------------------------------------------------------------- */
+
+.hero {
+  position: relative;
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--c-bg);
+  isolation: isolate;
+}
+/* Crop marks, like a print on a light table. */
+.hero::after {
+  content: '';
+  position: absolute;
+  inset: 1.25rem;
+  pointer-events: none;
+  z-index: 2;
+  --m: 1.4rem;
+  --l: linear-gradient(var(--c-ink), var(--c-ink));
+  background:
+    var(--l) top left / var(--m) 1px no-repeat, var(--l) top left / 1px var(--m) no-repeat,
+    var(--l) top right / var(--m) 1px no-repeat, var(--l) top right / 1px var(--m) no-repeat,
+    var(--l) bottom left / var(--m) 1px no-repeat, var(--l) bottom left / 1px var(--m) no-repeat;
+  opacity: 0.55;
+}
+
+.stage-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+.stage-frame { position: absolute; transition: transform 520ms var(--ease-out); }
+.stage-frame .stage-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 600ms var(--ease-out);
+  will-change: transform;
+}
+.stage-frame.ready .stage-layer { opacity: 1; }
+.stage-frame.entering { transform: scale(1.08); }
+
+.hero-loading {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  color: var(--c-muted);
+  font-family: var(--f-display);
+  font-style: italic;
+}
+
+.hero-caption {
+  position: absolute;
+  left: calc(var(--safe-left) + 2.4rem);
+  bottom: calc(var(--safe-bottom) + 2rem);
+  z-index: 2;
+  margin: 0;
+  max-width: 18rem;
+  font-family: var(--f-display);
+  font-style: italic;
+  font-size: 1rem;
+  line-height: 1.45;
+  pointer-events: none;
+}
+
+/* ---- Hotspot tags ------------------------------------------------------ */
+
+.stage-tags { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+.hotspot {
+  position: absolute;
+  pointer-events: auto;
+  transform: translate(-50%, -50%);
+  margin: 0;
+  white-space: nowrap;
+}
+.hotspot .tag-face { box-shadow: 0 0.6rem 1.2rem -0.6rem rgb(0 0 0 / 0.25); }
+.hotspot[data-kind='callout'] { --depth: 4px; }
+.hotspot[data-kind='callout'] .tag-face { padding: 0.5rem 0.9rem; font-size: 0.95rem; text-align: left; }
+.tag-sub {
+  display: block;
+  font-family: var(--f-body);
+  font-size: 0.68rem;
+  color: var(--c-muted);
+  letter-spacing: 0.01em;
+}
+
+/* ---- Theme switcher: a page curling up from the corner ------------------ */
+
+.curl {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  z-index: 3;
+  display: grid;
+  justify-items: start;
+  gap: 0.15rem;
+  padding: 1rem calc(var(--safe-right) + 3rem) calc(var(--safe-bottom) + 1.1rem) 1.3rem;
+  border: 0;
+  border-top-left-radius: 0.3rem;
+  background: var(--c-surface);
+  box-shadow: -0.5rem -0.5rem 1.5rem -0.8rem rgb(0 0 0 / 0.3);
+  text-align: left;
+  clip-path: polygon(0 0, calc(100% - var(--fold)) 0, 100% var(--fold), 100% 100%, 0 100%);
+  --fold: 1.6rem;
+  transition: --fold 300ms var(--ease-out), transform 300ms var(--ease-out);
+}
+@property --fold { syntax: '<length>'; inherits: false; initial-value: 1.6rem; }
+/* The folded-over corner. */
+.curl::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: var(--fold);
+  height: var(--fold);
+  background: linear-gradient(225deg, transparent 50%, #d9d6cf 50%, #f3f2ee 75%, #e2dfd8);
+  box-shadow: -2px 2px 4px rgb(0 0 0 / 0.12);
+}
+.curl:hover, .curl:focus-visible { --fold: 2.6rem; }
+.curl:focus-visible { outline: 3px solid var(--c-accent); outline-offset: -3px; }
+.curl-label { font-size: 0.75rem; color: var(--c-muted); }
+.curl-name { font-family: var(--f-display); font-size: 1.25rem; }
+.curl.turning { --fold: 100%; transform: translate(4%, 4%); }
+.curl[hidden] { display: none; }
+
+@media (max-width: 40rem) {
+  .hero-caption { display: none; }
+  .curl-name { font-size: 1.05rem; }
+  .hero::after { inset: 0.75rem; }
+}
+
+/* ---- Placeholder booth (themes without a scene) ------------------------ */
+
+.placeholder-stage {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 2rem;
+}
+.placeholder-tags { display: flex; flex-wrap: wrap; justify-content: center; gap: 1rem; }
+.placeholder-tags .hotspot { position: static; transform: none; }

@@ -45,6 +45,12 @@ export function stepTheme(direction) {
   return setTheme(next);
 }
 
+// The theme `direction` steps away (for "Turn the page to …" labels).
+export function peekTheme(direction) {
+  const i = order.indexOf(current.id);
+  return getTheme(order[(i + direction + order.length) % order.length]);
+}
+
 export const currentTheme = () => current;
 export const themeCount = () => order.length;
 export const themePosition = () => order.indexOf(current?.id);

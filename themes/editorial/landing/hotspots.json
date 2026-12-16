@@ -1,0 +1,30 @@
+{
+  "landscape": {
+    "enter": [
+      0.3683,
+      0.5867
+    ],
+    "gallery-mono": [
+      0.0599,
+      0.6329
+    ],
+    "matte-portrait": [
+      0.7999,
+      0.5292
+    ]
+  },
+  "portrait": {
+    "enter": [
+      0.1774,
+      0.2132
+    ],
+    "gallery-mono": [
+      0.2787,
+      0.8179
+    ],
+    "matte-portrait": [
+      0.8626,
+      0.2485
+    ]
+  }
+}

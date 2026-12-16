@@ -2,9 +2,10 @@
 //  - App code and data (HTML, JS, CSS, JSON): network first, cache as fallback,
 //    so online users always get the newest version.
 //  - Media (images, fonts, audio): cache first, since those files are
-//    renamed rather than edited.
+//    renamed rather than edited. Landing stills and the 3D files (only some
+//    devices need them) are cached the first time they are used.
 
-const VERSION = 'v0.2.0';
+const VERSION = 'v0.3.0';
 const CACHE = `digibooth-${VERSION}`;
 const NETWORK_TIMEOUT_MS = 3000;
 
@@ -14,6 +15,7 @@ const SHELL = [
   'manifest.webmanifest',
   'css/base.css',
   'css/booth.css',
+  'css/landing.css',
   'core/filters/index.json',
   'core/fonts/pinyon-script-normal.woff2',
   'js/app.js',
@@ -28,6 +30,8 @@ const SHELL = [
   'js/filters/engine.js',
   'js/filters/registry.js',
   'js/screens/landing.js',
+  'js/booth/stage2d.js',
+  'js/booth/tags.js',
   'js/screens/camera.js',
   'themes/index.json',
   'themes/editorial/theme.json',
