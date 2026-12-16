@@ -174,3 +174,7 @@ html[data-theme='retro'] .countdown { font-family: var(--f-display); font-style:
   html[data-theme='retro'] .mast-title { font-size: 1.3rem; }
   html[data-theme='retro'] .mast-link { font-size: 0.72rem; letter-spacing: 0.06em; white-space: nowrap; }
 }
+@media (max-width: 24.5rem) {
+  html[data-theme='retro'] .mast-title { font-size: 1.1rem; }
+  html[data-theme='retro'] .mast-actions, html[data-theme='retro'] .mast-nav { gap: 0.5rem; }
+}

@@ -5,7 +5,7 @@
 //    renamed rather than edited. Landing stills and the 3D files (only some
 //    devices need them) are cached the first time they are used.
 
-const VERSION = 'v0.9.1';
+const VERSION = 'v1.0.0';
 const CACHE = `digibooth-${VERSION}`;
 const NETWORK_TIMEOUT_MS = 3000;
 
@@ -16,6 +16,7 @@ const SHELL = [
   'css/base.css',
   'css/booth.css',
   'css/landing.css',
+  'css/gallery.css',
   'core/filters/index.json',
   'core/fonts/pinyon-script-normal.woff2',
   'js/app.js',
@@ -32,6 +33,8 @@ const SHELL = [
   'js/filters/registry.js',
   'js/screens/landing.js',
   'js/picker.js',
+  'js/screens/gallery.js',
+  'js/gallery-store.js',
   'js/booth/stage2d.js',
   'js/booth/tags.js',
   'js/paper/stage.js',

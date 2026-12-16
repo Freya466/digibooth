@@ -81,8 +81,10 @@ html[data-theme='y2k'] .tag-sub { font-family: var(--f-lcd); font-size: 0.95rem;
   html[data-theme='y2k'] .mast-link { min-height: 2.2rem; padding: 0 0.75rem; font-size: 0.85rem; }
   html[data-theme='y2k'] .mast-link.mast-enter { display: none; }
 }
-@media (min-width: 24.51rem) and (max-width: 40rem) {
-  html[data-theme='y2k'] .mast-link.mast-enter { display: inline-flex; }
+@media (max-width: 24.5rem) {
+  html[data-theme='y2k'] .mast-title { font-size: 1.35rem; }
+  html[data-theme='y2k'] .mast-actions, html[data-theme='y2k'] .mast-nav { gap: 0.35rem; }
+  html[data-theme='y2k'] .mast-link { padding: 0 0.6rem; font-size: 0.8rem; }
 }
 
 /* ---- Caption ------------------------------------------------------------- */

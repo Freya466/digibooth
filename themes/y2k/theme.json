@@ -122,8 +122,8 @@
     {
       "id": "gallery",
       "label": "Gallery",
-      "soon": true,
-      "place": "nav"
+      "place": "nav",
+      "route": "gallery"
     }
   ],
   "defaultFilter": "core/digicam",
@@ -180,5 +180,11 @@
   },
   "print": {
     "style": "inkjet"
+  },
+  "gallery": {
+    "style": "scrapbook",
+    "title": "my pics <3",
+    "intro": "saved on this device only ~ save to Photos to keep forever",
+    "empty": "no pics yet... go take some!"
   }
 }

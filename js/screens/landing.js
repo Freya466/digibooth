@@ -101,8 +101,9 @@ export function mount(root, ctx) {
     root.dataset.theme = theme.id;
     issue.textContent = [theme.landing?.issue, theme.name].filter(Boolean).join(', ');
     caption.textContent = theme.tagline ?? '';
-    navSoon.replaceChildren(...(theme.hotspots ?? []).filter((s) => s.place === 'nav').map((s) =>
-      h('span.mast-soon', { title: 'Coming soon' }, s.label, h('small', 'Soon'))));
+    navSoon.replaceChildren(...(theme.hotspots ?? []).filter((s) => s.place === 'nav').map((s) => (s.route
+      ? h('a.mast-link', { href: `#/${s.route}` }, s.label)
+      : h('span.mast-soon', { title: 'Coming soon' }, s.label, h('small', 'Soon')))));
     curl.classList.remove('turning');
     curl.dataset.style = theme.switcher?.style ?? 'button';
     curl.hidden = themeCount() < 2;

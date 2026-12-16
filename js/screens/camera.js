@@ -13,6 +13,7 @@ import { filtersFor, lutFor } from '../filters/registry.js';
 import { LAYOUTS, composeStrip, toBlob } from '../strip.js';
 import { saveImage, canShareImage, stripFilename } from '../save.js';
 import { loadDecor, stickerImage } from '../decor.js';
+import { putStrip } from '../gallery-store.js';
 
 const SHOTS = 4;
 const TIMERS = [3, 5, 10];
@@ -45,6 +46,7 @@ export async function mount(root, ctx) {
     selected: null, // index chosen for a retake
     running: false, // countdown / burst in progress
     result: null, // { blob, url }
+    galleryId: null, // this strip's gallery entry; a re-print replaces it
     look: {
       frame: decor.frames.some((f) => f.id === load(`frame:${theme.id}`, 'plain')) ? load(`frame:${theme.id}`, 'plain') : 'plain',
       stickers: [], // { key, id, x, y, w, rot }: centre and width as fractions of the print
@@ -119,11 +121,13 @@ export async function mount(root, ctx) {
   const resultImg = h('img.result-strip', { alt: 'Your printed photo strip' });
   const saveButton = h('button.shutter.save-button', { type: 'button', onclick: onSave }, h('span.shutter-label', 'Save'));
   const saveNote = h('p.save-note', { role: 'status' });
+  const galleryNote = h('p.gallery-note', { hidden: true }, 'Added to your gallery on this device. ', h('a', { href: '#/gallery' }, 'View gallery'));
   const result = h('div.result', { hidden: true },
     h('div.result-print', resultImg),
     h('div.result-actions',
       saveButton,
       saveNote,
+      galleryNote,
       h('button.text-button', { type: 'button', onclick: openDecorate }, 'Edit decorations'),
       h('button.text-button', { type: 'button', onclick: backToEdit }, 'Edit photos'),
       h('button.text-button', { type: 'button', onclick: () => { resetShots(); backToEdit(); } }, 'New strip')));
@@ -367,6 +371,7 @@ export async function mount(root, ctx) {
     state.selected = null;
     state.look.stickers = [];
     state.look.caption = '';
+    state.galleryId = null;
     captionInput.value = '';
     state.phase = 'shoot';
     refreshContactThumbs();
@@ -404,6 +409,12 @@ export async function mount(root, ctx) {
       result.dataset.print = theme.print?.style ?? 'feed';
       saveButton.querySelector('.shutter-label').textContent = canShareImage(blob) ? 'Save to Photos' : 'Download';
       saveNote.textContent = '';
+      galleryNote.hidden = true;
+      putStrip({ id: state.galleryId, blob, theme: theme.id, layout: state.layout, filter: filter.id }).then((id) => {
+        if (!alive || !id) return;
+        state.galleryId = id;
+        galleryNote.hidden = false;
+      });
       state.phase = 'result';
       stopCamera();
       play('print');

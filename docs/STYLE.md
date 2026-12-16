@@ -17,8 +17,8 @@ visible. When a change conflicts with this guide, follow the guide or ask the ow
   Never ship the photos from the Pinterest boards.
 - **The tone is nostalgic, tactile and playful.** It should feel like a physical photobooth and a printed strip,
   never like a generic web app.
-- **Photos stay on the device.** No copy may suggest uploading, accounts or cloud storage. Gallery and Archive are
-  "Coming soon" placeholders.
+- **Photos stay on the device.** No copy may suggest uploading, accounts or cloud storage. The gallery keeps strips
+  on this device only and says so.
 
 ## 2. Interaction rules (every theme)
 
@@ -33,8 +33,11 @@ visible. When a change conflicts with this guide, follow the guide or ask the ow
   "Enter booth" link.
 - **The theme switcher lives on the landing page,** and each theme styles its own: a page curl for Editorial, a
   TV-remote channel change for Y2K, a torn-paper corner for Retro Rock. It steps to the next theme.
+- **The gallery is themed per booth:** Editorial "The Archive" (framed prints with a white mat on a gallery wall,
+  "Fig." captions), Y2K "my pics <3" (tilted white-bordered prints with pink washi tape, LCD dates), Retro Rock
+  "The Wall" (strips pinned to a cork board with red push pins). It always says strips are kept on this device only.
 - **Every masthead has a "Themes" link** that opens the theme picker: a card per theme with its picture, name and
-  tagline. On narrow phones (iPhone SE/mini) the masthead keeps only Themes and sound; the curtain is the way in.
+  tagline. On phones the masthead keeps the gallery link, Themes and sound; the curtain is the way in.
 - **Previews and saved photos are mirrored,** exactly as users saw themselves.
 - **Every theme has the same core flow:** countdown, 4-shot burst, retake one shot, change the filter or layout after
   shooting, print, save. Themes change the look, never the flow.
@@ -92,7 +95,7 @@ Use only one accent colour. Everything else is black, white, warm greys and line
 - **Watermark:** Pinyon Script.
 
 ### Layout and details
-- The magazine masthead reads "Digibooth · Issue 01 · Minimal Editorial", with nav on the right ("Archive (Soon)",
+- The magazine masthead reads "Digibooth · Issue 01 · Minimal Editorial", with nav on the right ("Archive", "Themes",
   "Enter booth").
 - Crop marks frame the hero. Figure captions are numbered ("Fig. 001", "01 — The gallery room").
 - Thin 1 px rules, wide margins, generous white space. Never more than about three type sizes on screen.
@@ -186,7 +189,7 @@ Colour is the point here. Pink, lilac and baby blue lead, with chrome and glitte
   photo printer. Board ideas for later decorations: an mp3 player, a cassette, a tiara, lip gloss.
 - Paper scene: `themes/y2k/paper.js`. Neon prints (sign stars, tubes, lava lamp, screens) glow in their own colour.
 - Entrance: tap the booth's curtain (caption in Fredoka under the booth). Hotspots: CCD Flash (the desk digicam), Overexposed Party (the big strip),
-  Low Battery (the lava lamp), and Gallery (Coming soon) in the masthead.
+  Low Battery (the lava lamp), and Gallery in the masthead.
 
 ### Filters, frames, stickers and sound
 - **Theme filters:** CCD Flash, Overexposed Party, Low Battery. Default: Digicam.
@@ -294,7 +297,7 @@ Warm, low and slightly worn: cream and burgundy lead; brass and the ON AIR orang
   a guitar, a record crate, the armchair, a side table with a record player and a glowing lava lamp.
 - Entrance: tap the velvet curtain; caption in Fraunces italic under the booth.
 - Hotspots: Sleeve Fade on the record player, On Air under the ON AIR wall sign, Zine Xerox on the left poster wall.
-  Gallery (Coming soon) in the masthead.
+  Gallery in the masthead.
 
 ### Filters, frames, stickers and sound
 - **Theme filters:** *Sleeve Fade* (warm, faded blacks, brown shadows, like an old record sleeve) on the record

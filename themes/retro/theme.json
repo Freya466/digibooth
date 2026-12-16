@@ -127,8 +127,8 @@
     {
       "id": "gallery",
       "label": "Gallery",
-      "soon": true,
-      "place": "nav"
+      "place": "nav",
+      "route": "gallery"
     }
   ],
   "filters": [
@@ -191,5 +191,11 @@
   },
   "print": {
     "style": "drop"
+  },
+  "gallery": {
+    "style": "corkboard",
+    "title": "The Wall",
+    "intro": "Pinned up on this device only. Save to Photos to keep a strip for good.",
+    "empty": "Nothing pinned up yet. Go make some memories."
   }
 }

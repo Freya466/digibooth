@@ -38,11 +38,15 @@
   font-size: 0.85rem;
 }
 .mast-actions { display: flex; align-items: center; gap: 1.5rem; }
-.mast-nav { display: flex; gap: 1.5rem; }
+.mast-nav { display: flex; align-items: center; gap: 1.5rem; }
 .mast-soon { color: var(--c-muted); font-size: 0.9rem; display: inline-flex; gap: 0.4rem; align-items: baseline; }
 .mast-soon small { font-size: 0.68rem; padding: 0.1rem 0.35rem; border: 1px solid var(--c-edge); border-radius: 1rem; }
 .mast-link {
   min-height: 2.75rem;
+  display: inline-flex;
+  align-items: center;
+  color: inherit;
+  font-family: inherit;
   padding: 0;
   border: 0;
   background: none;
@@ -55,7 +59,10 @@
 
 @media (max-width: 40rem) {
   .mast { grid-template-columns: 1fr auto; padding-left: calc(var(--safe-left) + 1rem); padding-right: calc(var(--safe-right) + 1rem); }
-  .mast-issue, .mast-nav { display: none; }
+  .mast-issue, .mast-soon { display: none; }
+  .mast-nav { gap: 0.6rem; }
+  /* phones: the curtain is the way in, so the masthead keeps Gallery, Themes and sound */
+  .mast-enter { display: none; }
 }
 
 /* ---- Hero -------------------------------------------------------------- */
@@ -313,6 +320,4 @@
   .picker-list { grid-template-columns: 1fr; }
 }
 .mast-link { white-space: nowrap; }
-/* Narrow phones (iPhone SE/mini): the curtain and its caption lead in, so the masthead keeps only Themes and sound. */
-@media (max-width: 24.5rem) { .mast-enter { display: none; } }
 @media (prefers-reduced-motion: reduce) { .theme-picker[open] { animation: none; } }

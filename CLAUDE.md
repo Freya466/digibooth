@@ -1,6 +1,7 @@
 # Digibooth
 
-A themeable digital photobooth web app. It makes nostalgic printed photobooth strips. No backend: photos never leave the device. It is hosted on GitHub Pages and installable with "Add to Home Screen" on iPhone/iPad, and it also works on desktop.
+A themeable digital photobooth web app. It makes nostalgic printed photobooth strips. No backend: photos never leave the device
+(printed strips are kept in an on-device gallery, in the browser's own storage). It is hosted on GitHub Pages and installable with "Add to Home Screen" on iPhone/iPad, and it also works on desktop.
 
 ## Stack and constraints
 
@@ -34,7 +35,8 @@ A themeable digital photobooth web app. It makes nostalgic printed photobooth st
   indie-rock den; the mockup's "Retro Indie", renamed by the owner).
 - Landing page: an interactive **pop-up paper diorama** (papercraft kit on Three.js) on large screens with WebGL; a **2.5D textured landing** on phones. Pick the mode by screen size and capability (`js/device.js`), not by device type. The fallback is a **sharp, high-resolution still image**, rendered from the same paper scene.
 - Clickable elements on the landing page are **2D elements printed with visible thickness**, shared by the 3D, 2.5D and fallback modes.
-- The theme switcher lives on the landing page (steps to the next theme). Every masthead also has **Themes**, which
+- The theme switcher lives on the landing page (steps to the next theme). On phones the masthead keeps the gallery link,
+  Themes and sound (the curtain is the way in, so "Enter booth" is hidden there). Every masthead also has **Themes**, which
   opens the theme picker (`js/picker.js`, `themeIds()` in `js/themes.js`): a card per theme with its baked
   `landing/thumb.webp`, name and tagline. There is no "About" link.
 - Layouts at launch: **strip of 4** and **2×2 grid**.
@@ -42,7 +44,11 @@ A themeable digital photobooth web app. It makes nostalgic printed photobooth st
 - Strip export: 2×6 in at **1200×3600 px**.
 - Saving on iOS uses the Web Share API (`navigator.share` with files) so "Save Image" goes to Photos; desktop downloads the file.
 - Fonts: Google Fonts chosen to fit each theme, self-hosted as woff2.
-- Gallery / Archive links in the theme designs are **"Coming soon" placeholders** for now. There is no photo storage on the site.
+- **Gallery (owner's decisions):** every printed strip is kept **on this device only** (IndexedDB, `js/gallery-store.js`);
+  nothing is ever uploaded. Only the **final strip image** is stored (plus a small thumbnail), not the four photos.
+  A re-print of the same session replaces its entry. Each theme dresses the gallery its own way. First version:
+  view, save again, delete (two taps) and clear all (two taps). The page reminds people that Safari can clear site
+  storage, so "Save to Photos" stays the real backup; the app asks the browser to keep its storage (`persist()`).
 - Hosting: public repo, GitHub Pages from `main` / root, live at https://freya466.github.io/digibooth/.
 
 ## Design references
@@ -63,9 +69,9 @@ A themeable digital photobooth web app. It makes nostalgic printed photobooth st
 3. Second theme (Y2K paper bedroom), theme filters, per-theme switcher and stylesheet. **(done)**
 4. Decorate: themed frames, stickers, caption, date stamp. **(done)**
 5. Polish: sounds and print/develop animations **(done)**; more themes: Retro Rock **(done)**, plus the Themes picker.
-6. Gallery (future): an interactive gallery behind the Gallery / Archive links. GIF mode is part of this build, not a
-   separate feature (owner's decision): the flipbook loop of a session's 4 photos, and later "live" shots, live in the
-   gallery. Plan agreed so far: a small vendored GIF encoder, saved like the strip (share sheet / download).
+6. Gallery: on-device, themed, view / save / delete / clear **(done)**. Next in the gallery: GIF mode (owner's
+   decision: it belongs to the gallery). With only the final strip stored, a GIF is made by cutting the strip into its
+   4 frames (filter and decorations already baked in). Plan: a small vendored GIF encoder, saved like the strip.
 
 ## Landing scene (pop-up paper)
 
@@ -120,6 +126,16 @@ loading and interaction smooth on slower devices. Decide case by case what to ba
   `window.__paperBake.report()`, it just loads slower. `?live` ignores the bake.
 - `vendor/papercraft/lib/paperkit-2d.js` carries a small marked patch (`setPrintBake`) that records and replays prints.
 - New papercraft work (new themes, decorations, other paper pages) follows the same split and adds itself to the bake.
+
+## Gallery
+
+- Route `#/gallery` (`js/screens/gallery.js`). Themes link to it from a masthead hotspot with `"route": "gallery"`
+  and `"place": "nav"` (Editorial calls it Archive). The camera's result screen says "Added to your gallery" with a
+  link once the strip is stored.
+- theme.json `gallery`: `style` (`wall` framed prints, `scrapbook` taped polaroids, `corkboard` pinned to cork; engine
+  CSS in `css/gallery.css`, keyed by `.gallery[data-style=…]` like the print styles), `title`, `intro`, `empty`.
+- The gallery shows strips from every theme; a strip printed in another booth carries that booth's name.
+- Storage can be unavailable (private browsing): the store fails softly and the page says so.
 
 ## Decorate (frames, stickers, caption, date)
 

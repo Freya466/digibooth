@@ -109,8 +109,8 @@
     {
       "id": "archive",
       "label": "Archive",
-      "soon": true,
-      "place": "nav"
+      "place": "nav",
+      "route": "gallery"
     }
   ],
   "defaultFilter": "core/classic-bw",
@@ -156,5 +156,11 @@
   },
   "print": {
     "style": "develop"
+  },
+  "gallery": {
+    "style": "wall",
+    "title": "The Archive",
+    "intro": "Every strip printed here, hung on the wall of this device.",
+    "empty": "The walls are bare. Print your first strip and it will hang here."
   }
 }
