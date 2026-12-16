@@ -157,3 +157,7 @@ html[data-theme='y2k'] .choice[aria-pressed='true'] { background: linear-gradien
 html[data-theme='y2k'] .control-title { font-style: normal; font-weight: 600; }
 html[data-theme='y2k'] .caption { font-family: var(--f-lcd); font-style: normal; font-size: 1.15rem; letter-spacing: 0.04em; }
 html[data-theme='y2k'] .countdown { font-family: var(--f-lcd); }
+
+/* ---- Entrance caption under the booth ------------------------------------ */
+
+html[data-theme='y2k'] .entrance-caption { font-style: normal; font-weight: 500; color: var(--c-ink); }

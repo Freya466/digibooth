@@ -96,6 +96,7 @@
   opacity: 0;
   transition: opacity 600ms var(--ease-out);
   will-change: transform;
+  pointer-events: none;
 }
 .stage-frame.ready .stage-layer { opacity: 1; }
 .stage-frame.entering { transform: scale(1.08); }
@@ -155,7 +156,55 @@
   letter-spacing: 0.01em;
 }
 
-/* ---- Theme switcher: a page curling up from the corner ------------------ */
+/* ---- Entrance: the curtain is the way in ------------------------------ */
+
+/* The caption hangs just under the booth (its anchor is the top centre). */
+.entrance-caption {
+  position: absolute;
+  transform: translate(-50%, 0.5rem);
+  margin: 0;
+  pointer-events: none;
+  white-space: nowrap;
+  font-family: var(--f-display);
+  font-style: italic;
+  font-size: 1.05rem;
+  color: var(--c-ink);
+  text-shadow: 0 0 0.6rem var(--c-bg), 0 0 0.25rem var(--c-bg);
+}
+@media (max-width: 40rem) { .entrance-caption { font-size: 0.85rem; } }
+
+/* The doorway: no visible label; a focus ring for keyboards and a soft glow as a hint on phones. */
+.door-button {
+  position: absolute;
+  padding: 0;
+  border: 0;
+  border-radius: 0.4rem;
+  background: none;
+  cursor: pointer;
+  pointer-events: auto;
+  -webkit-tap-highlight-color: transparent;
+}
+.paper-stage ~ .stage-tags .door-button { pointer-events: none; }   /* the live scene takes the taps itself */
+.door-button:focus-visible { outline: 3px solid var(--c-accent); outline-offset: 4px; }
+.door-button.hint { animation: door-glow 2.6s var(--ease-out) 2; }
+.door-button:hover { box-shadow: 0 0 1.4rem 0.2rem color-mix(in srgb, var(--c-accent) 35%, transparent); }
+@keyframes door-glow {
+  0%, 100% { box-shadow: 0 0 0 0 transparent; }
+  45% { box-shadow: 0 0 1.6rem 0.35rem color-mix(in srgb, var(--c-accent) 40%, transparent), inset 0 0 1rem color-mix(in srgb, #fff 45%, transparent); }
+}
+
+/* Entering: the curtain-open picture fades in, then the view moves toward the doorway. */
+.stage-frame .stage-layer.stage-open { opacity: 0; transition: opacity 240ms var(--ease-out); }
+.stage-frame .stage-layer.stage-open.shown { opacity: 1; }
+.stage-frame.entering { transition-duration: 520ms; transform: scale(1.14); }
+.paper-stage { transition: transform 700ms var(--ease-out); }
+.paper-stage.entering { transform: scale(1.12); }
+@media (prefers-reduced-motion: reduce) {
+  .door-button.hint { animation: none; }
+  .stage-frame.entering, .paper-stage.entering { transform: none; }
+}
+
+: a page curling up from the corner ------------------ */
 
 .curl {
   position: absolute;

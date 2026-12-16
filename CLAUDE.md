@@ -55,7 +55,7 @@ A themeable digital photobooth web app. It makes nostalgic printed photobooth st
 
 - The landing hero is a pop-up paper diorama built with the papercraft kit (xikhar/papercraft, MIT), vendored in
   `vendor/papercraft/lib/` and mapped as `papercraft/` in the import map. Three.js r187 is in `vendor/three/`.
-- Engine: `js/paper/stage.js` mounts the scene (`mountPaperStage(container, theme, { tags, onHotspot })`), handles the
+- Engine: `js/paper/stage.js` mounts the scene (`mountPaperStage(container, theme, { tags, door, onHotspot })`), handles the
   orbit camera (drag or arrow keys when focused, yaw ±38°, pitch 22–56°, double-click resets), taps on the booth,
   hotspot tags following their anchors, the curtain fold on enter, and full teardown. `js/paper/harness.js` is the
   kit's harness with small patches marked `Digibooth:` (mounts into a container, tracks every listener, `dispose()`).
@@ -63,6 +63,11 @@ A themeable digital photobooth web app. It makes nostalgic printed photobooth st
   (bounds, view, light, lens), `fonts` (to load before painting) and `build(H)`, which returns
   `{ enter, interactive, layer }`: fold handles for the enter animation, groups that open the booth when tapped, and the
   front pieces cut out as the booth layer of the phone images.
+- **The booth's curtain is the way in** (no "Enter" tag). theme.json `entrance` holds `label` (for screen readers),
+  `caption` (the line under the booth), `captionAnchor` (optional `captionAnchorPortrait`) and `door` (the doorway's
+  four corners in paper units). On desktop/iPad the curtain lifts a little on hover and sways gently every 7 s until
+  the visitor first touches the scene; a tap folds it away and the view moves into the doorway. On phones a hidden
+  door button over the doorway glows twice as a hint; a tap fades in the baked curtain-open picture, then zooms in.
 - Hotspots in theme.json: `anchor` is a point in paper units the tag is pinned to; `anchorPortrait` overrides it for
   tall screens. `place: "nav"` puts it in the masthead. `filter` preselects a filter on the camera screen.
 - Tablets and phones get lighter settings (fewer lens taps, less ambient occlusion, pixel ratio capped at 1.5).
@@ -85,7 +90,8 @@ loading and interaction smooth on slower devices. Decide case by case what to ba
 
 - **Bake** anything that does not change with the camera or time: every printed card face (painted at 1.3× the
   normal resolution), and the phone and fallback images (rendered at 2× from the same scene, split into room and booth
-  layers, plus `hotspots.json`).
+  layers, the same with the curtain open (`*-open.webp`, used for the phone entrance), plus `hotspots.json`, which
+  also holds the `caption` point and the `door` box).
 - **Keep live** anything that depends on the view or on motion: light, shadows, focus blur, the pop-up and fold
   animations, and the HTML tags.
 - **After changing anything printed in a theme's `paper.js`, or its anchors, re-bake:**

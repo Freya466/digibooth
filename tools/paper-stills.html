@@ -25,6 +25,8 @@
   await initThemes();
   const theme = await setTheme(Q.get('theme'));
   const tags = (theme.hotspots ?? []).filter((s) => s.anchor).map((spot) => ({ spot, el: document.createElement('i') }));
+  const ent = theme.entrance;   // the caption under the booth is placed like a tag; the doorway is saved as a box
+  if (ent?.captionAnchor) tags.push({ spot: { id: 'caption', anchor: ent.captionAnchor, anchorPortrait: ent.captionAnchorPortrait }, el: document.createElement('i') });
   const stage = await mountPaperStage(box, theme, { tags });
   const { H, world } = stage;
   const pc = window.__papercraft, canvas = H.renderer.domElement;
@@ -58,15 +60,24 @@
       const W = full.width, Hh = full.height;
       const soft = document.createElement('canvas'); soft.width = W; soft.height = Hh;
       const sg = soft.getContext('2d'); sg.filter = 'blur(1px)'; sg.drawImage(mask, 0, 0);
-      const a = full.getContext('2d').getImageData(0, 0, W, Hh).data, b = bg.getContext('2d').getImageData(0, 0, W, Hh).data;
+      const b = bg.getContext('2d').getImageData(0, 0, W, Hh).data;
       const m = sg.getImageData(0, 0, W, Hh).data;
-      const out = new ImageData(W, Hh), o = out.data;
       const lum = (d, i) => 0.3 * d[i] + 0.59 * d[i + 1] + 0.11 * d[i + 2];
-      for (let i = 0; i < a.length; i += 4) {
-        const sil = m[i] / 255, t = Math.min(1, Math.max(0, (lum(b, i) - lum(a, i) - 3) / 22)), shadow = t * t * (3 - 2 * t);
-        o[i] = a[i]; o[i + 1] = a[i + 1]; o[i + 2] = a[i + 2]; o[i + 3] = Math.round(Math.max(sil, shadow) * 255);
-      }
-      const booth = document.createElement('canvas'); booth.width = W; booth.height = Hh; booth.getContext('2d').putImageData(out, 0, 0);
+      const cut = (frameCanvas) => {
+        const a = frameCanvas.getContext('2d').getImageData(0, 0, W, Hh).data;
+        const out = new ImageData(W, Hh), o = out.data;
+        for (let i = 0; i < a.length; i += 4) {
+          const sil = m[i] / 255, t = Math.min(1, Math.max(0, (lum(b, i) - lum(a, i) - 3) / 22)), shadow = t * t * (3 - 2 * t);
+          o[i] = a[i]; o[i + 1] = a[i + 1]; o[i + 2] = a[i + 2]; o[i + 3] = Math.round(Math.max(sil, shadow) * 255);
+        }
+        const c = document.createElement('canvas'); c.width = W; c.height = Hh; c.getContext('2d').putImageData(out, 0, 0);
+        return c;
+      };
+      const booth = cut(full);
+      // the same frame with the curtain drawn (folded flat into the booth): shown as the visitor enters
+      for (const h of world.enter ?? []) h.reset(0);
+      pc.step(0.05);
+      const fullOpen = grab(), boothOpen = cut(fullOpen);
       // hotspot positions as fractions of the image
       const r = box.getBoundingClientRect(), tall = r.height > r.width, spots = {};
       const v = new H.THREE.Vector3();
@@ -74,7 +85,16 @@
         v.fromArray(tall ? spot.anchorPortrait ?? spot.anchor : spot.anchor).project(H.camera);
         spots[spot.id] = [+((v.x + 1) / 2).toFixed(4), +((1 - v.y) / 2).toFixed(4)];
       }
-      return { full: webp(full), bg: webp(bg), booth: webp(booth), spots, size: [W, Hh] };
+      if (ent?.door) {   // the doorway's box as fractions of the image: [x0, y0, x1, y1]
+        let x0 = 1, y0 = 1, x1 = 0, y1 = 0;
+        for (const q of ent.door) {
+          v.fromArray(q).project(H.camera);
+          const x = (v.x + 1) / 2, y = (1 - v.y) / 2;
+          x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y);
+        }
+        spots.door = [x0, y0, x1, y1].map((n) => +n.toFixed(4));
+      }
+      return { full: webp(full), bg: webp(bg), booth: webp(booth), 'full-open': webp(fullOpen), 'booth-open': webp(boothOpen), spots, size: [W, Hh] };
     },
   };
   window.__stillsReady = true;

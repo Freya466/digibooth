@@ -27,6 +27,10 @@ visible. When a change conflicts with this guide, follow the guide or ask the ow
 - **Clickable elements are printed 2D pieces with visible thickness:** a face plus a darker edge underneath,
   pressing down when tapped (`.tag` in `css/base.css`). The same pieces are used in every landing mode (3D, phone
   2.5D, still fallback).
+- **The booth's curtain is the way in.** There is no visible "Enter" label on the booth: the caption "Draw the
+  curtain to start creating memories" sits under it, in the theme's display font. The curtain hints (a sway and a lift
+  on hover on large screens, a soft glow on phones), then folds away when tapped. The masthead keeps a plain
+  "Enter booth" link.
 - **The theme switcher lives on the landing page,** and each theme styles its own: a page curl for Editorial, a
   "Themes" button or channel change for Y2K.
 - **Previews and saved photos are mirrored,** exactly as users saw themselves.
@@ -97,8 +101,8 @@ Use only one accent colour. Everything else is black, white, warm greys and line
 - A rounded white booth with a linen curtain, an "Enter" placard in Bodoni and a print slot with a burgundy light.
 - The room is a sunlit gallery with tall windows (light from the left), a concrete floor with window-shaped light
   patches, and framed black-and-white strips on the walls.
-- Hotspots: **Enter the booth**, and the theme filters **Gallery Mono** and **Matte Portrait**, which open the camera
-  with that filter selected.
+- Entrance: tap the booth's curtain (caption in Bodoni italic under the booth). Hotspots: the theme filters
+  **Gallery Mono** and **Matte Portrait**, which open the camera with that filter selected.
 
 ### Filters, frames, stickers and sound
 - **Theme filters:** Gallery Mono, Matte Portrait. Default: Classic B&W.
@@ -170,7 +174,7 @@ Colour is the point here. Pink, lilac and baby blue lead, with chrome and glitte
   tubes, jelly buttons, stickers.
 - The room is the lilac glitter bedroom from the mockup. Props are cutouts with thickness.
 - Paper scene: `themes/y2k/paper.js`. Neon prints (sign stars, tubes, lava lamp, screens) glow in their own colour.
-- Hotspots: **Enter the booth** (on the booth), CCD Flash (the desk digicam), Overexposed Party (the big strip),
+- Entrance: tap the booth's curtain (caption in Fredoka under the booth). Hotspots: CCD Flash (the desk digicam), Overexposed Party (the big strip),
   Low Battery (the lava lamp), and Gallery (Coming soon) in the masthead.
 
 ### Filters, frames, stickers and sound

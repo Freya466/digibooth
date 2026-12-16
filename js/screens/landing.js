@@ -1,6 +1,7 @@
 // Landing: the themed room with the booth as the hero, a pop-up paper diorama.
 //   Live paper scene on large screens, 2.5D layered images of the same scene on phones, one image as fallback.
 // Hotspot tags (printed, with thickness) are the same elements in every mode.
+// The way in is the booth's curtain (theme.entrance): an invisible doorway button and a caption under the booth.
 
 import { h } from '../ui.js';
 import { save } from '../store.js';
@@ -49,18 +50,32 @@ export function mount(root, ctx) {
       });
   }
 
+  // The entrance: a caption pinned under the booth, and a doorway button for keyboards, screen readers and the
+  // image modes (the live scene also takes taps on the booth itself).
+  function makeEntrance(theme) {
+    const e = theme.entrance;
+    if (!e) return { items: [], door: null };
+    const caption = h('p.entrance-caption', e.caption ?? '');
+    const door = h('button.door-button', { type: 'button', 'aria-label': e.label ?? 'Enter the booth', onclick: () => enter() });
+    const items = e.captionAnchor ? [{ spot: { id: 'caption', anchor: e.captionAnchor, anchorPortrait: e.captionAnchorPortrait }, el: caption }] : [];
+    return { items, door };
+  }
+
   async function mountStage(theme, tags) {
+    const entrance = makeEntrance(theme);
+    tags = [...tags, ...entrance.items];
+    const door = entrance.door;
     if (!theme.landing?.paper) return mountPlaceholder(theme, tags);
     if (ctx.mode === '3d') {
       try {
         const { mountPaperStage } = await import('../paper/stage.js');
-        return await mountPaperStage(hero, theme, { tags, onHotspot: (id) => enter(theme.hotspots.find((s) => s.id === id)) });
+        return await mountPaperStage(hero, theme, { tags, door, onHotspot: (id) => enter(theme.hotspots.find((s) => s.id === id)) });
       } catch (err) {
         console.warn('Paper scene unavailable, using the still image', err);
       }
     }
     const { mountStage2D } = await import('../booth/stage2d.js');
-    return mountStage2D(hero, theme, { mode: ctx.mode === '3d' ? 'still' : ctx.mode, tags });
+    return mountStage2D(hero, theme, { mode: ctx.mode === '3d' ? 'still' : ctx.mode, tags, door });
   }
 
   // Themes without a booth scene yet get a simple drawn booth.

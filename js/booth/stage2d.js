@@ -3,7 +3,9 @@
 //   2.5d:  room and booth as separate layers that drift apart as you move
 //          your finger or mouse, so the booth looks like it stands in the room.
 //   still: one sharp image, no motion.
-// Hotspot tags sit at the positions saved in landing/hotspots.json.
+// Hotspot tags sit at the positions saved in landing/hotspots.json. The doorway (its box in hotspots.json, "door")
+// is the way in: a button over it glows softly as a hint; a tap cross-fades to the prebaked curtain-open picture
+// (<orientation>-booth-open / -full-open) and zooms toward the doorway.
 
 import { keepInside } from './tags.js';
 
@@ -20,7 +22,7 @@ function loadImage(src) {
   });
 }
 
-export async function mountStage2D(container, theme, { mode, tags }) {
+export async function mountStage2D(container, theme, { mode, tags, door = null }) {
   const dir = theme.base + theme.landing.stills;
   const positions = await (await fetch(`${dir}hotspots.json`)).json();
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -33,6 +35,8 @@ export async function mountStage2D(container, theme, { mode, tags }) {
   container.prepend(frame);
   container.append(tagLayer);
   tagLayer.append(...tags.map((t) => t.el));
+  if (door) tagLayer.append(door);
+  let hintTimer = 0;
 
   let orientation = null;
   let layers = [];
@@ -56,6 +60,19 @@ export async function mountStage2D(container, theme, { mode, tags }) {
     });
     frame.classList.add('ready');
     layout();
+    // the curtain-open picture, fetched once the room is showing
+    const open = names.includes('booth') ? 'booth' : 'full';
+    loadImage(`${dir}${orientation}-${open}-open.webp`).then((img) => {
+      if (!alive || orientation !== next) return;
+      img.className = 'stage-layer stage-open';
+      img.alt = '';
+      const host = layers.find((l) => l.el.dataset.layer === open);
+      if (host) { img.dataset.layer = `${open}-open`; host.el.after(img); host.open = img; }
+    }).catch(() => {});
+    if (door && !reduced) {
+      clearTimeout(hintTimer);
+      hintTimer = setTimeout(() => door.classList.add('hint'), 1400);
+    }
   }
 
   // Scale the image to cover the stage (like object-fit: cover), keeping
@@ -74,6 +91,13 @@ export async function mountStage2D(container, theme, { mode, tags }) {
 
   function placeTags(dx, dy) {
     const rect = container.getBoundingClientRect();
+    const d = positions[orientation]?.door;
+    if (door && d) {
+      Object.assign(door.style, {
+        left: `${box.left + d[0] * box.width + dx}px`, top: `${box.top + d[1] * box.height + dy}px`,
+        width: `${(d[2] - d[0]) * box.width}px`, height: `${(d[3] - d[1]) * box.height}px`,
+      });
+    }
     for (const { spot, el } of tags) {
       const pos = positions[orientation]?.[spot.id];
       if (!pos) continue;
@@ -103,7 +127,11 @@ export async function mountStage2D(container, theme, { mode, tags }) {
     const goalY = target.y + Math.cos(idle * 0.27) * 0.15;
     current.x += (goalX - current.x) * 0.06;
     current.y += (goalY - current.y) * 0.06;
-    for (const l of layers) l.el.style.transform = `translate3d(${-current.x * l.drift}px, ${-current.y * l.drift * 0.5}px, 0)`;
+    for (const l of layers) {
+      const t = `translate3d(${-current.x * l.drift}px, ${-current.y * l.drift * 0.5}px, 0)`;
+      l.el.style.transform = t;
+      if (l.open) l.open.style.transform = t;
+    }
     // Tags ride with the booth layer.
     placeTags(-current.x * DRIFT.booth, -current.y * DRIFT.booth * 0.5);
     frameId = requestAnimationFrame(tick);
@@ -120,13 +148,18 @@ export async function mountStage2D(container, theme, { mode, tags }) {
 
   return {
     playEnter() {
-      if (reduced) return Promise.resolve();
-      frame.classList.add('entering');
-      return new Promise((r) => setTimeout(r, 520));
+      door?.classList.remove('hint');
+      for (const l of layers) l.open?.classList.add('shown');   // the curtain is drawn
+      if (reduced) return new Promise((r) => setTimeout(r, 250));
+      const d = positions[orientation]?.door;
+      if (d) frame.style.transformOrigin = `${((d[0] + d[2]) / 2) * 100}% ${((d[1] + d[3]) / 2) * 100}%`;
+      setTimeout(() => frame.classList.add('entering'), 180);
+      return new Promise((r) => setTimeout(r, 700));
     },
     dispose() {
       alive = false;
       cancelAnimationFrame(frameId);
+      clearTimeout(hintTimer);
       observer.disconnect();
       container.removeEventListener('pointermove', onPointer);
       frame.remove();

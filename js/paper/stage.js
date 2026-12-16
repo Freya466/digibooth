@@ -3,7 +3,11 @@
 // baked prints (theme.landing.baked). Hotspot tags (DOM) follow their 3D anchors every frame. The camera orbits:
 // drag or arrow keys (when the scene has focus) turn it round the booth and tilt it lower or higher.
 //
-// mountPaperStage(container, theme, { tags, onHotspot }) -> { playEnter(), dispose(), H, world, report }
+// The way in is the booth's curtain: hovering peeks it open, a tap draws it and the view moves toward the doorway.
+// Until the visitor does anything, the curtain sways now and then as a hint. door (optional) is an invisible,
+// focusable button kept over the doorway (theme.entrance.door corners) for keyboards and screen readers.
+//
+// mountPaperStage(container, theme, { tags, door, onHotspot }) -> { playEnter(), dispose(), H, world, report }
 
 import { createHarness } from './harness.js';
 import { startBake, endBake, exportBake, bakeReport } from './bake.js';
@@ -12,7 +16,7 @@ import { isMuted } from '../sound.js';
 
 const ORBIT = { yaw: [-38, 38], pitch: [22, 56] };   // degrees the visitor may turn and tilt the view
 
-export async function mountPaperStage(container, theme, { tags = [], onHotspot = () => {} } = {}) {
+export async function mountPaperStage(container, theme, { tags = [], door = null, onHotspot = () => {} } = {}) {
   const el = document.createElement('div');
   el.className = 'paper-stage';
   el.style.cssText = 'position:absolute;inset:0;overflow:hidden';   // sized before the harness measures it
@@ -20,13 +24,17 @@ export async function mountPaperStage(container, theme, { tags = [], onHotspot =
   const tagLayer = document.createElement('div');
   tagLayer.className = 'stage-tags';
   tagLayer.append(...tags.map((t) => t.el));
+  if (door) tagLayer.append(door);
 
   let H = null, frameId = 0, alive = true;
+  const timers = new Set();
+  const later = (fn, ms) => { const t = setTimeout(() => { timers.delete(t); fn(); }, ms); timers.add(t); };
   const offs = [];
   const on = (target, type, fn, opts) => { target.addEventListener(type, fn, opts); offs.push(() => target.removeEventListener(type, fn, opts)); };
   const dispose = () => {
     alive = false;
     cancelAnimationFrame(frameId);
+    for (const t of timers) clearTimeout(t);
     for (const off of offs.splice(0)) off();
     H?.dispose();
     el.remove();
@@ -104,17 +112,50 @@ export async function mountPaperStage(container, theme, { tags = [], onHotspot =
     const hover = (e) => {
       if (e.pointerType !== 'mouse') return;
       const over = hit(e);
-      if (over !== hovering) { hovering = over; canvas.style.cursor = over ? 'pointer' : ''; }
+      if (over !== hovering) { hovering = over; canvas.style.cursor = over ? 'pointer' : ''; peek(over); }
     };
+
+    // ---- the curtain: a peek on hover or focus, a sway now and then until the visitor does anything
+    const curtain = world.enter ?? [];
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let entering = false, touched = false;
+    const peek = (on) => {
+      if (on) touched = true;
+      if (!entering) curtain.forEach((h, i) => h.set(on ? 0.8 - i * 0.04 : 1, i * 0.05));
+    };
+    const sway = () => {
+      if (touched || entering || !alive) return;
+      curtain[0]?.set(0.86, 0);
+      later(() => { if (!entering && !touched) curtain[0]?.set(1, 0); }, 380);
+      later(sway, 7000);
+    };
+    if (!reduced && curtain.length) later(sway, 4200);   // after the room has popped up
+    on(canvas, 'pointerdown', () => { touched = true; });
+    if (door) {
+      on(door, 'focus', () => peek(true));
+      on(door, 'blur', () => peek(false));
+    }
 
     // ---- hotspot tags follow their anchors
     const anchors = tags.filter((t) => t.spot.anchor).map((t) => ({
       ...t, wide: new THREE.Vector3().fromArray(t.spot.anchor), tall: new THREE.Vector3().fromArray(t.spot.anchorPortrait ?? t.spot.anchor),
     }));
     const p = new THREE.Vector3(), shown = performance.now() + 1200;   // tags appear once the room has risen
+    const doorPts = (theme.entrance?.door ?? []).map((q) => new THREE.Vector3().fromArray(q));
+    let doorBox = null;
     const place = () => {
       if (!alive) return;
       const r = container.getBoundingClientRect(), c = canvas.getBoundingClientRect();
+      if (door && doorPts.length) {   // the doorway's screen box
+        let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+        for (const q of doorPts) {
+          p.copy(q).project(H.camera);
+          const x = c.left - r.left + ((p.x + 1) / 2) * c.width, y = c.top - r.top + ((1 - p.y) / 2) * c.height;
+          x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y);
+        }
+        doorBox = { x0, y0, x1, y1 };
+        Object.assign(door.style, { left: `${x0}px`, top: `${y0}px`, width: `${x1 - x0}px`, height: `${y1 - y0}px` });
+      }
       for (const a of anchors) {
         p.copy(r.height > r.width ? a.tall : a.wide).project(H.camera);
         const visible = p.z < 1 && Math.abs(p.x) < 1.1 && Math.abs(p.y) < 1.1 && performance.now() > shown;
@@ -130,8 +171,12 @@ export async function mountPaperStage(container, theme, { tags = [], onHotspot =
     return {
       H, world, report,
       playEnter() {
-        if (!world.enter?.length) return Promise.resolve();
-        world.enter.forEach((h, i) => H.fold(h, false, i * 0.08));   // the curtain folds away
+        entering = true;
+        curtain.forEach((h, i) => H.fold(h, false, i * 0.08));   // the curtain is drawn
+        if (!reduced && doorBox) {   // and the view moves toward the doorway
+          el.style.transformOrigin = `${(doorBox.x0 + doorBox.x1) / 2}px ${(doorBox.y0 + doorBox.y1) / 2}px`;
+          el.classList.add('entering');
+        }
         return new Promise((r) => setTimeout(r, 900));
       },
       dispose,
