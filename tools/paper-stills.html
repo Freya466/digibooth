@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!-- Tool page (not part of the app): mounts a theme's paper stage in a fixed-size box so tools/bake-paper.mjs can
+     record its prints (?bake) and render the phone / fallback images. Paths resolve from the repo root. -->
+<base href="../">
+<title>Digibooth · paper stills</title>
+<script type="importmap">{ "imports": { "three": "./vendor/three/three.module.min.js", "papercraft/": "./vendor/papercraft/" } }</script>
+<style>
+  html, body { margin: 0; background: #888; }
+  #stage { position: fixed; left: 0; top: 0; overflow: hidden; }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<script type="module">
+  import { initThemes, setTheme } from './js/themes.js';
+  import { mountPaperStage } from './js/paper/stage.js';
+
+  const Q = new URLSearchParams(location.search);
+  const box = document.getElementById('stage');
+  box.style.width = `${Q.get('w') || innerWidth}px`;
+  box.style.height = `${Q.get('h') || innerHeight}px`;
+  await initThemes();
+  const theme = await setTheme(Q.get('theme'));
+  const tags = (theme.hotspots ?? []).filter((s) => s.anchor).map((spot) => ({ spot, el: document.createElement('i') }));
+  const stage = await mountPaperStage(box, theme, { tags });
+  const { H, world } = stage;
+  const pc = window.__papercraft, canvas = H.renderer.domElement;
+
+  const settle = () => { pc.restart(); pc.step(3); };
+  const grab = () => { const c = document.createElement('canvas'); c.width = canvas.width; c.height = canvas.height; c.getContext('2d').drawImage(canvas, 0, 0); return c; };
+  const webp = (c, q = 0.9) => c.toDataURL('image/webp', q);
+
+  window.__stills = {
+    /** The settled room (full), the room without the booth (bg) and the booth cut out by difference (booth). */
+    shoot() {
+      settle(); const full = grab();
+      const front = world.layer ?? [];
+      // a silhouette of the front pieces: white on black, no light or lens
+      const THREE = H.THREE, sc = H.scene, keep = new Set();
+      for (const h of front) h.group.traverse((o) => keep.add(o));
+      const saved = [];
+      sc.traverse((o) => { if (o.isMesh || o.isLine || o.isPoints) { saved.push([o, o.visible]); if (!keep.has(o)) o.visible = false; } });
+      const bgCol = sc.background, ov = sc.overrideMaterial, tm = H.renderer.toneMapping;
+      sc.background = new THREE.Color(0x000000); sc.overrideMaterial = new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide });
+      H.renderer.toneMapping = THREE.NoToneMapping; H.renderer.setRenderTarget(null); H.renderer.render(sc, H.camera);
+      const mask = grab();
+      for (const [o, v] of saved) o.visible = v;
+      sc.background = bgCol; sc.overrideMaterial = ov; H.renderer.toneMapping = tm;
+      for (const h of front) h.group.visible = false;
+      settle(); const bg = grab();
+      for (const h of front) h.group.visible = true;
+      settle();
+      // booth layer: the full frame inside the silhouette (edge softened by 1 px), plus the front pieces' shadows
+      // (where the full frame is darker than the room without them), so they stay grounded as the layers drift
+      const W = full.width, Hh = full.height;
+      const soft = document.createElement('canvas'); soft.width = W; soft.height = Hh;
+      const sg = soft.getContext('2d'); sg.filter = 'blur(1px)'; sg.drawImage(mask, 0, 0);
+      const a = full.getContext('2d').getImageData(0, 0, W, Hh).data, b = bg.getContext('2d').getImageData(0, 0, W, Hh).data;
+      const m = sg.getImageData(0, 0, W, Hh).data;
+      const out = new ImageData(W, Hh), o = out.data;
+      const lum = (d, i) => 0.3 * d[i] + 0.59 * d[i + 1] + 0.11 * d[i + 2];
+      for (let i = 0; i < a.length; i += 4) {
+        const sil = m[i] / 255, t = Math.min(1, Math.max(0, (lum(b, i) - lum(a, i) - 3) / 22)), shadow = t * t * (3 - 2 * t);
+        o[i] = a[i]; o[i + 1] = a[i + 1]; o[i + 2] = a[i + 2]; o[i + 3] = Math.round(Math.max(sil, shadow) * 255);
+      }
+      const booth = document.createElement('canvas'); booth.width = W; booth.height = Hh; booth.getContext('2d').putImageData(out, 0, 0);
+      // hotspot positions as fractions of the image
+      const r = box.getBoundingClientRect(), tall = r.height > r.width, spots = {};
+      const v = new H.THREE.Vector3();
+      for (const { spot } of tags) {
+        v.fromArray(tall ? spot.anchorPortrait ?? spot.anchor : spot.anchor).project(H.camera);
+        spots[spot.id] = [+((v.x + 1) / 2).toFixed(4), +((1 - v.y) / 2).toFixed(4)];
+      }
+      return { full: webp(full), bg: webp(bg), booth: webp(booth), spots, size: [W, Hh] };
+    },
+  };
+  window.__stillsReady = true;
+</script>
+</body>
+</html>

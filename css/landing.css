@@ -203,3 +203,8 @@
 }
 .placeholder-tags { display: flex; flex-wrap: wrap; justify-content: center; gap: 1rem; }
 .placeholder-tags .hotspot { position: static; transform: none; }
+
+/* ---- Paper stage (live pop-up room) ------------------------------------ */
+.paper-stage { position: absolute; inset: 0; overflow: hidden; }
+.paper-stage canvas { touch-action: none; cursor: grab; outline: none; }
+.paper-stage canvas:focus-visible { box-shadow: inset 0 0 0 3px var(--c-accent); }

@@ -1,5 +1,5 @@
-// Landing: the themed room with the booth as the hero.
-//   3D on large screens, 2.5D layered stills on phones, one still as fallback.
+// Landing: the themed room with the booth as the hero, a pop-up paper diorama.
+//   Live paper scene on large screens, 2.5D layered images of the same scene on phones, one image as fallback.
 // Hotspot tags (printed, with thickness) are the same elements in every mode.
 
 import { h } from '../ui.js';
@@ -50,13 +50,13 @@ export function mount(root, ctx) {
   }
 
   async function mountStage(theme, tags) {
-    if (!theme.booth?.room) return mountPlaceholder(theme, tags);
+    if (!theme.landing?.paper) return mountPlaceholder(theme, tags);
     if (ctx.mode === '3d') {
       try {
-        const { mountStage3D } = await import('../booth/stage3d.js');
-        return await mountStage3D(hero, theme, { tags, onHotspot: (id) => enter(theme.hotspots.find((s) => s.id === id)) });
+        const { mountPaperStage } = await import('../paper/stage.js');
+        return await mountPaperStage(hero, theme, { tags, onHotspot: (id) => enter(theme.hotspots.find((s) => s.id === id)) });
       } catch (err) {
-        console.warn('3D booth unavailable, using the still image', err);
+        console.warn('Paper scene unavailable, using the still image', err);
       }
     }
     const { mountStage2D } = await import('../booth/stage2d.js');
@@ -90,7 +90,7 @@ export function mount(root, ctx) {
     peekTheme(1).then((next) => { if (mine === token) curlName.textContent = next.name; });
 
     hero.replaceChildren(fallback, caption, curl);
-    hero.dataset.mode = theme.booth?.room ? ctx.mode : 'placeholder';
+    hero.dataset.mode = theme.landing?.paper ? ctx.mode : 'placeholder';
     const tags = makeTags(theme);
     try {
       const s = await mountStage(theme, tags);

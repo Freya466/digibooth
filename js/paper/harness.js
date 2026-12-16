@@ -1,4 +1,8 @@
 // papercraft / templates / popup-3d / harness.js
+// DIGIBOOTH COPY. The papercraft kit's harness (MIT, vendor/papercraft/LICENSE) with small changes marked
+// "Digibooth:" so it can live inside the app's landing screen: createHarness({ container }) draws into that element
+// and sizes to it (not the window), every window / document listener is tracked, and H.dispose() stops the loop,
+// removes the listeners and frees the WebGL context, textures and audio. Otherwise kept as the kit ships it.
 // The FIXED harness of a pop-up world seen from inside: renderer, camera, paper, the printed-ground sheet, placement of
 // pieces on hinges (popup), light and moods, the macro lens, the flat-stack choreography, input, walking over the walk
 // field, and the capture hook. Keep it as it is; write your world in your own scene.js against the API below (the
@@ -88,7 +92,11 @@ export const MOODS = {
  */
 export function createHarness({ bounds = { x0: -64, x1: 64, z0: -62, z1: 38 }, ground = '#d9d2c2', view: view0 = {}, testView = { dist: 38, target: [3, 1.5, -6] },
   heroHeight = 3.6, light = {}, lens = {}, walk: walkOpts = { step: 0.75, radius: 0.6 }, moods = MOODS, play = false, focus = null, mood = null, stock = '#f7f0e2', walkArea = null, camBox = null,
-  size = null, aspect = null, subject = null, rotate = false, autoOpen = true, flapVoicing = null, roam = false, crossTurn = 24 } = {}) {
+  size = null, aspect = null, subject = null, rotate = false, autoOpen = true, flapVoicing = null, roam = false, crossTurn = 24, container = document.body, maxPixelRatio = 2 } = {}) {
+  // Digibooth: the drawing area is the container, and every global listener is remembered for dispose()
+  const innerSize = () => ({ w: container.clientWidth || innerWidth, h: container.clientHeight || innerHeight });
+  const offs = [];
+  const on = (target, type, fn, opts) => { target.addEventListener(type, fn, opts); offs.push(() => target.removeEventListener(type, fn, opts)); };
   const T0 = performance.now();
   // print costs by the scene line that asked for them: __papercraft.printStats() (and a console line when the build is
   // slow) says which pieces to print smaller (popup res), share (one print, many cards) or cut
@@ -118,7 +126,7 @@ export function createHarness({ bounds = { x0: -64, x1: 64, z0: -62, z1: 38 }, g
   const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.BasicShadowMap;     // the PCSS patch reads raw depth
-  document.body.appendChild(renderer.domElement);
+  container.appendChild(renderer.domElement);   // Digibooth: into the container
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(ground);
   const view = { yaw: 0, pitch: 47, dist: 66, fov: 26, ...view0 };
@@ -134,8 +142,9 @@ export function createHarness({ bounds = { x0: -64, x1: 64, z0: -62, z1: 38 }, g
   const SIZE = pair(Q.get('size'), /^(\d+)x(\d+)$/i) || size;
   const ASPECT = (() => { const p = pair(Q.get('aspect') ?? aspect, /^([\d.]+)\s*[:x/]\s*([\d.]+)$/i); return p ? p[0] / p[1] : typeof aspect === 'number' ? aspect : null; })();
   function frameBox() {   // drawing size (CSS px; times pr = device px), its size on screen (cw x ch) and pixel ratio
+    const { w: innerWidth, h: innerHeight } = innerSize();   // Digibooth: the container's size
     if (SIZE) { const k = Math.min(1, innerWidth / SIZE[0], innerHeight / SIZE[1]); return { w: SIZE[0], h: SIZE[1], cw: SIZE[0] * k, ch: SIZE[1] * k, pr: SS }; }
-    const pr = Math.min(3, Math.min(devicePixelRatio, 2) * SS);
+    const pr = Math.min(3, Math.min(devicePixelRatio, maxPixelRatio) * SS);   // Digibooth: maxPixelRatio (default 2)
     if (ASPECT) { const cw = Math.min(innerWidth, innerHeight * ASPECT), ch = cw / ASPECT; return { w: Math.round(cw), h: Math.round(ch), cw, ch, pr }; }
     return { w: innerWidth, h: innerHeight, cw: innerWidth, ch: innerHeight, pr };
   }
@@ -556,6 +565,7 @@ export function createHarness({ bounds = { x0: -64, x1: 64, z0: -62, z1: 38 }, g
 
     // choreography: the nearest card lies on top of the flat stack, so it rises first; closing is the exact reverse
     const sound = new PaperSound({ flap: flapVoicing || FLAP });
+    H.sound = sound;   // Digibooth: the app mutes it with its own sound setting
     const flapEvents = [], _sp = new THREE.Vector3();
     let time = 0;
     const spatialFor = (obj) => {
@@ -596,14 +606,14 @@ export function createHarness({ bounds = { x0: -64, x1: 64, z0: -62, z1: 38 }, g
     // camera: looking down into the world (40-55 deg), long lens, gentle drift; drag to look around
     let drag = null;
     renderer.domElement.addEventListener('pointerdown', (e) => { drag = { x: e.clientX, y: e.clientY, moved: 0 }; sound.unlock(); });
-    addEventListener('keydown', () => sound.unlock());     // a player on the keys alone hears it too
-    addEventListener('pointermove', (e) => {
+    on(window, 'keydown', () => sound.unlock());     // a player on the keys alone hears it too
+    on(window, 'pointermove', (e) => {
       if (!drag || H.cameraController) return;
       drag.moved += Math.abs(e.movementX) + Math.abs(e.movementY);
       view.tyaw = THREE.MathUtils.clamp(view.tyaw - e.movementX * 0.15, -12, 12);      // the world is filled where the camera
       view.tpitch = THREE.MathUtils.clamp(view.tpitch + e.movementY * 0.12, 40, 55);  // looks; never so low the far edge shows
     });
-    addEventListener('pointerup', () => { if (drag && drag.moved < 6 && autoOpen && !H.cameraController) setOpen(!up); drag = null; });
+    on(window, 'pointerup', () => { if (drag && drag.moved < 6 && autoOpen && !H.cameraController) setOpen(!up); drag = null; });
 
     // walking (?walk): WASD / arrows move the hero over the walk field; the camera follows and refits the shadow map.
     // Movement as the source game moves its player: velocity approaches the wanted one at a constant rate (a snappy
@@ -623,10 +633,10 @@ export function createHarness({ bounds = { x0: -64, x1: 64, z0: -62, z1: 38 }, g
     if (flags.WALK && hero) {
       // physical keys (e.code: any layout, caps lock or shift), no modifier chords, all released when the page loses
       // focus (a key let go in another window never sticks)
-      addEventListener('keydown', (e) => { if (!KEYS[e.code] || e.metaKey || e.ctrlKey || e.altKey) return; keys.add(e.code); e.preventDefault(); });
-      addEventListener('keyup', (e) => keys.delete(e.code));
-      addEventListener('blur', () => keys.clear());
-      document.addEventListener('visibilitychange', () => { if (document.hidden) keys.clear(); });
+      on(window, 'keydown', (e) => { if (!KEYS[e.code] || e.metaKey || e.ctrlKey || e.altKey) return; keys.add(e.code); e.preventDefault(); });
+      on(window, 'keyup', (e) => keys.delete(e.code));
+      on(window, 'blur', () => keys.clear());
+      on(document, 'visibilitychange', () => { if (document.hidden) keys.clear(); });
     }
     // camera window (as the source game frames its player): a STILL zone round the hero where the camera does not move
     // at all (short moves and stops leave the frame dead still: no glide after the keys are let go), a soft zone where
@@ -848,6 +858,7 @@ export function createHarness({ bounds = { x0: -64, x1: 64, z0: -62, z1: 38 }, g
       const id = Q.get('safe'); if (!id) return;
       let el = document.getElementById('papercraft-safe');
       if (!el) { el = document.createElement('div'); el.id = 'papercraft-safe'; el.style.cssText = 'position:absolute;pointer-events:none;z-index:5'; document.body.appendChild(el); }
+      const { w: innerWidth, h: innerHeight } = innerSize();
       Object.assign(el.style, { left: (innerWidth - b.cw) / 2 + 'px', top: (innerHeight - b.ch) / 2 + 'px', width: b.cw + 'px', height: b.ch + 'px' });
       const box = ([t, r, bo, l], css) => `<div style="position:absolute;top:${t * 100}%;right:${r * 100}%;bottom:${bo * 100}%;left:${l * 100}%;${css}"></div>`;
       el.innerHTML = box(SAFE[id] || SAFE.all, 'border:2px solid rgba(255,70,60,0.9)')
@@ -856,7 +867,7 @@ export function createHarness({ bounds = { x0: -64, x1: 64, z0: -62, z1: 38 }, g
     // the frame: drawing size and letterbox, the lens for its shape (the short side keeps it), the overview swung toward
     // the subject, the follow offset, and the lens's blur band
     function resize() {
-      const b = frameBox(), el = renderer.domElement;
+      const b = frameBox(), el = renderer.domElement, { w: innerWidth, h: innerHeight } = innerSize();
       renderer.setPixelRatio(b.pr);
       renderer.setSize(b.w, b.h, false);
       Object.assign(el.style, { position: 'absolute', width: b.cw + 'px', height: b.ch + 'px', left: (innerWidth - b.cw) / 2 + 'px', top: (innerHeight - b.ch) / 2 + 'px' });
@@ -868,7 +879,8 @@ export function createHarness({ bounds = { x0: -64, x1: 64, z0: -62, z1: 38 }, g
       Object.assign(frame, { w: b.w, h: b.h, aspect: L.aspect, fovY: L.fovY, wide: L.wide, tall: L.tall, lat: L.lat, mag: L.mag });
       drawSafe(b);
     }
-    addEventListener('resize', resize);
+    on(window, 'resize', resize);
+    const ro = new ResizeObserver(() => resize()); ro.observe(container); offs.push(() => ro.disconnect());   // Digibooth
     resize();
     if (autoOpen) setOpen(true);
     if (hero) {
@@ -960,6 +972,21 @@ export function createHarness({ bounds = { x0: -64, x1: 64, z0: -62, z1: 38 }, g
     };
     // capture hook: restart() folds everything flat and replays from t = 0, so step(0.8) is a true mid-rise frame;
     // step(sec) advances a fixed clock (stops the real-time loop) and renders
+    // Digibooth: stop and free everything (the landing screen unmounts, or the theme changes)
+    H.dispose = () => {
+      renderer.setAnimationLoop(null);
+      for (const off of offs.splice(0)) off();
+      const seen = new Set(), free = (o) => { if (o && !seen.has(o)) { seen.add(o); o.dispose?.(); } };
+      scene.traverse((o) => {
+        free(o.geometry);
+        for (const m of [].concat(o.material || [])) { free(m); for (const k in m) if (m[k]?.isTexture) free(m[k]); }
+      });
+      if (scene.background?.isTexture) free(scene.background);
+      post.dispose?.();
+      try { sound.ctx?.close(); } catch {}
+      renderer.dispose(); renderer.forceContextLoss(); renderer.domElement.remove();
+      if (window.__papercraft?.scene === scene) delete window.__papercraft;
+    };
     window.__papercraft = { step(sec, fps = 60) { auto = false; const n = Math.max(1, Math.round(sec * fps)); for (let i = 0; i < n; i++) step(sec / n); render(); return time; }, restart,
       resume() { last = performance.now(); auto = true; }, toggle: () => setOpen(!up), setOpen, post, scene, camera, pieces: hinges.length, walk, view, target, heroPos,
       get time() { return time; },

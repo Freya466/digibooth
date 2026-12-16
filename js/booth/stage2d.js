@@ -1,5 +1,5 @@
 // Image-based landing for phones ('2.5d') and the fallback ('still').
-// The images are rendered from the same 3D scene (tools/render-stills.mjs).
+// The images are rendered from the same paper scene (tools/bake-paper.mjs).
 //   2.5d:  room and booth as separate layers that drift apart as you move
 //          your finger or mouse, so the booth looks like it stands in the room.
 //   still: one sharp image, no motion.

@@ -23,7 +23,7 @@ A themeable digital photobooth web app. It makes nostalgic printed photobooth st
 
 - App name: **Digibooth**. A calligraphy "Digibooth" watermark is the logo on every strip.
 - First two themes: **Minimal Editorial** (built first, the clean baseline) and **Y2K Digicam** (second; stress-tests the theme system).
-- Landing page: an interactive **3D booth** (Three.js) on large screens with WebGL; a **2.5D textured landing** on phones. Pick the mode by screen size and capability (`js/device.js`), not by device type. The fallback is a **sharp, high-resolution still image**, preferably rendered from the same 3D booth.
+- Landing page: an interactive **pop-up paper diorama** (papercraft kit on Three.js) on large screens with WebGL; a **2.5D textured landing** on phones. Pick the mode by screen size and capability (`js/device.js`), not by device type. The fallback is a **sharp, high-resolution still image**, rendered from the same paper scene.
 - Clickable elements on the landing page are **2D elements printed with visible thickness**, shared by the 3D, 2.5D and fallback modes.
 - The theme switcher lives on the landing page.
 - Layouts at launch: **strip of 4** and **2×2 grid**.
@@ -38,7 +38,7 @@ A themeable digital photobooth web app. It makes nostalgic printed photobooth st
 
 - **`docs/STYLE.md` is the style guide** (brand, interaction, per-theme palette/type/props, do/don't, review checklist). Read it before any visible change and keep it up to date.
 - Mockups are the main reference: `docs/references/editorial.webp` and `docs/references/y2k.webp`.
-- Rooms are high-resolution painted backgrounds, the booth is 3D (code) in front, and props that are hard to model are cutouts with visible thickness, all in the same style. On phones the same layers become a 2.5D parallax.
+- Rooms, booth and props are **printed paper card** that folds up from a printed floor (pop-up book). New decorations are added as paper pieces in the theme's `paper.js`. On phones, renders of the same scene become a 2.5D parallax.
 - Each theme styles its own switcher (Editorial: page curl "Turn page to…"; Y2K: Themes button / channel change).
 - Brand is always **Digibooth**; "Digicam" is only the Y2K booth's sign. No third-party brands (e.g. the media player is generic).
 
@@ -46,35 +46,44 @@ A themeable digital photobooth web app. It makes nostalgic printed photobooth st
 
 0. Skeleton: app shell, PWA, router, theme loader, device mode, camera check. **(done)**
 1. Photobooth core: camera, countdown, burst, retake, filter engine + core filters, strip compositor, save/share. One theme, flat landing. **(done)**
-2. 3D hero booth with hotspots, 2.5D phone landing, still fallback, teardown on leave. **(done)**
+2. Landing hero with hotspots, 2.5D phone landing, still fallback, teardown on leave. **(done; rebuilt as a pop-up paper diorama)**
 3. Second theme, theme filters, switcher animation.
 4. Decorate: themed frames, stickers, caption, date stamp.
 5. Polish: sounds, print/develop animations, more themes, extras (GIF, etc).
 
-## Landing scene
+## Landing scene (pop-up paper)
 
-- `js/booth/booth.js` builds the shared booth from `theme.json` `booth` settings (colours, materials, sign text and font).
-- Each theme's room is its own module, `themes/<id>/room.js` (`booth.room` in theme.json). It returns the room group,
-  lights, where the booth stands, and two camera framings (`landscape`, `portrait`).
-- Hotspots in theme.json: `anchor` is a 3D point ([x, y, z] metres) the tag is pinned to; `anchorPortrait` overrides it
-  for tall screens. `place: "nav"` puts it in the masthead instead. `filter` preselects a filter on the camera screen.
-- Phone (2.5D) and fallback images are rendered from the same scene. **After changing a room, the booth or hotspot
-  anchors, re-render them:** `python3 -m http.server 8000 &` then `node tools/render-stills.mjs <theme>` (needs Playwright).
-  Output goes to `themes/<id>/landing/` (webp layers + `hotspots.json`).
-- Three.js r187 is vendored in `vendor/three/` and mapped with an import map in `index.html` (and in `tools/render-stills.html`).
-  Use `PCFShadowMap` (PCFSoft is deprecated), `THREE.Timer` (Clock is deprecated) and physical light units.
+- The landing hero is a pop-up paper diorama built with the papercraft kit (xikhar/papercraft, MIT), vendored in
+  `vendor/papercraft/lib/` and mapped as `papercraft/` in the import map. Three.js r187 is in `vendor/three/`.
+- Engine: `js/paper/stage.js` mounts the scene (`mountPaperStage(container, theme, { tags, onHotspot })`), handles the
+  orbit camera (drag or arrow keys when focused, yaw ±38°, pitch 22–56°, double-click resets), taps on the booth,
+  hotspot tags following their anchors, the curtain fold on enter, and full teardown. `js/paper/harness.js` is the
+  kit's harness with small patches marked `Digibooth:` (mounts into a container, tracks every listener, `dispose()`).
+- Each theme's world is `themes/<id>/paper.js` (`landing.paper` in theme.json). It exports `settings({ tall, coarse })`
+  (bounds, view, light, lens), `fonts` (to load before painting) and `build(H)`, which returns
+  `{ enter, interactive, layer }`: fold handles for the enter animation, groups that open the booth when tapped, and the
+  front pieces cut out as the booth layer of the phone images.
+- Hotspots in theme.json: `anchor` is a point in paper units the tag is pinned to; `anchorPortrait` overrides it for
+  tall screens. `place: "nav"` puts it in the masthead. `filter` preselects a filter on the camera screen.
+- Tablets and phones get lighter settings (fewer lens taps, less ambient occlusion, pixel ratio capped at 1.5).
 
-## Paper landing trial
+## Prebaking (rule for any papercraft front-end in this project)
 
-- `labs/paper/` is a standalone test of the Editorial landing as a pop-up paper diorama (papercraft kit, MIT,
-  `vendor/papercraft/`). `harness.js` is the kit's harness kept as is; `scene.js` is the world. It is not wired into the
-  app yet: if the owner approves, it becomes the landing stage behind the same stage interface.
-- The camera orbits by drag or arrow keys (yaw ±38°, pitch 22–56°); double-click resets.
-- **Prebaked prints:** every card print is painted ahead of time into `labs/paper/baked/` (WebP + manifest) and
-  only decoded at load. Light, shadows, lens, motion and HTML tags stay live. **After changing anything printed in
-  `scene.js`, re-bake:** `python3 -m http.server 8000 &` then `node tools/bake-paper.mjs` (Playwright). A print that no
-  longer matches its baked image is painted live (`window.__paperBake.report()` counts these as misses). `?live`
-  ignores the bake. `vendor/papercraft/lib/paperkit-2d.js` carries a small marked patch (`setPrintBake`) for this.
+Owner's standing instruction: **prebake every suitable element to keep it high-resolution and sharp, and to make
+loading and interaction smooth on slower devices. Decide case by case what to bake and what to keep live.**
+
+- **Bake** anything that does not change with the camera or time: every printed card face (painted at 1.3× the
+  normal resolution), and the phone and fallback images (rendered at 2× from the same scene, split into room and booth
+  layers, plus `hotspots.json`).
+- **Keep live** anything that depends on the view or on motion: light, shadows, focus blur, the pop-up and fold
+  animations, and the HTML tags.
+- **After changing anything printed in a theme's `paper.js`, or its anchors, re-bake:**
+  `python3 -m http.server 8000 &` then `node tools/bake-paper.mjs <theme>` (Playwright). It writes
+  `themes/<id>/paper-baked/` (WebP prints + manifest) and `themes/<id>/landing/` (stills). It fails if any print had
+  to be painted live. Forgetting is not fatal: an unmatched print is painted live and counted as a miss in
+  `window.__paperBake.report()`, it just loads slower. `?live` ignores the bake.
+- `vendor/papercraft/lib/paperkit-2d.js` carries a small marked patch (`setPrintBake`) that records and replays prints.
+- New papercraft work (new themes, decorations, other paper pages) follows the same split and adds itself to the bake.
 
 ## Filters: how to add one
 

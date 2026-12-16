@@ -177,18 +177,20 @@ Colour is the point here. Pink, lilac and baby blue lead, with chrome and glitte
 
 ---
 
-## 6. Landing render style (under review)
+## 6. Landing render style: pop-up paper (adopted)
 
-- **Phase 2 (current, live):** a realistic 3D room with the booth in Three.js; phones show renders of the same scene.
-- **Under trial:** a **pop-up paper** version of the same rooms, using the papercraft kit. Everything is printed
-  cardstock with thin cut edges that folds up from a printed floor, with soft coloured shadows and a camera looking
-  down a little into the scene. The test page is `labs/paper/`. If the owner approves it, it replaces the Phase 2
-  look in both themes, and new decorations are added as paper pieces in each theme's room.
-- **Paper rules** that apply to any paper version:
+- Every landing is a **pop-up paper** diorama, built with the papercraft kit. Everything is printed cardstock with
+  thin cut edges that folds up from a printed floor, with soft coloured shadows and a camera looking down a little
+  into the scene. The visitor can turn and tilt the view. New decorations are added as paper pieces.
+- **Paper rules:**
   - Each theme keeps its own palette, type and props. The paper style changes the material, not the theme.
   - Editorial stays calm and sparse: white and grey card, black ink and one burgundy detail.
   - Y2K paper uses glossy-looking prints on matte card: chrome is printed as grey bands, not real reflections.
   - Tags and the switcher stay HTML (real text), styled as printed card.
+- **Prebake rule (owner's instruction, for any papercraft front-end):** prebake every suitable element so it stays
+  high-resolution and sharp and loads and moves smoothly on slower devices. Printed card faces and the phone/fallback
+  images are baked; light, shadows, focus blur, motion and tags stay live. Re-bake after any printed change
+  (see CLAUDE.md, "Prebaking").
 
 ---
 

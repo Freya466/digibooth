@@ -1,60 +1,61 @@
-// Bake the paper landing's prints and posters into labs/paper/baked/.
-// Run from the repo root with a local server on BASE_URL (default http://localhost:8000):
+// Prebake a theme's paper landing:
+//   1. every card print, painted once at a higher resolution, into themes/<id>/<landing.baked> (WebP + manifest.json);
+//      the live stage then only decodes images instead of painting (much faster on slow devices, and sharper);
+//   2. the phone and fallback images of the same scene into themes/<id>/<landing.stills>: <orientation>-full / -bg /
+//      -booth.webp (the booth cut out for the 2.5D depth effect) and hotspots.json.
+// Run from the repo root with a local server (needs Playwright; NODE_PATH=$(npm root -g) if it is installed globally):
 //   python3 -m http.server 8000 &
-//   node tools/bake-paper.mjs            (needs Playwright; NODE_PATH=$(npm root -g) if it is installed globally)
-// Re-run after any change to labs/paper/scene.js: a print whose outline changed is painted live until then.
+//   node tools/bake-paper.mjs editorial
+// Re-run after any change to the theme's paper.js, its hotspot anchors or the paper engine.
 import { createRequire } from 'module';
-import { mkdirSync, rmSync, writeFileSync } from 'fs';
+import { mkdirSync, rmSync, writeFileSync, readFileSync } from 'fs';
 import { join } from 'path';
 
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
 const BASE = process.env.BASE_URL || 'http://localhost:8000';
-const OUT = join(process.cwd(), 'labs/paper/baked');
 const RES = process.env.RES || '1.3';   // print resolution: 1 = the kit's live default; higher is sharper and heavier
+const id = process.argv[2] || 'editorial';
+const theme = JSON.parse(readFileSync(join('themes', id, 'theme.json'), 'utf8'));
+if (!theme.landing?.paper || !theme.landing?.baked) throw new Error(`${id}: theme.json has no landing.paper / landing.baked`);
+const BAKED = join('themes', id, theme.landing.baked), STILLS = join('themes', id, theme.landing.stills || 'landing/');
 
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 const errors = [];
-const open = async (query, viewport, scale = 1) => {
-  const page = await browser.newPage({ viewport, deviceScaleFactor: scale });
+const open = async (query, w, h, scale = 1) => {
+  const page = await browser.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: scale });
   page.on('pageerror', (e) => errors.push(e.message));
-  await page.goto(`${BASE}/labs/paper/?capture&${query}`);
-  await page.waitForFunction(() => window.__paperBake && window.__papercraft, null, { timeout: 180000 });
+  page.on('console', (m) => { if (m.type() === 'warning' && m.text().startsWith('paper:')) errors.push(m.text()); });
+  await page.goto(`${BASE}/tools/paper-stills.html?theme=${id}&w=${w}&h=${h}&capture&${query}`);
+  await page.waitForFunction(() => window.__stillsReady, null, { timeout: 240000 });
   return page;
 };
+const save = (dir, file, dataUrl) => writeFileSync(join(dir, file), Buffer.from(dataUrl.split(',')[1], 'base64'));
 
-// 1. record every print at full quality (roam: every row printed sharp, not only the lens's band)
-const rec = await open(`bake&roam&res=${RES}`, { width: 1920, height: 1080 });
+// 1. prints (roam: every row printed sharp, not only the lens's band)
+const rec = await open(`bake&roam&res=${RES}`, 1920, 1080);
 const out = await rec.evaluate(() => window.__paperBake.export());
 await rec.close();
-rmSync(OUT, { recursive: true, force: true });
-mkdirSync(OUT, { recursive: true });
+rmSync(BAKED, { recursive: true, force: true });
+mkdirSync(BAKED, { recursive: true });
 let bytes = 0, px = 0;
-for (const f of out.files) {
-  const buf = Buffer.from(f.data.split(',')[1], 'base64');
-  bytes += buf.length; writeFileSync(join(OUT, f.file), buf);
-}
+for (const f of out.files) { save(BAKED, f.file, f.data); bytes += Buffer.from(f.data.split(',')[1], 'base64').length; }
 for (const it of out.manifest.items) px += it.w * it.h;
-writeFileSync(join(OUT, 'manifest.json'), JSON.stringify(out.manifest));
-console.log(`prints: ${out.manifest.count} (${out.files.length} files), ${(bytes / 1048576).toFixed(2)} MB, ${(px / 1e6).toFixed(1)} Mpx`);
+writeFileSync(join(BAKED, 'manifest.json'), JSON.stringify(out.manifest));
+console.log(`prints: ${out.manifest.count} -> ${BAKED} (${(bytes / 1048576).toFixed(2)} MB, ${(px / 1e6).toFixed(1)} Mpx)`);
 
-// 2. posters: the flat page (t = 0) shown blurred while the page loads, landscape and portrait
-for (const [name, vp, scale] of [['landscape', { width: 1600, height: 900 }, 1], ['portrait', { width: 390, height: 844 }, 2]]) {
-  const page = await open('', vp, scale);
+// 2. phone and fallback images (2x pixel density), drawn with the baked prints
+mkdirSync(STILLS, { recursive: true });
+const spots = {};
+for (const [name, w, h] of [['landscape', 1440, 810], ['portrait', 645, 1150]]) {
+  const page = await open('', w, h, 2);
   const report = await page.evaluate(() => window.__paperBake.report());
-  await page.evaluate(() => { window.__papercraft.restart(); window.__papercraft.step(0.02); });
-  await page.addStyleTag({ content: '.mast,.note,.tag,.loading,.poster{display:none!important}' });
-  await page.waitForTimeout(500);
-  const png = (await page.screenshot()).toString('base64');
-  const webp = await page.evaluate(async (b64) => {   // WebP through the browser's own encoder
-    const bmp = await createImageBitmap(await (await fetch(`data:image/png;base64,${b64}`)).blob());
-    const c = document.createElement('canvas'); c.width = bmp.width; c.height = bmp.height;
-    c.getContext('2d').drawImage(bmp, 0, 0);
-    return c.toDataURL('image/webp', 0.8).split(',')[1];
-  }, png);
-  writeFileSync(join(OUT, `poster-${name}.webp`), Buffer.from(webp, 'base64'));
+  const s = await page.evaluate(() => window.__stills.shoot());
+  for (const layer of ['full', 'bg', 'booth']) save(STILLS, `${name}-${layer}.webp`, s[layer]);
+  spots[name] = s.spots;
   await page.close();
-  console.log(`poster ${name}: prints ${report.mode}, ${report.prints} drawn, ${report.misses} painted live`);
+  console.log(`stills ${name}: ${s.size.join('x')}, prints ${report.mode} (${report.misses} painted live)`);
 }
+writeFileSync(join(STILLS, 'hotspots.json'), JSON.stringify(spots, null, 2) + '\n');
 await browser.close();
 if (errors.length) { console.error(errors.join('\n')); process.exit(1); }
