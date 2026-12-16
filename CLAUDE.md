@@ -36,6 +36,7 @@ A themeable digital photobooth web app. It makes nostalgic printed photobooth st
 
 ## Design references
 
+- **`docs/STYLE.md` is the style guide** (brand, interaction, per-theme palette/type/props, do/don't, review checklist). Read it before any visible change and keep it up to date.
 - Mockups are the main reference: `docs/references/editorial.webp` and `docs/references/y2k.webp`.
 - Rooms are high-resolution painted backgrounds, the booth is 3D (code) in front, and props that are hard to model are cutouts with visible thickness, all in the same style. On phones the same layers become a 2.5D parallax.
 - Each theme styles its own switcher (Editorial: page curl "Turn page to…"; Y2K: Themes button / channel change).
@@ -62,6 +63,13 @@ A themeable digital photobooth web app. It makes nostalgic printed photobooth st
   Output goes to `themes/<id>/landing/` (webp layers + `hotspots.json`).
 - Three.js r187 is vendored in `vendor/three/` and mapped with an import map in `index.html` (and in `tools/render-stills.html`).
   Use `PCFShadowMap` (PCFSoft is deprecated), `THREE.Timer` (Clock is deprecated) and physical light units.
+
+## Paper landing trial
+
+- `labs/paper/` is a standalone test of the Editorial landing as a pop-up paper diorama (papercraft kit, MIT,
+  `vendor/papercraft/`). `harness.js` is the kit's harness kept as is; `scene.js` is the world. It is not wired into the
+  app yet: if the owner approves, it becomes the landing stage behind the same stage interface.
+- The camera orbits by drag or arrow keys (yaw ±38°, pitch 22–56°); double-click resets.
 
 ## Filters: how to add one
 

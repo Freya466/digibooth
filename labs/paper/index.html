@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Digibooth · paper test (Editorial)</title>
+<link rel="icon" href="data:,">
+<style>
+  @font-face { font-family: 'Bodoni Moda'; src: url('../../themes/editorial/fonts/bodoni-moda-normal.woff2') format('woff2'); font-weight: 400 900; }
+  @font-face { font-family: 'Bodoni Moda'; src: url('../../themes/editorial/fonts/bodoni-moda-italic.woff2') format('woff2'); font-style: italic; font-weight: 400 900; }
+  @font-face { font-family: 'Archivo'; src: url('../../themes/editorial/fonts/archivo-normal.woff2') format('woff2'); font-weight: 100 900; font-stretch: 62% 125%; }
+  @font-face { font-family: 'Pinyon Script'; src: url('../../core/fonts/pinyon-script-normal.woff2') format('woff2'); }
+  :root { --ink: #111; --muted: #66655f; --accent: #7a2e35; --paper: #f9f9f7; --edge: #cfcdc7; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #e4e1da; font-family: 'Archivo', system-ui, sans-serif; }
+  canvas { display: block; touch-action: none; cursor: grab; }
+  .mast { position: fixed; inset: 0 0 auto 0; z-index: 10; display: flex; align-items: baseline; gap: 1rem;
+          padding: calc(env(safe-area-inset-top) + .9rem) 1.4rem .9rem; pointer-events: none; }
+  .mast b { font: italic 600 1.6rem/1 'Bodoni Moda', serif; letter-spacing: -.01em; }
+  .mast span { font-size: .72rem; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
+  .mast a { margin-left: auto; pointer-events: auto; font-size: .72rem; letter-spacing: .16em; text-transform: uppercase; color: var(--ink); }
+  /* printed card tags, the same recipe as the app's .tag: face + darker edge, pressing down */
+  .tag { position: fixed; z-index: 9; left: 0; top: 0; --depth: 4px; padding: 0; border: 0; background: none;
+         font: 500 .72rem/1 'Archivo', sans-serif; letter-spacing: .14em; text-transform: uppercase; cursor: pointer;
+         transform: translate(-50%, -100%); opacity: 0; transition: opacity .4s; }
+  .tag.on { opacity: 1; }
+  .tag::before { content: ''; position: absolute; inset: var(--depth) 0 calc(-1 * var(--depth)) 0; background: #bdb9b0; border-radius: 2px; }
+  .tag > span { position: relative; display: block; padding: .62rem .9rem .58rem; background: var(--paper); color: var(--ink);
+                border: 1px solid #111; border-radius: 2px; transition: transform .12s; box-shadow: 0 10px 18px rgb(60 50 40 / .18); }
+  .tag:active > span { transform: translateY(calc(var(--depth) - 1px)); }
+  .tag small { display: block; margin-top: .3rem; font-size: .6rem; letter-spacing: .12em; color: var(--muted); }
+  .tag i { display: inline-block; width: .45rem; height: .45rem; margin-right: .45rem; border-radius: 50%; background: var(--accent); }
+  .note { position: fixed; left: 1.4rem; bottom: calc(env(safe-area-inset-bottom) + 1rem); z-index: 10; max-width: 22rem;
+          font: italic 400 .9rem/1.35 'Bodoni Moda', serif; color: var(--muted); pointer-events: none; }
+  @media (max-width: 40rem) {
+    .mast { flex-wrap: wrap; gap: .2rem .8rem; } .mast b { font-size: 1.3rem; } .mast span { font-size: .6rem; }
+    .tag { font-size: .62rem; } .tag > span { padding: .5rem .7rem .46rem; } .note { display: none; }
+  }
+  .loading { position: fixed; inset: 0; display: grid; place-items: center; font: italic .95rem 'Bodoni Moda', serif; color: var(--muted); }
+</style>
+<script type="importmap">{ "imports": {
+  "three": "../../vendor/three/three.module.min.js",
+  "three/addons/": "../../vendor/three/addons/",
+  "papercraft/": "../../vendor/papercraft/"
+} }</script>
+</head>
+<body>
+<header class="mast"><b>Digibooth</b><span>Issue 01 · Minimal Editorial · paper test</span><a href="../../">Back to the live site</a></header>
+<div class="loading" id="loading">Cutting the paper…</div>
+<p class="note">Fig. 001 — The gallery room, as a pop-up. Drag or use the arrow keys to turn and tilt the view; double-click to reset. Tap Enter to fold the curtain away.</p>
+<script type="module" src="./scene.js"></script>
+</body>
+</html>
