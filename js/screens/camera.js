@@ -7,7 +7,7 @@
 import { h } from '../ui.js';
 import { currentTheme } from '../themes.js';
 import { load, save } from '../store.js';
-import { play } from '../sound.js';
+import { play, soundToggle, dropToggle } from '../sound.js';
 import { FilterRenderer, coverCrop } from '../filters/engine.js';
 import { filtersFor, lutFor } from '../filters/registry.js';
 import { LAYOUTS, composeStrip, toBlob } from '../strip.js';
@@ -155,11 +155,13 @@ export async function mount(root, ctx) {
         h('button.text-button', { type: 'button', onclick: () => { state.look.stickers = []; selectSticker(null); drawStickers(); } }, 'Clear stickers'))));
 
   const flash = h('div.flash', { 'aria-hidden': 'true' });
+  const sound = soundToggle();
 
   root.append(
     h('header.topbar',
       h('button.back', { type: 'button', onclick: () => ctx.go('landing'), 'aria-label': 'Back to the booth' }, '‹ Booth'),
-      h('h1.wordmark', 'Digibooth')),
+      h('h1.wordmark', 'Digibooth'),
+      sound),
     booth,
     decorate,
     result,
@@ -399,6 +401,7 @@ export async function mount(root, ctx) {
       state.result = { blob, url: URL.createObjectURL(blob) };
       resultImg.src = state.result.url;
       resultImg.dataset.layout = state.layout;
+      result.dataset.print = theme.print?.style ?? 'feed';
       saveButton.querySelector('.shutter-label').textContent = canShareImage(blob) ? 'Save to Photos' : 'Download';
       saveNote.textContent = '';
       state.phase = 'result';
@@ -421,6 +424,7 @@ export async function mount(root, ctx) {
       downloaded: 'Downloaded to your device.',
       cancelled: '',
     }[outcome];
+    if (outcome !== 'cancelled') play('save');
   }
 
   function backToEdit() {
@@ -475,6 +479,7 @@ export async function mount(root, ctx) {
     const n = state.look.stickers.length;
     const st = { key: ++stickerKey, id: d.id, x: 0.5 + ((n % 3) - 1) * 0.12, y: 0.35 + ((n * 0.11) % 0.4), w, rot: (n % 2 ? 1 : -1) * 0.12 };
     state.look.stickers.push(st);
+    play('sticker');
     selectSticker(st.key);
     drawStickers();
     stickerLayer.querySelector(`[data-key="${st.key}"]`)?.focus({ preventScroll: true });
@@ -631,6 +636,7 @@ export async function mount(root, ctx) {
   return () => {
     alive = false;
     abortBurst = true;
+    dropToggle(sound);
     cancelAnimationFrame(frame);
     clearTimeout(thumbTimer);
     clearTimeout(lookTimer);

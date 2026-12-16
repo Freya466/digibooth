@@ -112,7 +112,9 @@ Use only one accent colour. Everything else is black, white, warm greys and line
 - **Stickers:** washi tape, a burgundy "Digibooth / Issue 01 / Gallery" stamp, a "Fig. 1." label, "with love" in
   script, a hand-drawn arrow, a burgundy circle, an olive sprig.
 - **Caption:** Bodoni Moda italic. **Date:** in the footer, "16 December 2026".
-- **Sound:** soft paper and clicks, near silence.
+- **Sound:** soft paper and clicks, near silence: a wooden tick, a quiet leaf shutter, paper through rollers, a linen
+  curtain, a page turn, a single soft bell on save.
+- **Print:** `develop`: the strip feeds out pale and sepia, then comes up like a chemical print.
 
 ### Don't
 - No bright colours, gradients, glows or rounded "app" buttons.
@@ -186,7 +188,9 @@ Colour is the point here. Pink, lilac and baby blue lead, with chrome and glitte
   words "cool" and "xoxo", an OS dialog "note to self: be kind to yourself <3".
 - **Caption:** Fredoka 600 in hot pink. **Date:** a digicam stamp, orange LCD digits ('26 12 16) in the corner of
   the last photo.
-- **Sound:** startup chime, digicam beep, printer whir.
+- **Sound:** digicam self-timer beeps, a digital shutter with a blip, an inkjet whir, a sparkly startup chime on
+  entering, TV static on changing channel, bubble pops for stickers, a three-note chime on save.
+- **Print:** `inkjet`: printed line by line under a chrome print head with a pink light.
 
 ### Don't
 - No real phone or camera brand names or logos, and no copied product designs.

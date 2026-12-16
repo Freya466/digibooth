@@ -333,7 +333,7 @@
   .result { grid-template-columns: auto 16rem; align-items: center; justify-content: center; gap: 4rem; }
 }
 
-.result-print { filter: drop-shadow(0 1.25rem 1.5rem rgb(0 0 0 / 0.18)); }
+.result-print { position: relative; filter: drop-shadow(0 1.25rem 1.5rem rgb(0 0 0 / 0.18)); }
 .result-strip {
   display: block;
   max-height: 72dvh;
@@ -347,6 +347,57 @@
 @keyframes print-out {
   from { clip-path: inset(0 0 100% 0); transform: translateY(-1.5rem); }
   to { clip-path: inset(0 0 0 0); transform: translateY(0); }
+}
+
+/* Print styles a theme picks with theme.json print.style (default "feed", above).
+   The save buttons come in when the print is done (--print-done). */
+.result { --print-done: 1100ms; }
+.result-actions { animation: actions-in 350ms var(--ease-out) var(--print-done) both; }
+@keyframes actions-in { from { opacity: 0; transform: translateY(0.5rem); } }
+
+/* develop: the strip feeds out pale, then the picture comes up like a chemical print */
+.result[data-print='develop'] { --print-done: 1500ms; }
+.result[data-print='develop'] .result-strip {
+  animation: print-out 1400ms var(--ease-out) both, develop 3400ms ease-in-out 700ms both;
+}
+@keyframes develop {
+  from { filter: contrast(0.2) brightness(1.55) sepia(0.55) blur(0.8px); }
+  40% { filter: contrast(0.55) brightness(1.25) sepia(0.35) blur(0.3px); }
+  to { filter: none; }
+}
+
+/* inkjet: printed line by line under a moving print head */
+.result[data-print='inkjet'] { --print-done: 2100ms; }
+.result[data-print='inkjet'] .result-strip { animation: inkjet 2100ms steps(24, end) both; }
+@keyframes inkjet {
+  from { clip-path: inset(0 0 100% 0); }
+  to { clip-path: inset(0 0 0 0); }
+}
+.result[data-print='inkjet'] .result-print::after {
+  content: '';
+  position: absolute;
+  left: -0.6rem;
+  right: -0.6rem;
+  height: 0.7rem;
+  top: 0;
+  border-radius: 0.35rem;
+  background:
+    radial-gradient(circle at 12% 50%, var(--c-accent) 0 0.16rem, transparent 0.2rem),
+    linear-gradient(#ffffff, #c9d0e0 55%, #9aa5bd);
+  box-shadow: 0 0.15rem 0.4rem rgb(27 31 58 / 0.3);
+  animation: inkjet-head 2100ms steps(24, end) both, head-away 300ms ease-out 2100ms both;
+}
+@keyframes inkjet-head {
+  from { top: -0.35rem; }
+  to { top: calc(100% - 0.35rem); }
+}
+@keyframes head-away { to { opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .result-strip,
+  .result[data-print] .result-strip,
+  .result-actions { animation: none; }
+  .result[data-print='inkjet'] .result-print::after { display: none; }
 }
 
 .result-actions { display: grid; justify-items: center; gap: 0.5rem; }

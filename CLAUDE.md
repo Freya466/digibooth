@@ -16,7 +16,14 @@ A themeable digital photobooth web app. It makes nostalgic printed photobooth st
 - `themes/index.json` lists the themes in switcher order. The first is the default.
 - A theme pack holds: colors and fonts, landing decor, booth decoration (one shared base booth, re-decorated per theme), clickable hotspots, frames, stickers, theme filters, sound slots and a default filter.
 - **Filters:** core filters in `core/filters/` are available in every theme. Themes add their own in `themes/<id>/filters/`. IDs are namespaced (`core/sepia`, `y2k/ccd-flash`). A filter is settings-only, settings plus a LUT PNG, or (rarely) a custom shader. Filters are applied with WebGL, not `ctx.filter` (Safari doesn't support it reliably). Unfiltered originals are kept so the filter can be changed after shooting.
-- **Sounds** are named slots per theme (`shutter`, `countdown`, `print`, ...) that point to files. To change a sound, swap the file. No code changes.
+- **Sounds** are named slots per theme that point to files (theme.json `sounds`). The engine plays `countdown`,
+  `shutter`, `print`, `enter` (the curtain), `switch` (the outgoing theme's, on a theme change), `sticker` and `save`.
+  To change a sound, swap the file. No code changes. The shipped sounds are synthesised by `tools/make-sounds.py`
+  (numpy + ffmpeg, MP3), so nothing is licensed. `js/sound.js` uses Web Audio (instant, overlapping, follows the
+  iPhone silent switch), starts on the first tap, and has a speaker on/off button (`soundToggle()`, remembered).
+- **Print styles:** theme.json `print.style` picks how the finished print appears: `feed` (default, slides out),
+  `develop` (feeds out pale and develops, Editorial) or `inkjet` (printed line by line under a print head, Y2K). They
+  are engine CSS in `css/booth.css` (`.result[data-print=…]`); the save buttons come in at `--print-done`.
 - **Decor** (frames, stickers, caption style, date stamp) comes from the theme's `decor.js` (theme.json `decor`); see "Decorate" below.
 
 ## Product decisions (agreed with the owner)
@@ -49,7 +56,7 @@ A themeable digital photobooth web app. It makes nostalgic printed photobooth st
 2. Landing hero with hotspots, 2.5D phone landing, still fallback, teardown on leave. **(done; rebuilt as a pop-up paper diorama)**
 3. Second theme (Y2K paper bedroom), theme filters, per-theme switcher and stylesheet. **(done)**
 4. Decorate: themed frames, stickers, caption, date stamp. **(done)**
-5. Polish: sounds, print/develop animations, more themes, extras (GIF, etc).
+5. Polish: sounds and print/develop animations **(done)**; next: more themes, extras (GIF, etc).
 
 ## Landing scene (pop-up paper)
 

@@ -6,6 +6,7 @@
 import { h } from '../ui.js';
 import { save } from '../store.js';
 import { currentTheme, stepTheme, peekTheme, themeCount, onThemeChange } from '../themes.js';
+import { play, soundToggle, dropToggle } from '../sound.js';
 
 export function mount(root, ctx) {
   let stage = null;
@@ -15,10 +16,11 @@ export function mount(root, ctx) {
   const issue = h('p.mast-issue');
   const navSoon = h('div.mast-nav');
   const enterNav = h('button.mast-link', { type: 'button', onclick: () => enter() }, 'Enter booth');
+  const sound = soundToggle();
   const masthead = h('header.mast',
     h('h1.mast-title', 'Digibooth'),
     issue,
-    h('nav.mast-actions', { 'aria-label': 'Booth' }, navSoon, enterNav));
+    h('nav.mast-actions', { 'aria-label': 'Booth' }, navSoon, sound, enterNav));
 
   const hero = h('section.hero', { 'aria-label': 'Photobooth' });
   const caption = h('p.hero-caption');
@@ -33,6 +35,7 @@ export function mount(root, ctx) {
     if (leaving) return;
     leaving = true;
     if (spot?.filter) save('filter', spot.filter);
+    play('enter');
     try { await stage?.playEnter(); } catch {}
     ctx.go(spot?.action ?? 'camera');
   }
@@ -124,6 +127,7 @@ export function mount(root, ctx) {
   async function turnPage(dir = 1) {
     if (leaving) return;
     curl.classList.add('turning');
+    play('switch');   // the outgoing theme's sound
     hero.dataset.switching = curl.dataset.style;
     clearTimeout(switchTimer);
     switchTimer = setTimeout(() => delete hero.dataset.switching, 900);
@@ -145,6 +149,7 @@ export function mount(root, ctx) {
     stop();
     removeEventListener('keydown', onKey);
     clearTimeout(switchTimer);
+    dropToggle(sound);
     stage?.dispose();
   };
 }

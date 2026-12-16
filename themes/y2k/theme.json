@@ -159,7 +159,15 @@
     }
   ],
   "decor": "decor.js",
-  "sounds": {},
+  "sounds": {
+    "countdown": "sounds/countdown.mp3",
+    "shutter": "sounds/shutter.mp3",
+    "print": "sounds/print.mp3",
+    "enter": "sounds/enter.mp3",
+    "switch": "sounds/switch.mp3",
+    "sticker": "sounds/sticker.mp3",
+    "save": "sounds/save.mp3"
+  },
   "landing": {
     "issue": "03 / 10 / 2003",
     "paper": "paper.js",
@@ -169,5 +177,8 @@
   "switcher": {
     "style": "channel",
     "label": "Change channel to"
+  },
+  "print": {
+    "style": "inkjet"
   }
 }
