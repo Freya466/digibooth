@@ -343,7 +343,32 @@ Warm, low and slightly worn: cream and burgundy lead; brass and the ON AIR orang
 
 ---
 
-## 8. Review checklist (before shipping anything visible)
+## 8. Collage pages (gallery → Collages)
+
+The owner's idea, from six board screenshots (described here in words, not saved: they hold other people's photos):
+strips arranged into themed collage pages — textured backgrounds (denim, corduroy, lace, velvet, fur, glitter
+foil, leopard, zebra, checkerboard), "holders" that frame a photo or a whole strip (digicams, flip phones, an mp3
+player, polaroids, a jeans back pocket, a clipboard, a record sleeve, pinned paper), and a layer of stickers.
+
+**Owner's decisions:** art is **mixed** (generated textures for the fabric-like backgrounds; holders and stickers
+drawn in code so they stay sharp); pages come in **9:16 and 4:5**; templates are **starting points** (everything
+can be moved, swapped, removed); build **all** the elements below, split into phases.
+
+**Rules:** everything invented — no real camera, phone, player or drink brands, no characters. Each booth's kit
+matches its palette and type. Holders and stickers draw in a box 100 units tall (see `js/collage/render.js`) and
+must stay inside it.
+
+| Booth | Backgrounds | Holders | Stickers |
+|---|---|---|---|
+| Y2K Digicam | lilac glitter ✓, disco tiles ✓, dreamy sky ✓, pastel checks ✓; *holographic foil, pink fur (C2)* | silver ✓ / pink ✓ digicam, flip phone ✓, mp3 player ✓, OS window "photo.jpg" ✓, CRT "on the internet" ✓, sticker strip ✓; *gold/red digicams, candy-bar phone (C3)* | the 22 decor stickers ✓ + chrome heart ✓, balloon dog ✓, "not your baby" ✓, "that girl" ✓, "angel" ✓, 8-ball ✓, sparkle cloud ✓ |
+| Retro Rock | checkerboard ✓, harlequin ✓, leopard ✓, zebra ✓, vinyl ✓; *denim, brown corduroy, red velvet leopard (C2)* | polaroid ✓, film strip ✓, jeans pocket ✓, lace clipboard ✓; *record sleeve, cassette, CD case, ticket stub, scalloped photo corners (C3)* | decor stickers ✓ + cherries ✓, gingham star ✓, velvet bow ✓, safety pin ✓, playing cards ✓, dice ✓, alarm clock ✓, earbuds ✓ |
+| Minimal Editorial | warm paper ✓, concrete ✓, cowhide ✓, burgundy board ✓; *cream lace (C2)* | pinned card ✓, dossier clipboard ✓, booth slot "photos delivered here" ✓, contact sheet ✓, gallery mat ✓; *ring-binder page, magazine spread (C3)* | decor stickers ✓ + binder clip ✓, typed label ✓, push pin ✓, handwritten note ✓ |
+
+✓ = shipped in C1. Templates (C1): Y2K "Digicam wall" and "Online"; Retro Rock "Checkerboard" and "Clipboard";
+Editorial "Pinned grid" and "Dossier". Phases: **C1** editor core (done) · **C2** generated textures · **C3** the
+remaining holders · **C4** text in the theme's fonts, more templates. GIF mode comes later as "animate this page".
+
+## 9. Review checklist (before shipping anything visible)
 
 - [ ] Brand: only "Digibooth"; no third-party names, logos or shipped reference photos.
 - [ ] Colours and fonts come from the theme's `theme.json`, with no hard-coded theme values in `js/`.

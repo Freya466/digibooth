@@ -72,6 +72,7 @@ A themeable digital photobooth web app. It makes nostalgic printed photobooth st
 6. Gallery: on-device, themed, view / save / delete / clear **(done)**. Next in the gallery: GIF mode (owner's
    decision: it belongs to the gallery). With only the final strip stored, a GIF is made by cutting the strip into its
    4 frames (filter and decorations already baked in). Plan: a small vendored GIF encoder, saved like the strip.
+7. Collages: C1 editor core **(done)**; C2 generated textures; C3 remaining holders; C4 text, more templates.
 
 ## Landing scene (pop-up paper)
 
@@ -136,6 +137,24 @@ loading and interaction smooth on slower devices. Decide case by case what to ba
   CSS in `css/gallery.css`, keyed by `.gallery[data-style=…]` like the print styles), `title`, `intro`, `empty`.
 - The gallery shows strips from every theme; a strip printed in another booth carries that booth's name.
 - Storage can be unavailable (private browsing): the store fails softly and the page says so.
+
+## Collages (gallery → Collages, `#/collage?id=…`)
+
+- Owner's decisions: themed collage pages made from the gallery's strips; mixed art (generated textures for fabric
+  backgrounds, holders and stickers drawn in code); page sizes **9:16 (1080×1920)** and **4:5 (1080×1350)**; templates
+  are starting points; all the elements in `docs/STYLE.md` §8, built in phases (C1 editor core done; C2 generated
+  textures; C3 remaining holders; C4 text and more templates).
+- Pages are kept on this device (IndexedDB store `collages`, `js/gallery-store.js`: `putCollage`, `listCollages`,
+  `getCollage`, `deleteCollage`) with a small thumbnail. A page: `{ id, theme, size, background, items }`; an item:
+  `{ key, kind: 'holder' | 'sticker', id, x, y (centre, page fractions), w (page-width fraction), rot, fill }` where
+  `fill = { stripId, photo }` (photo 0–3 cuts one photo out of the strip by its layout's slots; null = whole strip).
+- A page keeps the booth it was made in. A theme's kit is `themes/<id>/collage.js` (theme.json `collage`): exports
+  `backgrounds`, `holders`, `stickers` (added to the theme's decor stickers), `templates`, `fonts`. The contract is at
+  the top of `js/collage/render.js`; `js/collage/paint.js` has small generic drawing helpers.
+- Editor (`js/screens/collage.js`): tap to select, drag to move, the corner handle resizes and turns, × removes;
+  tapping an empty holder opens the photo picker; Forward / Back / Copy / Delete; Undo / Redo; size toggle; drawer
+  tabs Backgrounds / Holders / Stickers. Keys: arrows, + / −, [ / ], Delete, Enter (photo), Esc, Ctrl/Cmd+Z.
+  Autosaves; the full-size JPEG is prepared ahead so "Save to Photos" can open the iOS share sheet from the tap.
 
 ## Decorate (frames, stickers, caption, date)
 

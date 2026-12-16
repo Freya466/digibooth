@@ -6,7 +6,8 @@ import { h } from '../ui.js';
 import { currentTheme, getTheme, themeIds } from '../themes.js';
 import { play, soundToggle } from '../sound.js';
 import { saveImage, canShareImage, stripFilename } from '../save.js';
-import { listStrips, getStrip, deleteStrip, clearStrips } from '../gallery-store.js';
+import { listStrips, getStrip, deleteStrip, clearStrips, listCollages, putCollage, deleteCollage, newId } from '../gallery-store.js';
+import { SIZES, loadKit, fromTemplate, renderPage } from '../collage/render.js';
 
 const KEEP_NOTE = 'Kept only on this device. Save to Photos to keep a strip for good.';
 
@@ -31,13 +32,40 @@ export async function mount(root, ctx) {
   const unavailable = h('p.gallery-empty', { hidden: true },
     'This browser is not keeping photos for Digibooth (private browsing can do this). Strips can still be saved to your device when you print them.');
 
+  // ---- tabs: Strips | Collages ---------------------------------------------------------------------------------------
+  let tab = new URLSearchParams(location.hash.split('?')[1] ?? '').get('tab') === 'collages' ? 'collages' : 'strips';
+  const tabButtons = [['strips', 'Strips'], ['collages', 'Collages']].map(([id, label]) => h('button.gallery-tab', {
+    type: 'button', role: 'tab', id: `gallery-tab-${id}`, 'aria-controls': `gallery-panel-${id}`, dataset: { tab: id },
+    onclick: () => showTab(id),
+  }, label));
+  const stripsPanel = h('section.gallery-panel', { id: 'gallery-panel-strips', role: 'tabpanel', 'aria-labelledby': 'gallery-tab-strips' },
+    h('div.gallery-meta', count, clearButton), grid, empty, unavailable);
+
+  const collageGrid = h('ul.gallery-grid.collage-grid', { role: 'list' });
+  const collageEmpty = h('p.gallery-empty', { hidden: true }, 'No collages yet. Start one from a template, then fill it with your strips.');
+  const collagesPanel = h('section.gallery-panel', { id: 'gallery-panel-collages', role: 'tabpanel', 'aria-labelledby': 'gallery-tab-collages' },
+    h('div.gallery-meta', h('button.shutter.collage-new', { type: 'button', onclick: () => newCollage() }, h('span.shutter-label', 'New collage'))),
+    collageGrid, collageEmpty);
+
+  function showTab(id) {
+    tab = id;
+    tabButtons.forEach((b) => b.setAttribute('aria-selected', String(b.dataset.tab === id)));
+    stripsPanel.hidden = id !== 'strips';
+    collagesPanel.hidden = id !== 'collages';
+    history.replaceState(null, '', id === 'collages' ? '#/gallery?tab=collages' : '#/gallery');
+    if (id === 'collages') refreshCollages();
+  }
+
   const page = h('main.gallery', { dataset: { style: g.style ?? 'grid' } },
     h('header.gallery-head',
       h('h2.gallery-title', g.title ?? 'Gallery'),
       h('p.gallery-intro', g.intro ?? KEEP_NOTE),
-      h('div.gallery-meta', count, clearButton)),
-    grid, empty, unavailable,
+      h('div.gallery-tabs', { role: 'tablist', 'aria-label': 'Gallery' }, ...tabButtons)),
+    stripsPanel, collagesPanel,
     g.intro ? h('p.gallery-keep', KEEP_NOTE) : null);
+
+  const chooser = h('dialog.collage-chooser', { 'aria-labelledby': 'chooser-title', dataset: { style: g.style ?? 'grid' } });
+  chooser.addEventListener('click', (e) => { if (e.target === chooser) chooser.close(); });
 
   // ---- the viewer: one strip large, with save, delete, previous and next -------------------------------------------
   const viewImg = h('img.viewer-strip', { alt: '' });
@@ -60,7 +88,7 @@ export async function mount(root, ctx) {
       h('button.back', { type: 'button', onclick: () => ctx.go('landing'), 'aria-label': 'Back to the booth' }, '‹ Booth'),
       h('h1.wordmark', 'Digibooth'),
       soundToggle()),
-    page, viewer);
+    page, viewer, chooser);
 
   let strips = [];
   let current = null; // { index, record }
@@ -133,6 +161,77 @@ export async function mount(root, ctx) {
     else open(Math.min(index, strips.length - 1));
   }
 
+  // ---- collages ------------------------------------------------------------------------------------------------------
+  const collageUrls = new Set();
+  async function refreshCollages() {
+    const list = await listCollages();
+    if (!alive) return;
+    collageUrls.forEach((u) => { URL.revokeObjectURL(u); urls.delete(u); });
+    collageUrls.clear();
+    const pages = list ?? [];
+    collageEmpty.hidden = pages.length > 0;
+    collageGrid.replaceChildren(...pages.map((c) => {
+      const del = h('button.text-button.collage-del', { type: 'button', onclick: () => removeCollage(c, del) }, 'Delete');
+      const u = c.thumb ? urlOf(c.thumb) : null;
+      if (u) collageUrls.add(u);
+      return h('li.gallery-item.collage-item', { style: `--tilt: ${tiltOf(c.id)}deg`, dataset: { size: c.size } },
+        h('button.gallery-open', { type: 'button', onclick: () => openCollage(c.id), 'aria-label': `Open the collage from ${dateLabel(c.updated)}` },
+          u ? h('img.gallery-thumb', { src: u, alt: '', loading: 'lazy' }) : h('span.gallery-thumb.collage-blank'),
+          h('span.gallery-date', dateLabel(c.updated))),
+        del);
+    }));
+  }
+  const openCollage = (id) => { location.hash = `#/collage?id=${encodeURIComponent(id)}`; };
+  async function removeCollage(c, button) {
+    if (!button.dataset.confirm) {
+      button.dataset.confirm = 'true';
+      button.textContent = 'Tap again to delete';
+      setTimeout(() => { if (alive && button.isConnected) { delete button.dataset.confirm; button.textContent = 'Delete'; } }, 4000);
+      return;
+    }
+    await deleteCollage(c.id);
+    refreshCollages();
+  }
+
+  // The new-collage chooser: a card per template (and Blank), and the page size.
+  let newSize = '9:16';
+  async function newCollage() {
+    const kit = await loadKit(theme);
+    if (!alive) return;
+    const sizeButtons = Object.values(SIZES).map((s) => h('button.choice', {
+      type: 'button', 'aria-pressed': String(s.id === newSize), dataset: { size: s.id },
+      onclick: () => { newSize = s.id; sizeButtons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.size === newSize))); drawCards(); },
+    }, s.name));
+    const cards = h('ul.chooser-cards', { role: 'list' });
+    const templates = [...kit.templates, { id: 'blank', name: 'Blank page', background: kit.backgrounds[1]?.id ?? 'plain', items: [] }];
+    function drawCards() {
+      cards.replaceChildren(...templates.map((t) => {
+        const pg = fromTemplate(t, newSize, theme);
+        const S = SIZES[newSize];
+        const c = document.createElement('canvas');
+        c.width = 216; c.height = Math.round((216 * S.height) / S.width);
+        const cg = c.getContext('2d');
+        cg.scale(216 / S.width, 216 / S.width);
+        renderPage(cg, pg, S.width, S.height, kit, null, { editing: true });
+        return h('li', h('button.chooser-card', { type: 'button', onclick: () => create(t) }, c, h('span', t.name)));
+      }));
+    }
+    async function create(t) {
+      const pg = { ...fromTemplate(t, newSize, theme), id: newId(), created: Date.now() };
+      const ok = await putCollage(pg);
+      chooser.close();
+      if (ok) openCollage(pg.id);
+    }
+    drawCards();
+    chooser.replaceChildren(
+      h('div.collage-picker-head', h('h2', { id: 'chooser-title' }, 'New collage'),
+        h('button.viewer-close', { type: 'button', 'aria-label': 'Close', onclick: () => chooser.close() }, '×')),
+      h('p.chooser-intro', 'Pick a starting point. Everything on it can be moved, swapped or removed.'),
+      h('div.collage-sizes', { role: 'group', 'aria-label': 'Page size' }, ...sizeButtons),
+      cards);
+    chooser.showModal();
+  }
+
   async function onClear() {
     if (!clearButton.dataset.confirm) {
       clearButton.dataset.confirm = 'true';
@@ -147,10 +246,12 @@ export async function mount(root, ctx) {
   }
 
   await refresh();
+  showTab(tab);
 
   return () => {
     alive = false;
     if (viewer.open) viewer.close();
+    if (chooser.open) chooser.close();
     urls.forEach((u) => URL.revokeObjectURL(u));
   };
 }

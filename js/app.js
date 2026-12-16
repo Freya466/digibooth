@@ -5,6 +5,7 @@ import { landingMode } from './device.js';
 defineRoute('landing', () => import('./screens/landing.js'));
 defineRoute('camera', () => import('./screens/camera.js'));
 defineRoute('gallery', () => import('./screens/gallery.js'));
+defineRoute('collage', () => import('./screens/collage.js'));
 
 async function boot() {
   const app = document.getElementById('app');

@@ -1,9 +1,11 @@
-// The gallery's storage: printed strips kept in this browser (IndexedDB), never sent anywhere.
-// Each record: { id, created, theme, layout, filter, blob (the full print, JPEG), thumb (a small JPEG) }.
+// The gallery's storage: printed strips and collage pages kept in this browser (IndexedDB), never sent anywhere.
+// Strip: { id, created, theme, layout, filter, blob (the full print, JPEG), thumb (a small JPEG) }.
+// Collage page: { id, created, updated, theme, size, background, items, thumb } (see js/collage/render.js).
 // Every function fails softly: if storage is unavailable (private browsing, quota), callers get null / [].
 
 const DB = 'digibooth-gallery';
 const STORE = 'strips';
+const PAGES = 'collages';
 const THUMB_W = 360;
 
 let dbPromise = null;
@@ -11,10 +13,11 @@ let dbPromise = null;
 function open() {
   if (!('indexedDB' in globalThis)) return Promise.resolve(null);
   dbPromise ??= new Promise((resolve) => {
-    const req = indexedDB.open(DB, 1);
-    req.onupgradeneeded = () => {
-      const store = req.result.createObjectStore(STORE, { keyPath: 'id' });
-      store.createIndex('created', 'created');
+    const req = indexedDB.open(DB, 2);
+    req.onupgradeneeded = (e) => {
+      const db = req.result;
+      if (e.oldVersion < 1) db.createObjectStore(STORE, { keyPath: 'id' }).createIndex('created', 'created');
+      if (e.oldVersion < 2) db.createObjectStore(PAGES, { keyPath: 'id' });
     };
     req.onsuccess = () => resolve(req.result);
     req.onerror = () => resolve(null);
@@ -23,23 +26,23 @@ function open() {
   return dbPromise;
 }
 
-async function run(mode, fn) {
+async function run(mode, fn, store = STORE) {
   const db = await open();
   if (!db) return null;
   return new Promise((resolve) => {
     let out;
-    const tx = db.transaction(STORE, mode);
-    try { out = fn(tx.objectStore(STORE)); } catch { resolve(null); return; }
+    let tx;
+    try { tx = db.transaction(store, mode); out = fn(tx.objectStore(store)); } catch { resolve(null); return; }
     tx.oncomplete = () => resolve(out && 'result' in out ? out.result : undefined);
     tx.onerror = () => resolve(null);
     tx.onabort = () => resolve(null);
   });
 }
 
-async function makeThumb(blob) {
+export async function makeThumb(blob, maxW = THUMB_W) {
   try {
     const bmp = await createImageBitmap(blob);
-    const w = Math.min(THUMB_W, bmp.width), h = Math.round((bmp.height * w) / bmp.width);
+    const w = Math.min(maxW, bmp.width), h = Math.round((bmp.height * w) / bmp.width);
     const c = document.createElement('canvas');
     c.width = w; c.height = h;
     c.getContext('2d').drawImage(bmp, 0, 0, w, h);
@@ -79,3 +82,22 @@ export const getStrip = async (id) => (await run('readonly', (s) => s.get(id))) 
 /** True when the strip (or every strip) was removed. */
 export const deleteStrip = async (id) => (await run('readwrite', (s) => s.delete(id))) !== null;
 export const clearStrips = async () => (await run('readwrite', (s) => s.clear())) !== null;
+
+// ---- collage pages -------------------------------------------------------------------------------------------------
+
+/** Saves a page (insert or replace). Returns true on success. */
+export async function putCollage(page) {
+  const key = await run('readwrite', (s) => s.put({ ...page, updated: Date.now() }), PAGES);
+  if (key == null) return false;
+  askToKeep();
+  return true;
+}
+/** Every page, most recently edited first, or null if storage is unavailable. */
+export async function listCollages() {
+  const all = await run('readonly', (s) => s.getAll(), PAGES);
+  if (!all) return (await open()) ? [] : null;
+  return all.sort((a, b) => b.updated - a.updated);
+}
+export const getCollage = async (id) => (await run('readonly', (s) => s.get(id), PAGES)) ?? null;
+export const deleteCollage = async (id) => (await run('readwrite', (s) => s.delete(id), PAGES)) !== null;
+export { newId };

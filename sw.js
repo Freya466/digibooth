@@ -5,7 +5,7 @@
 //    renamed rather than edited. Landing stills and the 3D files (only some
 //    devices need them) are cached the first time they are used.
 
-const VERSION = 'v1.0.0';
+const VERSION = 'v1.1.0';
 const CACHE = `digibooth-${VERSION}`;
 const NETWORK_TIMEOUT_MS = 3000;
 
@@ -17,6 +17,7 @@ const SHELL = [
   'css/booth.css',
   'css/landing.css',
   'css/gallery.css',
+  'css/collage.css',
   'core/filters/index.json',
   'core/fonts/pinyon-script-normal.woff2',
   'js/app.js',
@@ -35,6 +36,9 @@ const SHELL = [
   'js/picker.js',
   'js/screens/gallery.js',
   'js/gallery-store.js',
+  'js/screens/collage.js',
+  'js/collage/render.js',
+  'js/collage/paint.js',
   'js/booth/stage2d.js',
   'js/booth/tags.js',
   'js/paper/stage.js',
@@ -45,6 +49,7 @@ const SHELL = [
   'themes/editorial/theme.json',
   'themes/editorial/paper.js',
   'themes/editorial/decor.js',
+  'themes/editorial/collage.js',
   'themes/editorial/fonts/bodoni-moda-normal.woff2',
   'themes/editorial/fonts/bodoni-moda-italic.woff2',
   'core/fonts/archivo-normal.woff2',
@@ -52,12 +57,14 @@ const SHELL = [
   'themes/y2k/theme.css',
   'themes/y2k/paper.js',
   'themes/y2k/decor.js',
+  'themes/y2k/collage.js',
   'themes/y2k/fonts/fredoka.woff2',
   'themes/y2k/fonts/vt323.woff2',
   'themes/retro/theme.json',
   'themes/retro/theme.css',
   'themes/retro/paper.js',
   'themes/retro/decor.js',
+  'themes/retro/collage.js',
   'themes/retro/fonts/fraunces-normal.woff2',
   'themes/retro/fonts/fraunces-italic.woff2',
   'icons/icon-192.png',

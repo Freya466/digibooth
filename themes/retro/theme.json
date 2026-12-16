@@ -170,6 +170,7 @@
   ],
   "defaultFilter": "retro/sleeve-fade",
   "decor": "decor.js",
+  "collage": "collage.js",
   "sounds": {
     "countdown": "sounds/countdown.mp3",
     "shutter": "sounds/shutter.mp3",
