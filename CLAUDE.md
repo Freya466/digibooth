@@ -31,6 +31,15 @@ A themeable digital photobooth web app. It makes nostalgic printed photobooth st
 - Strip export: 2×6 in at **1200×3600 px**.
 - Saving on iOS uses the Web Share API (`navigator.share` with files) so "Save Image" goes to Photos; desktop downloads the file.
 - Fonts: Google Fonts chosen to fit each theme, self-hosted as woff2.
+- Gallery / Archive links in the theme designs are **"Coming soon" placeholders** for now. There is no photo storage on the site.
+- Hosting: public repo, GitHub Pages from `main` / root, live at https://freya466.github.io/digibooth/.
+
+## Design references
+
+- Mockups are the main reference: `docs/references/editorial.webp` and `docs/references/y2k.webp`.
+- Rooms are high-resolution painted backgrounds, the booth is 3D (code) in front, and props that are hard to model are cutouts with visible thickness, all in the same style. On phones the same layers become a 2.5D parallax.
+- Each theme styles its own switcher (Editorial: page curl "Turn page to…"; Y2K: Themes button / channel change).
+- Brand is always **Digibooth**; "Digicam" is only the Y2K booth's sign. No third-party brands (e.g. the media player is generic).
 
 ## Build phases
 
