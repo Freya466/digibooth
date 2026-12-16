@@ -32,7 +32,9 @@ visible. When a change conflicts with this guide, follow the guide or ask the ow
   on hover on large screens, a soft glow on phones), then folds away when tapped. The masthead keeps a plain
   "Enter booth" link.
 - **The theme switcher lives on the landing page,** and each theme styles its own: a page curl for Editorial, a
-  "Themes" button or channel change for Y2K.
+  TV-remote channel change for Y2K, a torn-paper corner for Retro Rock. It steps to the next theme.
+- **Every masthead has a "Themes" link** that opens the theme picker: a card per theme with its picture, name and
+  tagline. On narrow phones (iPhone SE/mini) the masthead keeps only Themes and sound; the curtain is the way in.
 - **Previews and saved photos are mirrored,** exactly as users saw themselves.
 - **Every theme has the same core flow:** countdown, 4-shot burst, retake one shot, change the filter or layout after
   shooting, print, save. Themes change the look, never the flow.
@@ -199,12 +201,13 @@ Colour is the point here. Pink, lilac and baby blue lead, with chrome and glitte
 
 ---
 
-## 6. Theme: Retro Indie (`themes/retro/`, planned)
+## 6. Theme: Retro Rock (`themes/retro/`)
 
 **In one line:** an indie-rock den in the 70s. A burgundy wooden booth under a marquee sign, in a room papered with
 gig posters, vinyl and string lights.
 
-Status: **brief, waiting for the owner's approval.** Open questions are listed at the end of this section.
+Status: **built.** Third in the switcher, after Y2K. Brief approved by the owner (answers at the end of this section).
+The mockup calls it "Retro Indie"; the owner named the theme **Retro Rock**.
 
 ### References
 - **Landing mockup:** `docs/references/retro.webp` ("Issue 03 — Retro Indie Edition").
@@ -242,7 +245,7 @@ Status: **brief, waiting for the owner's approval.** Open questions are listed a
     typewriter-key letters.
   - Collages: "bff" memory collages mixing photos, film strips, a disco ball, an 8-ball and a "memories" plate.
 
-### Palette (proposed)
+### Palette
 | Role | Hex |
 |---|---|
 | Background (cream paper) | `#f1e8d6` |
@@ -255,7 +258,7 @@ Status: **brief, waiting for the owner's approval.** Open questions are listed a
 
 Warm, low and slightly worn: cream and burgundy lead; brass and the ON AIR orange are the only bright notes.
 
-### Type (proposed)
+### Type
 - **Display: Fraunces** (a soft vintage serif with a real italic). Caps for the "DIGIBOOTH" masthead; italic for
   headings, captions and the camera screen, as in the camera mockup.
 - **Body and labels: Archivo** (already in the project), uppercase with wide tracking for the nav, as in the mockup.
@@ -266,7 +269,8 @@ Warm, low and slightly worn: cream and burgundy lead; brass and the ON AIR orang
   Small chrome stars, an 8-ball and a cassette sit on the page corners as decoration (never over controls).
 - **Buttons:** selected = burgundy with cream text; unselected = cream with a thin espresso outline; the shutter is
   tan with a dark burgundy printed edge (the tag rule: a face plus a visible edge).
-- **Masthead:** serif caps wordmark, "Issue 03 — Retro Indie Edition", uppercase nav joined by thin rules.
+- **Masthead:** serif caps wordmark, "Issue 03, Retro Rock", uppercase nav (Gallery soon,
+  Themes, sound, Enter booth) joined by thin rules on large screens. No "About" link (dropped by the owner).
 - **Switcher:** a torn-paper corner reading "Next theme →" (a torn edge, not Editorial's clean curl). The change could
   play a record-scratch with the page tearing away.
 - **Tags:** cream paper labels with a torn bottom edge and a strip of washi tape; the label "Filter" in small caps.
@@ -279,10 +283,10 @@ Warm, low and slightly worn: cream and burgundy lead; brass and the ON AIR orang
   glowing string of bulbs, the glowing ON AIR sign, a wall shelf of framed photos, the checkered floor, a zebra rug,
   a guitar, a record crate, the armchair, a side table with a record player and a glowing lava lamp.
 - Entrance: tap the velvet curtain; caption in Fraunces italic under the booth.
-- Hotspots (proposed): three theme filters pinned to props: the record player, the ON AIR sign, and the poster wall.
+- Hotspots: Sleeve Fade on the record player, On Air under the ON AIR wall sign, Zine Xerox on the left poster wall.
   Gallery (Coming soon) in the masthead.
 
-### Filters, frames, stickers and sound (proposed)
+### Filters, frames, stickers and sound
 - **Theme filters:** *Sleeve Fade* (warm, faded blacks, brown shadows, like an old record sleeve) on the record
   player; *On Air* (hard flash, deep reds, crushed blacks, a dive-bar look) on the ON AIR sign; *Zine Xerox*
   (high-contrast black and white with heavy grain, a photocopied zine) on the poster wall.
@@ -303,12 +307,11 @@ Warm, low and slightly worn: cream and burgundy lead; brass and the ON AIR orang
 - Not grungy to the point of mess: the camera controls sit on clean cream paper; the collage lives at the edges.
 - Don't let zebra print or film strips cover the viewfinder, the shutter or text.
 
-### Open questions for the owner
-1. **Masthead nav:** the mockup shows *Themes* and *About*. Should Themes open a theme picker (useful now there are 3
-   themes) and About be "Coming soon"?
-2. **Name and order:** "Retro Indie" as the theme name, third in the switcher after Y2K?
-3. **Fonts:** Fraunces + Archivo as above, or a different serif you have in mind?
-4. **Theme filters:** happy with Sleeve Fade, On Air and Zine Xerox?
+### Owner's answers (approved brief)
+1. **Themes** in the masthead opens a picker of all themes (for every theme); **About is dropped**.
+2. Name **"Retro Rock"**, third in the switcher.
+3. Fonts approved: Fraunces + Archivo.
+4. Filters approved: Sleeve Fade, On Air, Zine Xerox.
 
 ## 7. Landing render style: pop-up paper (adopted)
 

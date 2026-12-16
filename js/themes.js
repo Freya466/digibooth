@@ -52,6 +52,7 @@ export function peekTheme(direction) {
 }
 
 export const currentTheme = () => current;
+export const themeIds = () => [...order];
 export const themeCount = () => order.length;
 export const themePosition = () => order.indexOf(current?.id);
 

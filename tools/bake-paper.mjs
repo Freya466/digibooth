@@ -3,7 +3,7 @@
 //      the live stage then only decodes images instead of painting (much faster on slow devices, and sharper);
 //   2. the phone and fallback images of the same scene into themes/<id>/<landing.stills>: <orientation>-full / -bg /
 //      -booth.webp (the booth cut out for the 2.5D depth effect), -full-open / -booth-open (the same with the curtain
-//      drawn, shown as the visitor enters) and hotspots.json (tags, the caption under the booth, the doorway box).
+//      drawn, shown as the visitor enters), thumb.webp (640 px, for the theme picker) and hotspots.json (tags, the caption under the booth, the doorway box).
 // Run from the repo root with a local server (needs Playwright; NODE_PATH=$(npm root -g) if it is installed globally):
 //   python3 -m http.server 8000 &
 //   node tools/bake-paper.mjs editorial
@@ -53,6 +53,7 @@ for (const [name, w, h] of [['landscape', 1440, 810], ['portrait', 645, 1150]]) 
   const report = await page.evaluate(() => window.__paperBake.report());
   const s = await page.evaluate(() => window.__stills.shoot());
   for (const layer of ['full', 'bg', 'booth', 'full-open', 'booth-open']) save(STILLS, `${name}-${layer}.webp`, s[layer]);
+  if (name === 'landscape') save(STILLS, 'thumb.webp', s.thumb);   // the theme picker's picture
   spots[name] = s.spots;
   await page.close();
   console.log(`stills ${name}: ${s.size.join('x')}, prints ${report.mode} (${report.misses} painted live)`);

@@ -29,7 +29,7 @@
     },
     {
       "family": "Archivo",
-      "file": "fonts/archivo-normal.woff2",
+      "file": "../../core/fonts/archivo-normal.woff2",
       "style": "normal",
       "weight": "100 900",
       "stretch": "62% 125%"

@@ -234,6 +234,64 @@ def y2k():
     write('y2k', 'save', reverb(ch, mix=0.2), peak=0.35)
 
 
+# ---- Retro Rock: vinyl, tape decks, an old booth motor, a jukebox -------------------------------------------------
+
+def crackle(dur, density=60, gain=0.5):
+    out = silence(dur)
+    n = int(dur * density)
+    for _ in range(n):
+        place(out, click(rng.uniform(1500, 6000), 0.004, 2.0), rng.uniform(0, dur - 0.01), gain * rng.uniform(0.2, 1))
+    return out
+
+
+def retro():
+    # countdown: a wall-clock tick
+    tick = click(2400, 0.03, 3.0) + 0.5 * sine(1200, 0.03) * env(int(0.03 * SR), 0.0008, 0.01)
+    write('retro', 'countdown', reverb(tick, mix=0.15), peak=0.4)
+
+    # shutter: a tape-deck key going down, a low clunk
+    s = silence(0.22)
+    place(s, sine(np.linspace(140, 70, int(0.12 * SR)), 0.12) * env(int(0.12 * SR), 0.001, 0.06), 0.0)
+    place(s, click(1800, 0.025, 1.2), 0.0, 0.8)
+    place(s, click(3200, 0.015, 1.5), 0.09, 0.5)
+    write('retro', 'shutter', reverb(s, mix=0.12), peak=0.6)
+
+    # print: an old booth's motor and rollers, then the strip drops into the tray
+    d = 1.9
+    motor = biquad(square(55, d, soft=6), 'lp', 600) * 0.4
+    rattle = biquad(noise(d), 'bp', 900 + 200 * np.sin(2 * np.pi * 13 * t(d)), 1.2) * 0.25
+    p = (motor + rattle) * np.clip(t(d) / 0.12, 0, 1) * np.clip((d - 0.35 - t(d)) / 0.12, 0, 1)
+    place(p, sine(np.linspace(180, 60, int(0.15 * SR)), 0.15) * env(int(0.15 * SR), 0.001, 0.08), d - 0.28, 0.9)
+    place(p, click(1200, 0.04, 0.9), d - 0.28, 0.6)
+    write('retro', 'print', p, peak=0.45)
+
+    # enter: the needle drops on a record: a thump, then crackle over a soft hiss
+    d = 1.0
+    e = biquad(noise(d), 'lp', 3000) * 0.05 * np.clip((d - t(d)) / 0.3, 0, 1)
+    place(e, sine(np.linspace(110, 50, int(0.12 * SR)), 0.12) * env(int(0.12 * SR), 0.001, 0.06), 0.02, 0.9)
+    e += crackle(d, 45, 0.35) * np.clip((d - t(d)) / 0.3, 0, 1)
+    write('retro', 'enter', e, peak=0.45)
+
+    # switch: a record scratch, back and forth
+    d = 0.42
+    sweep = 1200 + 1100 * np.sin(2 * np.pi * 3.2 * t(d) - 1.2)
+    sc = biquad(noise(d), 'bp', sweep, 3.0) * np.sin(np.pi * np.clip(t(d) / d, 0, 1)) ** 0.7
+    write('retro', 'switch', sc, peak=0.45)
+
+    # sticker: a strip of tape torn off
+    d = 0.2
+    tear = biquad(noise(d), 'hp', 1800) * (0.5 + 0.5 * np.sign(np.sin(2 * np.pi * 90 * t(d)))) * env(int(d * SR), 0.005, 0.14)
+    write('retro', 'sticker', tear, peak=0.35)
+
+    # save: a jukebox ding, two notes
+    d = 1.1
+    ding = silence(d)
+    place(ding, bell(1568.0, d, 0.7), 0.0, 0.8)
+    place(ding, bell(2093.0, d - 0.12, 0.7), 0.12, 0.7)
+    write('retro', 'save', reverb(ding, size=0.2, mix=0.2), peak=0.35)
+
+
 if __name__ == '__main__':
     editorial()
     y2k()
+    retro()

@@ -366,6 +366,19 @@
   to { filter: none; }
 }
 
+/* drop: an old booth: the strip feeds out slowly, drops into the tray with a bounce, then develops */
+.result[data-print='drop'] { --print-done: 2000ms; }
+.result[data-print='drop'] .result-strip {
+  animation: drop-feed 1900ms linear both, develop 3000ms ease-in-out 1500ms both;
+}
+@keyframes drop-feed {
+  0% { clip-path: inset(0 0 100% 0); transform: translateY(-2rem); animation-timing-function: cubic-bezier(0.3, 0, 0.7, 1); }
+  78% { clip-path: inset(0 0 0 0); transform: translateY(-2rem); animation-timing-function: cubic-bezier(0.5, 0, 1, 1); }
+  88% { transform: translateY(0.5rem); animation-timing-function: ease-out; }
+  94% { transform: translateY(-0.2rem); }
+  100% { clip-path: inset(0 0 0 0); transform: translateY(0); }
+}
+
 /* inkjet: printed line by line under a moving print head */
 .result[data-print='inkjet'] { --print-done: 2100ms; }
 .result[data-print='inkjet'] .result-strip { animation: inkjet 2100ms steps(24, end) both; }

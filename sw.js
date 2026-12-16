@@ -5,7 +5,7 @@
 //    renamed rather than edited. Landing stills and the 3D files (only some
 //    devices need them) are cached the first time they are used.
 
-const VERSION = 'v0.8.0';
+const VERSION = 'v0.9.0';
 const CACHE = `digibooth-${VERSION}`;
 const NETWORK_TIMEOUT_MS = 3000;
 
@@ -31,6 +31,7 @@ const SHELL = [
   'js/filters/engine.js',
   'js/filters/registry.js',
   'js/screens/landing.js',
+  'js/picker.js',
   'js/booth/stage2d.js',
   'js/booth/tags.js',
   'js/paper/stage.js',
@@ -43,13 +44,19 @@ const SHELL = [
   'themes/editorial/decor.js',
   'themes/editorial/fonts/bodoni-moda-normal.woff2',
   'themes/editorial/fonts/bodoni-moda-italic.woff2',
-  'themes/editorial/fonts/archivo-normal.woff2',
+  'core/fonts/archivo-normal.woff2',
   'themes/y2k/theme.json',
   'themes/y2k/theme.css',
   'themes/y2k/paper.js',
   'themes/y2k/decor.js',
   'themes/y2k/fonts/fredoka.woff2',
   'themes/y2k/fonts/vt323.woff2',
+  'themes/retro/theme.json',
+  'themes/retro/theme.css',
+  'themes/retro/paper.js',
+  'themes/retro/decor.js',
+  'themes/retro/fonts/fraunces-normal.woff2',
+  'themes/retro/fonts/fraunces-italic.woff2',
   'icons/icon-192.png',
   'icons/apple-touch-icon.png',
 ];

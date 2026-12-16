@@ -77,6 +77,12 @@ html[data-theme='y2k'] .tag-sub { font-family: var(--f-lcd); font-size: 0.95rem;
   html[data-theme='y2k'] .hotspot .tag-face { padding: 0.45rem 0.9rem; }
   html[data-theme='y2k'] .hotspot[data-kind='callout'] .tag-face { padding: 0.3rem 0.7rem; }
   html[data-theme='y2k'] .hotspot .tag-sub { font-size: 0.75rem; }
+  html[data-theme='y2k'] .mast-title { font-size: 1.6rem; }
+  html[data-theme='y2k'] .mast-link { min-height: 2.2rem; padding: 0 0.75rem; font-size: 0.85rem; }
+  html[data-theme='y2k'] .mast-link.mast-enter { display: none; }
+}
+@media (min-width: 24.51rem) and (max-width: 40rem) {
+  html[data-theme='y2k'] .mast-link.mast-enter { display: inline-flex; }
 }
 
 /* ---- Caption ------------------------------------------------------------- */

@@ -94,7 +94,9 @@
         }
         spots.door = [x0, y0, x1, y1].map((n) => +n.toFixed(4));
       }
-      return { full: webp(full), bg: webp(bg), booth: webp(booth), 'full-open': webp(fullOpen), 'booth-open': webp(boothOpen), spots, size: [W, Hh] };
+      const thumb = document.createElement('canvas'); thumb.width = 640; thumb.height = Math.round(640 * full.height / full.width);
+      { const tg = thumb.getContext('2d'); tg.imageSmoothingQuality = 'high'; tg.drawImage(full, 0, 0, thumb.width, thumb.height); }
+      return { thumb: webp(thumb, 0.8), full: webp(full), bg: webp(bg), booth: webp(booth), 'full-open': webp(fullOpen), 'booth-open': webp(boothOpen), spots, size: [W, Hh] };
     },
   };
   window.__stillsReady = true;

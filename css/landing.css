@@ -266,3 +266,53 @@
 .paper-stage { position: absolute; inset: 0; overflow: hidden; }
 .paper-stage canvas { touch-action: none; cursor: grab; outline: none; }
 .paper-stage canvas:focus-visible { box-shadow: inset 0 0 0 3px var(--c-accent); }
+
+/* ---- Theme picker (masthead "Themes") ------------------------------------ */
+
+.theme-picker {
+  width: min(56rem, calc(100vw - 2rem));
+  max-height: calc(100dvh - 2rem);
+  padding: 1.25rem 1.5rem 1.5rem;
+  border: 1px solid var(--c-edge);
+  border-radius: 0.5rem;
+  background: var(--c-bg);
+  color: var(--c-ink);
+  box-shadow: 0 1.5rem 3rem -1rem rgb(0 0 0 / 0.35);
+}
+.theme-picker::backdrop { background: rgb(0 0 0 / 0.35); }
+.theme-picker[open] { animation: picker-in 220ms var(--ease-out); }
+@keyframes picker-in { from { opacity: 0; transform: translateY(0.75rem) scale(0.98); } }
+.picker-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem; }
+.picker-title { margin: 0; font-family: var(--f-display); font-weight: 500; font-style: italic; font-size: 1.6rem; }
+.picker-close { width: 2.75rem; height: 2.75rem; border: 0; background: none; font-size: 1.8rem; line-height: 1; color: var(--c-muted); }
+.picker-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); gap: 1rem; }
+.picker-card {
+  width: 100%;
+  display: grid;
+  gap: 0.3rem;
+  padding: 0 0 0.9rem;
+  border: 1px solid var(--c-edge);
+  border-radius: 0.4rem;
+  background: var(--p-bg, var(--c-surface));
+  color: var(--p-ink, var(--c-ink));
+  text-align: left;
+  overflow: hidden;
+  transition: transform 160ms var(--ease-out), box-shadow 160ms var(--ease-out);
+}
+.picker-card:hover { transform: translateY(-2px); box-shadow: 0 0.6rem 1.2rem -0.6rem rgb(0 0 0 / 0.35); }
+.picker-card:focus-visible { outline: 3px solid var(--c-accent); outline-offset: 2px; }
+.picker-card[aria-current='true'] { border-color: var(--p-accent); box-shadow: inset 0 0 0 2px var(--p-accent); }
+.picker-thumb { display: block; aspect-ratio: 16 / 9; background: color-mix(in srgb, var(--p-ink, #000) 8%, transparent); }
+.picker-thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.picker-name { padding: 0.35rem 0.9rem 0; font-size: 1.05rem; font-weight: 600; }
+.picker-tagline { padding: 0 0.9rem; font-size: 0.85rem; opacity: 0.75; }
+.picker-current { margin: 0.2rem 0.9rem 0; justify-self: start; padding: 0.1rem 0.5rem; border-radius: 1rem; font-size: 0.72rem; background: var(--p-accent); color: #fff; }
+@media (max-width: 40rem) {
+  .mast-actions { gap: 0.6rem; }
+  .theme-picker { padding: 1rem; }
+  .picker-list { grid-template-columns: 1fr; }
+}
+.mast-link { white-space: nowrap; }
+/* Narrow phones (iPhone SE/mini): the curtain and its caption lead in, so the masthead keeps only Themes and sound. */
+@media (max-width: 24.5rem) { .mast-enter { display: none; } }
+@media (prefers-reduced-motion: reduce) { .theme-picker[open] { animation: none; } }

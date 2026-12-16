@@ -5,7 +5,8 @@
 
 import { h } from '../ui.js';
 import { save } from '../store.js';
-import { currentTheme, stepTheme, peekTheme, themeCount, onThemeChange } from '../themes.js';
+import { currentTheme, stepTheme, setTheme, peekTheme, themeCount, onThemeChange } from '../themes.js';
+import { openThemePicker } from '../picker.js';
 import { play, soundToggle, dropToggle } from '../sound.js';
 
 export function mount(root, ctx) {
@@ -15,12 +16,13 @@ export function mount(root, ctx) {
 
   const issue = h('p.mast-issue');
   const navSoon = h('div.mast-nav');
-  const enterNav = h('button.mast-link', { type: 'button', onclick: () => enter() }, 'Enter booth');
+  const enterNav = h('button.mast-link.mast-enter', { type: 'button', onclick: () => enter() }, 'Enter booth');
   const sound = soundToggle();
+  const themesNav = h('button.mast-link.mast-themes', { type: 'button', 'aria-haspopup': 'dialog', onclick: () => openThemePicker({ onPick: (id) => switchTo(id) }) }, 'Themes');
   const masthead = h('header.mast',
     h('h1.mast-title', 'Digibooth'),
     issue,
-    h('nav.mast-actions', { 'aria-label': 'Booth' }, navSoon, sound, enterNav));
+    h('nav.mast-actions', { 'aria-label': 'Booth' }, navSoon, themesNav, sound, enterNav));
 
   const hero = h('section.hero', { 'aria-label': 'Photobooth' });
   const caption = h('p.hero-caption');
@@ -104,6 +106,7 @@ export function mount(root, ctx) {
     curl.classList.remove('turning');
     curl.dataset.style = theme.switcher?.style ?? 'button';
     curl.hidden = themeCount() < 2;
+    themesNav.hidden = themeCount() < 2;
     curlLabel.textContent = theme.switcher?.label ?? 'Next booth';
     peekTheme(1).then((next) => { if (mine === token) curlName.textContent = next.name; });
 
@@ -124,14 +127,17 @@ export function mount(root, ctx) {
   // The outgoing theme's switcher style marks the hero while the theme changes, so a theme's stylesheet can
   // animate the change (e.g. a channel-change flash), whichever theme comes next.
   let switchTimer = 0;
-  async function turnPage(dir = 1) {
-    if (leaving) return;
+  async function turnPage(dir = 1) { return switchTo(null, dir); }
+
+  // Changes theme, to `id` (from the picker) or a step in `dir` (the switcher, arrow keys).
+  async function switchTo(id, dir = 1) {
+    if (leaving || id === currentTheme()?.id) return;
     curl.classList.add('turning');
     play('switch');   // the outgoing theme's sound
     hero.dataset.switching = curl.dataset.style;
     clearTimeout(switchTimer);
     switchTimer = setTimeout(() => delete hero.dataset.switching, 900);
-    await stepTheme(dir);
+    await (id ? setTheme(id) : stepTheme(dir));
   }
 
   const stop = onThemeChange((theme) => render(theme));

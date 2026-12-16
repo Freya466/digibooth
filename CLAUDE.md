@@ -22,17 +22,21 @@ A themeable digital photobooth web app. It makes nostalgic printed photobooth st
   (numpy + ffmpeg, MP3), so nothing is licensed. `js/sound.js` uses Web Audio (instant, overlapping, follows the
   iPhone silent switch), starts on the first tap, and has a speaker on/off button (`soundToggle()`, remembered).
 - **Print styles:** theme.json `print.style` picks how the finished print appears: `feed` (default, slides out),
-  `develop` (feeds out pale and develops, Editorial) or `inkjet` (printed line by line under a print head, Y2K). They
+  `develop` (feeds out pale and develops, Editorial), `inkjet` (printed line by line under a print head, Y2K) or
+  `drop` (falls out of the slot with a bounce, then develops, Retro Rock). They
   are engine CSS in `css/booth.css` (`.result[data-print=…]`); the save buttons come in at `--print-done`.
 - **Decor** (frames, stickers, caption style, date stamp) comes from the theme's `decor.js` (theme.json `decor`); see "Decorate" below.
 
 ## Product decisions (agreed with the owner)
 
 - App name: **Digibooth**. A calligraphy "Digibooth" watermark is the logo on every strip.
-- First two themes: **Minimal Editorial** (built first, the clean baseline) and **Y2K Digicam** (second; stress-tests the theme system).
+- Themes, in switcher order: **Minimal Editorial** (the clean baseline), **Y2K Digicam**, **Retro Rock** (70s
+  indie-rock den; the mockup's "Retro Indie", renamed by the owner).
 - Landing page: an interactive **pop-up paper diorama** (papercraft kit on Three.js) on large screens with WebGL; a **2.5D textured landing** on phones. Pick the mode by screen size and capability (`js/device.js`), not by device type. The fallback is a **sharp, high-resolution still image**, rendered from the same paper scene.
 - Clickable elements on the landing page are **2D elements printed with visible thickness**, shared by the 3D, 2.5D and fallback modes.
-- The theme switcher lives on the landing page.
+- The theme switcher lives on the landing page (steps to the next theme). Every masthead also has **Themes**, which
+  opens the theme picker (`js/picker.js`, `themeIds()` in `js/themes.js`): a card per theme with its baked
+  `landing/thumb.webp`, name and tagline. There is no "About" link.
 - Layouts at launch: **strip of 4** and **2×2 grid**.
 - Saved photos are **mirrored**, exactly as the user saw themselves in the preview.
 - Strip export: 2×6 in at **1200×3600 px**.
@@ -44,10 +48,11 @@ A themeable digital photobooth web app. It makes nostalgic printed photobooth st
 ## Design references
 
 - **`docs/STYLE.md` is the style guide** (brand, interaction, per-theme palette/type/props, do/don't, review checklist). Read it before any visible change and keep it up to date.
-- Mockups are the main reference: `docs/references/editorial.webp`, `docs/references/y2k.webp`, and for the planned
-  Retro Indie theme `docs/references/retro.webp` (landing) and `retro-camera.webp` (camera screen; its people are blurred).
+- Mockups are the main reference: `docs/references/editorial.webp`, `docs/references/y2k.webp`, and for Retro Rock
+  `docs/references/retro.webp` (landing) and `retro-camera.webp` (camera screen; its people are blurred).
 - Rooms, booth and props are **printed paper card** that folds up from a printed floor (pop-up book). New decorations are added as paper pieces in the theme's `paper.js`. On phones, renders of the same scene become a 2.5D parallax.
-- Each theme styles its own switcher (Editorial: page curl "Turn the page to…"; Y2K: a TV-remote "CH" button with a static flash).
+- Each theme styles its own switcher (Editorial: page curl "Turn the page to…"; Y2K: a TV-remote "CH" button with a
+  static flash; Retro Rock: a torn-paper corner "Next theme →" with a tearing sheet and a record scratch).
 - Brand is always **Digibooth**; "Digicam" is only the Y2K booth's sign. No third-party brands (e.g. the media player is generic).
 
 ## Build phases
@@ -57,7 +62,7 @@ A themeable digital photobooth web app. It makes nostalgic printed photobooth st
 2. Landing hero with hotspots, 2.5D phone landing, still fallback, teardown on leave. **(done; rebuilt as a pop-up paper diorama)**
 3. Second theme (Y2K paper bedroom), theme filters, per-theme switcher and stylesheet. **(done)**
 4. Decorate: themed frames, stickers, caption, date stamp. **(done)**
-5. Polish: sounds and print/develop animations **(done)**; next: more themes.
+5. Polish: sounds and print/develop animations **(done)**; more themes: Retro Rock **(done)**, plus the Themes picker.
 6. Gallery (future): an interactive gallery behind the Gallery / Archive links. GIF mode is part of this build, not a
    separate feature (owner's decision): the flipbook loop of a session's 4 photos, and later "live" shots, live in the
    gallery. Plan agreed so far: a small vendored GIF encoder, saved like the strip (share sheet / download).
@@ -92,6 +97,8 @@ A themeable digital photobooth web app. It makes nostalgic printed photobooth st
 - `switcher.style` sets the switch button's look (`page-curl` is the default look; Y2K uses `channel`) and `switcher.label`
   its text. While the theme changes, the hero carries `data-switching="<outgoing style>"` for about 0.9 s, so the
   outgoing theme's stylesheet can animate the change.
+- Fonts shared by several themes live in `core/fonts/` (Pinyon Script, Archivo) and are referenced from theme.json as
+  `../../core/fonts/<file>`.
 - Extra font roles (e.g. `"lcd"`) in theme.json `fonts` become CSS variables (`--f-lcd`).
 
 ## Prebaking (rule for any papercraft front-end in this project)
@@ -107,7 +114,8 @@ loading and interaction smooth on slower devices. Decide case by case what to ba
   animations, and the HTML tags.
 - **After changing anything printed in a theme's `paper.js`, or its anchors, re-bake:**
   `python3 -m http.server 8000 &` then `node tools/bake-paper.mjs <theme>` (Playwright). It writes
-  `themes/<id>/paper-baked/` (WebP prints + manifest) and `themes/<id>/landing/` (stills). It fails if any print had
+  `themes/<id>/paper-baked/` (WebP prints + manifest) and `themes/<id>/landing/` (stills, and `thumb.webp` for the
+  theme picker). It fails if any print had
   to be painted live. Forgetting is not fatal: an unmatched print is painted live and counted as a miss in
   `window.__paperBake.report()`, it just loads slower. `?live` ignores the bake.
 - `vendor/papercraft/lib/paperkit-2d.js` carries a small marked patch (`setPrintBake`) that records and replays prints.

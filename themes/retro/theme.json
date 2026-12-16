@@ -1,0 +1,195 @@
+{
+  "id": "retro",
+  "name": "Retro Rock",
+  "tagline": "Play it loud, keep it forever.",
+  "colors": {
+    "bg": "#f1e8d6",
+    "surface": "#f8f2e6",
+    "ink": "#2a1712",
+    "muted": "#7a6253",
+    "accent": "#6e1d24",
+    "edge": "#c9b79c"
+  },
+  "fonts": {
+    "display": "'Fraunces', Georgia, serif",
+    "body": "'Archivo', system-ui, -apple-system, sans-serif"
+  },
+  "fontFiles": [
+    {
+      "family": "Fraunces",
+      "file": "fonts/fraunces-normal.woff2",
+      "style": "normal",
+      "weight": "300 900"
+    },
+    {
+      "family": "Fraunces",
+      "file": "fonts/fraunces-italic.woff2",
+      "style": "italic",
+      "weight": "300 900"
+    },
+    {
+      "family": "Archivo",
+      "file": "../../core/fonts/archivo-normal.woff2",
+      "style": "normal",
+      "weight": "100 900",
+      "stretch": "62% 125%"
+    }
+  ],
+  "stylesheet": "theme.css",
+  "strip": {
+    "paper": "#f6efe2",
+    "ink": "#2a1712",
+    "muted": "#7a6253"
+  },
+  "entrance": {
+    "label": "Enter the booth",
+    "caption": "Draw the curtain to start creating memories",
+    "captionAnchor": [
+      2.5,
+      0,
+      -3.2
+    ],
+    "door": [
+      [
+        2.4,
+        0.6,
+        -4.2
+      ],
+      [
+        6.6,
+        0.6,
+        -4.2
+      ],
+      [
+        6.6,
+        14.6,
+        -4.2
+      ],
+      [
+        2.4,
+        14.6,
+        -4.2
+      ]
+    ]
+  },
+  "hotspots": [
+    {
+      "id": "sleeve-fade",
+      "label": "Sleeve Fade",
+      "sub": "Filter",
+      "action": "camera",
+      "filter": "retro/sleeve-fade",
+      "anchor": [
+        24.5,
+        8.2,
+        -9
+      ],
+      "anchorPortrait": [
+        -3,
+        3.2,
+        9.5
+      ]
+    },
+    {
+      "id": "on-air",
+      "label": "On Air",
+      "sub": "Filter",
+      "action": "camera",
+      "filter": "retro/on-air",
+      "anchor": [
+        21,
+        15.0,
+        -13.6
+      ],
+      "anchorPortrait": [
+        6.9,
+        19.6,
+        -5.2
+      ]
+    },
+    {
+      "id": "zine-xerox",
+      "label": "Zine Xerox",
+      "sub": "Filter",
+      "action": "camera",
+      "filter": "retro/zine-xerox",
+      "anchor": [
+        -19,
+        14,
+        -13.5
+      ],
+      "anchorPortrait": [
+        -9,
+        15,
+        -13.5
+      ]
+    },
+    {
+      "id": "gallery",
+      "label": "Gallery",
+      "soon": true,
+      "place": "nav"
+    }
+  ],
+  "filters": [
+    {
+      "id": "sleeve-fade",
+      "name": "Sleeve Fade",
+      "warmth": 0.28,
+      "tint": 0.04,
+      "fade": 0.2,
+      "contrast": 0.92,
+      "saturation": 0.82,
+      "vignette": 0.3,
+      "grain": 0.06
+    },
+    {
+      "id": "on-air",
+      "name": "On Air",
+      "exposure": 1.08,
+      "contrast": 1.32,
+      "saturation": 1.18,
+      "warmth": 0.22,
+      "tint": 0.12,
+      "glow": 0.1,
+      "vignette": 0.5
+    },
+    {
+      "id": "zine-xerox",
+      "name": "Zine Xerox",
+      "mono": 1,
+      "contrast": 1.75,
+      "exposure": 1.1,
+      "grain": 0.28,
+      "tone": [
+        1,
+        0.97,
+        0.92
+      ]
+    }
+  ],
+  "defaultFilter": "retro/sleeve-fade",
+  "decor": "decor.js",
+  "sounds": {
+    "countdown": "sounds/countdown.mp3",
+    "shutter": "sounds/shutter.mp3",
+    "print": "sounds/print.mp3",
+    "enter": "sounds/enter.mp3",
+    "switch": "sounds/switch.mp3",
+    "sticker": "sounds/sticker.mp3",
+    "save": "sounds/save.mp3"
+  },
+  "landing": {
+    "issue": "Issue 03",
+    "paper": "paper.js",
+    "baked": "paper-baked/",
+    "stills": "landing/"
+  },
+  "switcher": {
+    "style": "torn",
+    "label": "Next theme"
+  },
+  "print": {
+    "style": "drop"
+  }
+}
