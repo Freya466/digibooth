@@ -118,8 +118,7 @@
       "grain": 0.05
     }
   ],
-  "frames": [],
-  "stickers": [],
+  "decor": "decor.js",
   "sounds": {},
   "landing": {
     "issue": "Issue 01",

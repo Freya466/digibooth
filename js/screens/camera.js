@@ -2,7 +2,7 @@
 // change filter or layout afterwards, then print and save the strip.
 //
 // Phases: 'shoot' (taking photos) → 'review' (all four taken; retake, tweak)
-//         → 'result' (printed strip, save / share).
+//         → 'decorate' (frame, stickers, caption, date) → 'result' (printed strip, save / share).
 
 import { h } from '../ui.js';
 import { currentTheme } from '../themes.js';
@@ -12,6 +12,7 @@ import { FilterRenderer, coverCrop } from '../filters/engine.js';
 import { filtersFor, lutFor } from '../filters/registry.js';
 import { LAYOUTS, composeStrip, toBlob } from '../strip.js';
 import { saveImage, canShareImage, stripFilename } from '../save.js';
+import { loadDecor, stickerImage } from '../decor.js';
 
 const SHOTS = 4;
 const TIMERS = [3, 5, 10];
@@ -31,7 +32,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 export async function mount(root, ctx) {
   const theme = currentTheme();
-  const filters = await filtersFor(theme);
+  const [filters, decor] = await Promise.all([filtersFor(theme), loadDecor(theme)]);
   const savedFilter = load('filter', null);
 
   const state = {
@@ -44,6 +45,12 @@ export async function mount(root, ctx) {
     selected: null, // index chosen for a retake
     running: false, // countdown / burst in progress
     result: null, // { blob, url }
+    look: {
+      frame: decor.frames.some((f) => f.id === load(`frame:${theme.id}`, 'plain')) ? load(`frame:${theme.id}`, 'plain') : 'plain',
+      stickers: [], // { key, id, x, y, w, rot }: centre and width as fractions of the print
+      caption: '',
+      showDate: load('showDate', true),
+    },
   };
 
   let alive = true;
@@ -117,8 +124,35 @@ export async function mount(root, ctx) {
     h('div.result-actions',
       saveButton,
       saveNote,
+      h('button.text-button', { type: 'button', onclick: openDecorate }, 'Edit decorations'),
       h('button.text-button', { type: 'button', onclick: backToEdit }, 'Edit photos'),
       h('button.text-button', { type: 'button', onclick: () => { resetShots(); backToEdit(); } }, 'New strip')));
+
+  // ---- Decorate: the print with a sticker layer on top, and the decor controls ----
+  const decorPreview = h('canvas.decor-canvas', { 'aria-hidden': 'true' });
+  const stickerLayer = h('div.sticker-layer', { onpointerdown: (e) => { if (e.target === stickerLayer) selectSticker(null); } });
+  const decorPrint = h('div.decor-print', decorPreview, stickerLayer);
+  const decorCaption = h('p.caption', 'Tap a sticker to add it. Drag to move it, use the corner handle to resize and turn it.');
+  const frameButtons = decor.frames.map((f) =>
+    h('button.choice', { type: 'button', onclick: () => setLook({ frame: f.id }), dataset: { value: f.id } }, f.name));
+  const stickerButtons = decor.stickers.map((d) =>
+    h('button.sticker-pick', { type: 'button', onclick: () => addSticker(d), 'aria-label': `Add ${d.name}`, title: d.name },
+      h('img', { src: stickerImage(d, 96), alt: '' })));
+  const captionInput = h('input.caption-input', { type: 'text', maxlength: 32, placeholder: 'Write a caption', 'aria-label': 'Caption',
+    oninput: () => setLook({ caption: captionInput.value }, 250) });
+  const dateButton = h('button.choice', { type: 'button', onclick: () => setLook({ showDate: !state.look.showDate }) }, 'Date stamp');
+  const printButton = h('button.shutter', { type: 'button', dataset: { mode: 'print' }, onclick: () => printStrip() }, h('span.shutter-label', 'Print strip'));
+  const decorate = h('div.booth.decorate', { hidden: true },
+    h('section.shoot', decorPrint, decorCaption),
+    h('aside.controls.decor-controls',
+      frameButtons.length > 1 ? h('div.control-group', h('h2.control-title', 'Frame'), h('div.choices', frameButtons)) : null,
+      stickerButtons.length ? h('div.control-group', h('h2.control-title', 'Stickers'), h('div.sticker-picks', stickerButtons)) : null,
+      h('div.control-group', h('h2.control-title', 'Caption'), captionInput),
+      h('div.control-group', h('h2.control-title', 'Date'), h('div.choices', dateButton)),
+      h('div.shutter-row',
+        h('button.text-button', { type: 'button', onclick: backToEdit }, 'Photos'),
+        printButton,
+        h('button.text-button', { type: 'button', onclick: () => { state.look.stickers = []; selectSticker(null); drawStickers(); } }, 'Clear stickers'))));
 
   const flash = h('div.flash', { 'aria-hidden': 'true' });
 
@@ -127,6 +161,7 @@ export async function mount(root, ctx) {
       h('button.back', { type: 'button', onclick: () => ctx.go('landing'), 'aria-label': 'Back to the booth' }, '‹ Booth'),
       h('h1.wordmark', 'Digibooth')),
     booth,
+    decorate,
     result,
     flash,
   );
@@ -294,7 +329,7 @@ export async function mount(root, ctx) {
   async function onShutter() {
     if (state.running) { abortBurst = true; return; }
     if (!cameraReady()) return;
-    if (state.phase === 'review' && state.selected === null) return printStrip();
+    if (state.phase === 'review' && state.selected === null) return openDecorate();
 
     state.running = true;
     abortBurst = false;
@@ -328,6 +363,9 @@ export async function mount(root, ctx) {
     if (state.running) return;
     state.shots = Array(SHOTS).fill(null);
     state.selected = null;
+    state.look.stickers = [];
+    state.look.caption = '';
+    captionInput.value = '';
     state.phase = 'shoot';
     refreshContactThumbs();
     render();
@@ -354,7 +392,7 @@ export async function mount(root, ctx) {
     try {
       const filter = state.filter;
       const canvas = await composeStrip({
-        shots: state.shots, layoutId: state.layout, renderer: offline, filter, lut: await lutOf(filter), theme,
+        shots: state.shots, layoutId: state.layout, renderer: offline, filter, lut: await lutOf(filter), theme, decor, look: state.look,
       });
       const blob = await toBlob(canvas);
       if (state.result) URL.revokeObjectURL(state.result.url);
@@ -368,7 +406,7 @@ export async function mount(root, ctx) {
       play('print');
     } catch (err) {
       console.error(err);
-      caption.textContent = 'The strip could not be printed. Tap Print strip to try again.';
+      decorCaption.textContent = 'The strip could not be printed. Tap Print strip to try again.';
     } finally {
       state.running = false;
       render();
@@ -391,13 +429,159 @@ export async function mount(root, ctx) {
     startCamera();
   }
 
+  // ---- Decorate ---------------------------------------------------------
+  const PREVIEW_SCALE = 0.34;
+  let previewJob = 0, lookTimer = 0, stickerKey = 0, selectedKey = null;
+
+  function openDecorate() {
+    if (!state.shots.every(Boolean)) return;
+    state.phase = 'decorate';
+    stopCamera();
+    render();
+    refreshDecorPreview();
+  }
+
+  // Changes the look; the preview redraws (after `delay` ms, for typing).
+  function setLook(patch, delay = 0) {
+    Object.assign(state.look, patch);
+    if ('frame' in patch) save(`frame:${theme.id}`, patch.frame);
+    if ('showDate' in patch) save('showDate', patch.showDate);
+    render();
+    clearTimeout(lookTimer);
+    lookTimer = setTimeout(refreshDecorPreview, delay);
+  }
+
+  async function refreshDecorPreview() {
+    if (state.phase !== 'decorate') return;
+    const mine = ++previewJob;
+    const filter = state.filter;
+    const lut = await lutOf(filter);
+    if (mine !== previewJob) return;
+    const canvas = await composeStrip({ shots: state.shots, layoutId: state.layout, renderer: offline, filter, lut, theme, decor,
+      look: state.look, scale: PREVIEW_SCALE, withStickers: false });
+    if (mine !== previewJob || !alive) return;
+    decorPreview.width = canvas.width;
+    decorPreview.height = canvas.height;
+    decorPreview.getContext('2d').drawImage(canvas, 0, 0);
+    decorPrint.style.setProperty('--ratio', `${canvas.width} / ${canvas.height}`);
+    decorPrint.dataset.layout = state.layout;
+    drawStickers();
+  }
+
+  function addSticker(d) {
+    const def = LAYOUTS[state.layout];
+    const aspect = d.aspect ?? 1;
+    const w = Math.min(0.6, (360 * Math.sqrt(aspect)) / def.width);
+    const n = state.look.stickers.length;
+    const st = { key: ++stickerKey, id: d.id, x: 0.5 + ((n % 3) - 1) * 0.12, y: 0.35 + ((n * 0.11) % 0.4), w, rot: (n % 2 ? 1 : -1) * 0.12 };
+    state.look.stickers.push(st);
+    selectSticker(st.key);
+    drawStickers();
+    stickerLayer.querySelector(`[data-key="${st.key}"]`)?.focus({ preventScroll: true });
+    // on phones the picker sits below the print: bring the print back into view to place the sticker
+    const r = decorPrint.getBoundingClientRect();
+    if (r.top < 0 || r.bottom > innerHeight) decorPrint.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  }
+
+  function selectSticker(key) {
+    selectedKey = key;
+    for (const el of stickerLayer.children) el.classList.toggle('selected', Number(el.dataset.key) === key);
+  }
+
+  function removeSticker(key) {
+    state.look.stickers = state.look.stickers.filter((s) => s.key !== key);
+    if (selectedKey === key) selectedKey = null;
+    drawStickers();
+  }
+
+  const placeSticker = (el, st) => {
+    el.style.left = `${st.x * 100}%`;
+    el.style.top = `${st.y * 100}%`;
+    el.style.width = `${st.w * 100}%`;
+    el.style.transform = `translate(-50%, -50%) rotate(${st.rot}rad)`;
+  };
+
+  // Each sticker is a focusable button over the print: drag to move; the corner handle resizes and turns it;
+  // keys: arrows move (Shift: further), + / - resize, [ / ] turn, Delete removes.
+  function drawStickers() {
+    const keep = new Map([...stickerLayer.children].map((el) => [Number(el.dataset.key), el]));
+    for (const st of state.look.stickers) {
+      let el = keep.get(st.key);
+      keep.delete(st.key);
+      if (!el) {
+        const d = decor.stickers.find((x) => x.id === st.id);
+        if (!d) continue;
+        const handle = h('span.sticker-handle', { 'aria-hidden': 'true' });
+        const remove = h('span.sticker-remove', { 'aria-hidden': 'true', onpointerdown: (e) => { e.stopPropagation(); removeSticker(st.key); } }, '×');
+        el = h('button.sticker', { type: 'button', dataset: { key: String(st.key) }, 'aria-label': `${d.name} sticker. Arrow keys move it, plus and minus resize, brackets turn, Delete removes.` },
+          h('img', { src: stickerImage(d, 240), alt: '', draggable: 'false' }), handle, remove);
+        el.addEventListener('pointerdown', (e) => startDrag(e, st, e.target === handle ? 'transform' : 'move'));
+        el.addEventListener('focus', () => selectSticker(st.key));
+        el.addEventListener('keydown', (e) => stickerKey_(e, st));
+        el.addEventListener('wheel', (e) => { e.preventDefault(); st.w = clampW(st.w * Math.exp(-e.deltaY * 0.0015)); placeSticker(el, st); }, { passive: false });
+        stickerLayer.append(el);
+      }
+      placeSticker(el, st);
+      el.classList.toggle('selected', st.key === selectedKey);
+    }
+    for (const el of keep.values()) el.remove();
+  }
+
+  const clampW = (w) => Math.min(0.9, Math.max(0.05, w));
+  const clamp01 = (v) => Math.min(1, Math.max(0, v));
+
+  function startDrag(e, st, mode) {
+    e.preventDefault();
+    e.stopPropagation();
+    selectSticker(st.key);
+    const el = e.currentTarget;
+    el.setPointerCapture(e.pointerId);
+    const box = stickerLayer.getBoundingClientRect();
+    const cx = box.left + st.x * box.width, cy = box.top + st.y * box.height;
+    const start = { x: e.clientX, y: e.clientY, sx: st.x, sy: st.y, w: st.w, rot: st.rot,
+      d: Math.hypot(e.clientX - cx, e.clientY - cy) || 1, a: Math.atan2(e.clientY - cy, e.clientX - cx) };
+    const move = (ev) => {
+      if (mode === 'move') {
+        st.x = clamp01(start.sx + (ev.clientX - start.x) / box.width);
+        st.y = clamp01(start.sy + (ev.clientY - start.y) / box.height);
+      } else {
+        st.w = clampW(start.w * (Math.hypot(ev.clientX - cx, ev.clientY - cy) / start.d));
+        st.rot = start.rot + Math.atan2(ev.clientY - cy, ev.clientX - cx) - start.a;
+      }
+      placeSticker(el, st);
+    };
+    const up = () => { el.removeEventListener('pointermove', move); el.removeEventListener('pointerup', up); el.removeEventListener('pointercancel', up); };
+    el.addEventListener('pointermove', move);
+    el.addEventListener('pointerup', up);
+    el.addEventListener('pointercancel', up);
+  }
+
+  function stickerKey_(e, st) {
+    const step = e.shiftKey ? 0.05 : 0.01;
+    const moves = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] };
+    if (moves[e.key]) { st.x = clamp01(st.x + moves[e.key][0]); st.y = clamp01(st.y + moves[e.key][1] * (decorPreview.width / decorPreview.height)); }
+    else if (e.key === '+' || e.key === '=') st.w = clampW(st.w * 1.08);
+    else if (e.key === '-' || e.key === '_') st.w = clampW(st.w / 1.08);
+    else if (e.key === ']') st.rot += 0.09;
+    else if (e.key === '[') st.rot -= 0.09;
+    else if (e.key === 'Delete' || e.key === 'Backspace') { removeSticker(st.key); return e.preventDefault(); }
+    else return;
+    e.preventDefault();
+    placeSticker(e.currentTarget, st);
+  }
+
   // ---- Render -----------------------------------------------------------
   function render() {
     const def = LAYOUTS[state.layout];
     const taken = state.shots.filter(Boolean).length;
     root.dataset.phase = state.phase;
-    booth.hidden = state.phase === 'result';
+    booth.hidden = state.phase === 'result' || state.phase === 'decorate';
+    decorate.hidden = state.phase !== 'decorate';
     result.hidden = state.phase !== 'result';
+    frameButtons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.value === state.look.frame)));
+    dateButton.setAttribute('aria-pressed', String(state.look.showDate));
+    printButton.disabled = state.running;
+    printButton.querySelector('.shutter-label').textContent = state.running && state.phase === 'decorate' ? 'Printing…' : 'Print strip';
     viewfinder.style.setProperty('--aspect', def.aspect);
     contact.dataset.layout = state.layout;
     contact.style.setProperty('--aspect', def.aspect);
@@ -416,9 +600,9 @@ export async function mount(root, ctx) {
     startOver.disabled = state.running;
 
     let label;
-    if (state.running) label = state.phase === 'review' && state.selected === null ? 'Printing…' : 'Stop';
+    if (state.running) label = 'Stop';
     else if (state.selected !== null) label = `Retake photo ${state.selected + 1}`;
-    else if (state.phase === 'review') label = 'Print strip';
+    else if (state.phase === 'review') label = 'Decorate';
     else label = taken === 0 ? 'Take 4 photos' : `Take the last ${SHOTS - taken}`;
     shutter.querySelector('.shutter-label').textContent = label;
     shutter.dataset.mode = state.phase === 'review' && state.selected === null ? 'print' : 'shoot';
@@ -440,7 +624,7 @@ export async function mount(root, ctx) {
 
   const onVisibility = () => {
     if (document.hidden) { abortBurst = true; stopCamera(); }
-    else if (state.phase !== 'result') startCamera();
+    else if (state.phase === 'shoot' || state.phase === 'review') startCamera();
   };
   document.addEventListener('visibilitychange', onVisibility);
 
@@ -449,6 +633,7 @@ export async function mount(root, ctx) {
     abortBurst = true;
     cancelAnimationFrame(frame);
     clearTimeout(thumbTimer);
+    clearTimeout(lookTimer);
     document.removeEventListener('visibilitychange', onVisibility);
     stopCamera();
     if (state.result) URL.revokeObjectURL(state.result.url);

@@ -142,8 +142,7 @@
       "contrast": 0.95
     }
   ],
-  "frames": [],
-  "stickers": [],
+  "decor": "decor.js",
   "sounds": {},
   "landing": {
     "issue": "03 / 10 / 2003",

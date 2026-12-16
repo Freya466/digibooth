@@ -371,3 +371,100 @@
   .flash.on { animation: flash-soft 300ms linear; }
   @keyframes flash-soft { from { opacity: 0.4; } to { opacity: 0; } }
 }
+
+/* ---- Decorate ---------------------------------------------------------- */
+
+.decorate[hidden] { display: none; }
+.decor-print {
+  position: relative;
+  aspect-ratio: var(--ratio, 1 / 3);
+  height: min(70dvh, 46rem);
+  max-width: 100%;
+  margin: 0.5rem auto 0;
+  filter: drop-shadow(0 1rem 1.25rem rgb(0 0 0 / 0.16));
+  touch-action: none;
+}
+.decor-print[data-layout='grid'] { height: min(62dvh, 40rem); }
+@media (max-width: 59.99rem) {
+  .decor-print { height: min(52dvh, 34rem); }
+  .decor-print[data-layout='grid'] { height: auto; width: min(100%, 24rem); }
+}
+.decor-canvas { display: block; width: 100%; height: 100%; }
+.sticker-layer { position: absolute; inset: 0; overflow: hidden; }
+
+.sticker {
+  position: absolute;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: grab;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.sticker:active { cursor: grabbing; }
+.sticker img { display: block; width: 100%; height: auto; pointer-events: none; }
+.sticker:focus-visible { outline: none; }
+.sticker.selected { outline: 1.5px dashed var(--c-accent); outline-offset: 4px; }
+.sticker-handle, .sticker-remove {
+  position: absolute;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 50%;
+  display: none;
+  place-items: center;
+  background: var(--c-surface);
+  border: 1.5px solid var(--c-accent);
+  color: var(--c-accent);
+  font-size: 1.1rem;
+  line-height: 1;
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.2);
+}
+/* bigger invisible hit areas for fingers */
+.sticker-handle::after, .sticker-remove::after { content: ''; position: absolute; inset: -0.6rem; border-radius: 50%; }
+.sticker-handle { right: -1.3rem; bottom: -1.3rem; cursor: nwse-resize; }
+.sticker-handle::before { content: ''; width: 0.55rem; height: 0.55rem; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; }
+.sticker-remove { left: -1.3rem; top: -1.3rem; cursor: pointer; }
+.sticker.selected .sticker-handle, .sticker.selected .sticker-remove { display: grid; }
+
+.decor-controls, .decor-controls[class] { grid-template-columns: minmax(0, 1fr); grid-template-areas: none; }
+.decor-controls > :nth-child(n) { grid-area: auto; }
+.sticker-picks { display: grid; grid-template-columns: repeat(auto-fill, minmax(3.6rem, 1fr)); gap: 0.4rem; }
+@media (max-width: 59.99rem) {
+  .sticker-picks {
+    grid-auto-flow: column;
+    grid-template-columns: none;
+    grid-auto-columns: 4rem;
+    overflow-x: auto;
+    padding: 0.25rem;
+    margin: -0.25rem;
+    scroll-snap-type: x proximity;
+  }
+  .sticker-pick { scroll-snap-align: start; }
+}
+.sticker-pick {
+  aspect-ratio: 1;
+  padding: 0.35rem;
+  border: 1px solid var(--c-edge);
+  border-radius: 0.5rem;
+  background: var(--c-surface);
+  display: grid;
+  place-items: center;
+  transition: transform 120ms var(--ease-out);
+}
+.sticker-pick img { width: 100%; height: 100%; object-fit: contain; min-height: 0; }
+.sticker-pick:active { transform: scale(0.94); }
+.sticker-pick:focus-visible { outline: 3px solid var(--c-accent); outline-offset: 2px; }
+
+.caption-input {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0 0.85rem;
+  border: 1px solid var(--c-ink);
+  border-radius: 0.4rem;
+  background: var(--c-surface);
+  color: var(--c-ink);
+  font: inherit;
+  font-size: 1rem; /* 16px or more: iOS does not zoom in on focus */
+}
+.caption-input:focus-visible { outline: 3px solid var(--c-accent); outline-offset: 2px; }

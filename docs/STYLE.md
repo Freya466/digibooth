@@ -101,10 +101,14 @@ Use only one accent colour. Everything else is black, white, warm greys and line
   with that filter selected.
 
 ### Filters, frames, stickers and sound
-- **Theme filters:** Gallery Mono (crisp B&W), Matte Portrait (soft, faded, low contrast). Default: Classic B&W.
-- **Future frames:** thin borders, wide margins, a magazine masthead, an issue number, "Fig." captions.
-- **Future stickers (minimal):** tape, a clip, a stamp, a handwritten note.
-- **Sound:** soft paper and click sounds, almost silent.
+- **Theme filters:** Gallery Mono, Matte Portrait. Default: Classic B&W.
+- **Frames** (`themes/editorial/decor.js`): Plain; Gallery mat (black keylines, a hairline border); Contact sheet
+  (black film with sprocket holes and "1A ▸ … DIGIBOOTH 400" edge numbers); Burgundy edition (burgundy paper,
+  cream keylines, double border).
+- **Stickers:** washi tape, a burgundy "Digibooth / Issue 01 / Gallery" stamp, a "Fig. 1." label, "with love" in
+  script, a hand-drawn arrow, a burgundy circle, an olive sprig.
+- **Caption:** Bodoni Moda italic. **Date:** in the footer, "16 December 2026".
+- **Sound:** soft paper and clicks, near silence.
 
 ### Don't
 - No bright colours, gradients, glows or rounded "app" buttons.
@@ -171,8 +175,13 @@ Colour is the point here. Pink, lilac and baby blue lead, with chrome and glitte
 
 ### Filters, frames, stickers and sound
 - **Theme filters:** CCD Flash, Overexposed Party, Low Battery. Default: Digicam.
-- **Future frames:** chrome digicam bezels in the board's colours, star borders, glitter, pixel hearts.
-- **Future stickers:** butterflies, animal-print stars, sparkles, hearts, chrome bubble words, OS-dialog notes.
+- **Frames** (`themes/y2k/decor.js`): Plain; Chrome bezel (brushed chrome, dark rounded bezels, a REC / battery /
+  corner-bracket LCD overlay); Glitter stars (pink glitter paper, white borders, jelly stars); Retro window (lilac
+  pixel grid, each photo in an OS window titled photo_01.jpg…, pixel hearts).
+- **Stickers:** glossy pink and blue stars, a jelly heart, a sparkle, a butterfly, a pink flip phone, chrome bubble
+  words "cool" and "xoxo", an OS dialog "note to self: be kind to yourself <3".
+- **Caption:** Fredoka 600 in hot pink. **Date:** a digicam stamp, orange LCD digits ('26 12 16) in the corner of
+  the last photo.
 - **Sound:** startup chime, digicam beep, printer whir.
 
 ### Don't

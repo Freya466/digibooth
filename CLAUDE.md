@@ -17,7 +17,7 @@ A themeable digital photobooth web app. It makes nostalgic printed photobooth st
 - A theme pack holds: colors and fonts, landing decor, booth decoration (one shared base booth, re-decorated per theme), clickable hotspots, frames, stickers, theme filters, sound slots and a default filter.
 - **Filters:** core filters in `core/filters/` are available in every theme. Themes add their own in `themes/<id>/filters/`. IDs are namespaced (`core/sepia`, `y2k/ccd-flash`). A filter is settings-only, settings plus a LUT PNG, or (rarely) a custom shader. Filters are applied with WebGL, not `ctx.filter` (Safari doesn't support it reliably). Unfiltered originals are kept so the filter can be changed after shooting.
 - **Sounds** are named slots per theme (`shutter`, `countdown`, `print`, ...) that point to files. To change a sound, swap the file. No code changes.
-- **Frames** are transparent PNGs plus slot rectangles, which the strip compositor fills.
+- **Decor** (frames, stickers, caption style, date stamp) comes from the theme's `decor.js` (theme.json `decor`); see "Decorate" below.
 
 ## Product decisions (agreed with the owner)
 
@@ -48,7 +48,7 @@ A themeable digital photobooth web app. It makes nostalgic printed photobooth st
 1. Photobooth core: camera, countdown, burst, retake, filter engine + core filters, strip compositor, save/share. One theme, flat landing. **(done)**
 2. Landing hero with hotspots, 2.5D phone landing, still fallback, teardown on leave. **(done; rebuilt as a pop-up paper diorama)**
 3. Second theme (Y2K paper bedroom), theme filters, per-theme switcher and stylesheet. **(done)**
-4. Decorate: themed frames, stickers, caption, date stamp.
+4. Decorate: themed frames, stickers, caption, date stamp. **(done)**
 5. Polish: sounds, print/develop animations, more themes, extras (GIF, etc).
 
 ## Landing scene (pop-up paper)
@@ -95,6 +95,21 @@ loading and interaction smooth on slower devices. Decide case by case what to ba
   `window.__paperBake.report()`, it just loads slower. `?live` ignores the bake.
 - `vendor/papercraft/lib/paperkit-2d.js` carries a small marked patch (`setPrintBake`) that records and replays prints.
 - New papercraft work (new themes, decorations, other paper pages) follows the same split and adds itself to the bake.
+
+## Decorate (frames, stickers, caption, date)
+
+- Flow: shoot → review (retake, filter, layout) → **Decorate** → Print → Save. The decorate step shows a small print
+  (`composeStrip` with `scale`) with the stickers as draggable buttons on top; the final print draws everything at
+  full size. Order on the print: paper, frame `under`, photos, frame `over`, date stamp, footer (watermark, caption,
+  date), stickers.
+- A theme's `decor.js` exports (all optional; the contract is in `js/decor.js`): `fonts`, `frames`, `stickers`,
+  `caption` and `dateStamp`. Frames and stickers are **drawn in code** so they stay sharp at print size; a frame may
+  instead give `images: { strip, grid }` (transparent PNGs over the whole print) and a sticker `image` (a PNG), for
+  art made outside the code. Stickers draw into a box 100 units tall and `aspect` × 100 wide, and must stay inside it.
+- "Plain" is always the first frame. The chosen frame is remembered per theme (`frame:<id>`), the date stamp setting
+  globally; stickers and the caption belong to one strip.
+- Stickers: drag to move, the corner handle resizes and turns, × removes. Keys on a focused sticker: arrows move
+  (Shift: further), + / − resize, [ / ] turn, Delete removes. The mouse wheel resizes.
 
 ## Filters: how to add one
 

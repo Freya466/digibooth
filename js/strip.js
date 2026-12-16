@@ -1,6 +1,7 @@
 // Strip layouts and the compositor that prints the final image.
 
 import { coverCrop } from './filters/engine.js';
+import { drawSticker } from './decor.js';
 
 const WATERMARK_FONT = 'Pinyon Script';
 
@@ -26,51 +27,84 @@ export const LAYOUTS = {
 
 // Prints the strip. shots: canvases (already mirrored like the preview).
 // renderer: a FilterRenderer; filter + lut: the chosen filter (lut may be null).
-export async function composeStrip({ shots, layoutId, renderer, filter, lut, theme, date = new Date() }) {
+// decor: the theme's loaded decor (js/decor.js); look: { frame, stickers, caption, showDate } chosen by the user.
+// scale < 1 prints a smaller copy for the on-screen editor (the decor still draws in print coordinates).
+// Order: paper, frame under, photos, frame over, date stamp, footer, stickers.
+export async function composeStrip({ shots, layoutId, renderer, filter, lut, theme, decor = null, look = {}, scale = 1, withStickers = true, date = new Date() }) {
   const def = LAYOUTS[layoutId];
-  const colors = { paper: '#ffffff', ink: '#000000', muted: '#666666', ...theme.strip };
+  const frame = decor?.frames.find((f) => f.id === look.frame) ?? null;
+  const colors = { paper: '#ffffff', ink: '#000000', muted: '#666666', ...theme.strip, ...frame?.colors };
   const canvas = document.createElement('canvas');
-  canvas.width = def.width;
-  canvas.height = def.height;
+  canvas.width = Math.round(def.width * scale);
+  canvas.height = Math.round(def.height * scale);
   const ctx = canvas.getContext('2d');
+  ctx.scale(scale, scale);
+  const footerTop = def.height - def.footer;
+  const geo = { layout: def.id, width: def.width, height: def.height, slots: def.slots, footer: def.footer, footerTop, colors };
+
   ctx.fillStyle = colors.paper;
   ctx.fillRect(0, 0, def.width, def.height);
+  if (frame?.under) { ctx.save(); frame.under(ctx, geo); ctx.restore(); }
 
   renderer.setFilter(filter, lut); // No await between this and the renders below.
   def.slots.forEach((slot, i) => {
     const shot = shots[i];
     if (!shot) return;
-    renderer.render(shot, {
-      width: slot.w,
-      height: slot.h,
-      crop: coverCrop(shot.width, shot.height, slot.w, slot.h),
-      seed: i * 17.3 + 1,
-    });
+    const w = Math.max(2, Math.round(slot.w * scale)), h = Math.max(2, Math.round(slot.h * scale));
+    renderer.render(shot, { width: w, height: h, crop: coverCrop(shot.width, shot.height, w, h), seed: i * 17.3 + 1 });
     // Draw straight after rendering, while the WebGL frame is still valid.
-    ctx.drawImage(renderer.canvas, slot.x, slot.y, slot.w, slot.h);
+    ctx.drawImage(renderer.canvas, 0, 0, w, h, slot.x, slot.y, slot.w, slot.h);
   });
 
-  // Footer: calligraphy watermark and the date, sized from the footer height
-  // so every layout keeps the same clear gap between them.
-  const footerTop = def.height - def.footer;
-  const markSize = Math.round(def.footer * 0.4);
+  if (frame?.over) { ctx.save(); frame.over(ctx, geo); ctx.restore(); }
+  const image = frame?.loaded?.[def.id];
+  if (image) ctx.drawImage(image, 0, 0, def.width, def.height);
+
+  const showDate = look.showDate !== false;
+  let dateInFooter = showDate;
+  if (showDate && decor?.dateStamp) { ctx.save(); decor.dateStamp(ctx, geo, date); ctx.restore(); dateInFooter = false; }
+
+  // Footer: calligraphy watermark, the caption and the date, placed by the footer height so every
+  // layout keeps the same clear gaps between them.
+  const caption = (look.caption ?? '').trim();
+  const markSize = Math.round(def.footer * (caption ? 0.34 : 0.4));
+  const capSize = Math.round(def.footer * 0.13);
   const dateSize = Math.round(def.footer * 0.08);
-  const bodyFont = getComputedStyle(document.documentElement).getPropertyValue('--f-body').trim() || 'sans-serif';
+  const css = getComputedStyle(document.documentElement);
+  const bodyFont = css.getPropertyValue('--f-body').trim() || 'sans-serif';
+  const displayFont = css.getPropertyValue('--f-display').trim() || 'serif';
+  const capFont = decor?.caption?.font ? decor.caption.font(capSize) : `${capSize}px ${displayFont}`;
   await Promise.all([
     document.fonts.load(`${markSize}px "${WATERMARK_FONT}"`),
     document.fonts.load(`${dateSize}px ${bodyFont}`),
+    caption ? document.fonts.load(capFont, caption) : null,
   ]).catch(() => {});
 
-  ctx.fillStyle = colors.ink;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'alphabetic';
+  ctx.fillStyle = colors.ink;
   ctx.font = `${markSize}px "${WATERMARK_FONT}", cursive`;
-  ctx.fillText('Digibooth', def.width / 2, footerTop + def.footer * 0.5);
+  ctx.fillText('Digibooth', def.width / 2, footerTop + def.footer * (caption ? 0.4 : 0.5));
 
-  ctx.fillStyle = colors.muted;
-  ctx.font = `${dateSize}px ${bodyFont}`;
-  const stamp = date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
-  ctx.fillText(stamp, def.width / 2, footerTop + def.footer * 0.86);
+  if (caption) {
+    ctx.fillStyle = decor?.caption?.color ?? colors.ink;
+    ctx.font = capFont;
+    ctx.fillText(caption, def.width / 2, footerTop + def.footer * 0.66, def.width - 2 * def.margin);
+  }
+
+  if (dateInFooter) {
+    ctx.fillStyle = colors.muted;
+    ctx.font = `${dateSize}px ${bodyFont}`;
+    const stamp = date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+    ctx.fillText(stamp, def.width / 2, footerTop + def.footer * (caption ? 0.88 : 0.86));
+  }
+
+  if (withStickers && decor) {
+    for (const st of look.stickers ?? []) {
+      const sd = decor.stickers.find((d) => d.id === st.id);
+      if (sd) drawSticker(ctx, sd, { cx: st.x * def.width, cy: st.y * def.height, w: st.w * def.width, rot: st.rot });
+    }
+  }
 
   return canvas;
 }
