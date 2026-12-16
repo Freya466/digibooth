@@ -39,7 +39,7 @@ A themeable digital photobooth web app. It makes nostalgic printed photobooth st
 - **`docs/STYLE.md` is the style guide** (brand, interaction, per-theme palette/type/props, do/don't, review checklist). Read it before any visible change and keep it up to date.
 - Mockups are the main reference: `docs/references/editorial.webp` and `docs/references/y2k.webp`.
 - Rooms, booth and props are **printed paper card** that folds up from a printed floor (pop-up book). New decorations are added as paper pieces in the theme's `paper.js`. On phones, renders of the same scene become a 2.5D parallax.
-- Each theme styles its own switcher (Editorial: page curl "Turn page to…"; Y2K: Themes button / channel change).
+- Each theme styles its own switcher (Editorial: page curl "Turn the page to…"; Y2K: a TV-remote "CH" button with a static flash).
 - Brand is always **Digibooth**; "Digicam" is only the Y2K booth's sign. No third-party brands (e.g. the media player is generic).
 
 ## Build phases
@@ -47,7 +47,7 @@ A themeable digital photobooth web app. It makes nostalgic printed photobooth st
 0. Skeleton: app shell, PWA, router, theme loader, device mode, camera check. **(done)**
 1. Photobooth core: camera, countdown, burst, retake, filter engine + core filters, strip compositor, save/share. One theme, flat landing. **(done)**
 2. Landing hero with hotspots, 2.5D phone landing, still fallback, teardown on leave. **(done; rebuilt as a pop-up paper diorama)**
-3. Second theme, theme filters, switcher animation.
+3. Second theme (Y2K paper bedroom), theme filters, per-theme switcher and stylesheet. **(done)**
 4. Decorate: themed frames, stickers, caption, date stamp.
 5. Polish: sounds, print/develop animations, more themes, extras (GIF, etc).
 
@@ -66,6 +66,17 @@ A themeable digital photobooth web app. It makes nostalgic printed photobooth st
 - Hotspots in theme.json: `anchor` is a point in paper units the tag is pinned to; `anchorPortrait` overrides it for
   tall screens. `place: "nav"` puts it in the masthead. `filter` preselects a filter on the camera screen.
 - Tablets and phones get lighter settings (fewer lens taps, less ambient occlusion, pixel ratio capped at 1.5).
+- Glowing prints (`P.glow`) shine in the kit's warm yellow by default. For a colour of its own, paint the glow mask in
+  that colour and set the card's emissive to white (see `neon()` / `lit()` in `themes/y2k/paper.js`).
+
+## Theme styles and the switcher
+
+- A theme may add `"stylesheet": "theme.css"` to theme.json. It loads once and stays loaded, so scope every rule by
+  `html[data-theme='<id>']`, or by data the theme sets, such as the switcher's `data-style`.
+- `switcher.style` sets the switch button's look (`page-curl` is the default look; Y2K uses `channel`) and `switcher.label`
+  its text. While the theme changes, the hero carries `data-switching="<outgoing style>"` for about 0.9 s, so the
+  outgoing theme's stylesheet can animate the change.
+- Extra font roles (e.g. `"lcd"`) in theme.json `fonts` become CSS variables (`--f-lcd`).
 
 ## Prebaking (rule for any papercraft front-end in this project)
 

@@ -81,8 +81,21 @@ function loadThemeFonts(theme) {
   }
 }
 
+// A theme may add its own stylesheet (theme.json "stylesheet"). Its rules are scoped by the theme
+// (html[data-theme="<id>"]) or by data the theme sets (e.g. the switcher's data-style), so sheets stay
+// loaded once added and themes can't leak into each other.
+function loadThemeStyles(theme) {
+  if (!theme.stylesheet || document.querySelector(`link[data-theme-css="${theme.id}"]`)) return;
+  const link = document.createElement('link');
+  link.rel = 'stylesheet';
+  link.href = theme.base + theme.stylesheet;
+  link.dataset.themeCss = theme.id;
+  document.head.append(link);
+}
+
 function applyTheme(theme) {
   loadThemeFonts(theme);
+  loadThemeStyles(theme);
   const root = document.documentElement;
   root.dataset.theme = theme.id;
   for (const [name, value] of Object.entries(theme.colors ?? {})) {

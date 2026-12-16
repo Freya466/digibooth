@@ -147,22 +147,27 @@ Use only one accent colour. Everything else is black, white, warm greys and line
 
 Colour is the point here. Pink, lilac and baby blue lead, with chrome and glitter as materials.
 
-### Type (to choose from Google Fonts in Phase 3)
-- **Display:** a rounded, bubbly sans with chrome or jelly treatment, for the sign, headings and big buttons.
-- **Small text:** a pixel or LCD font for the date, the REC label, the battery and counters.
+### Type
+- **Display and body: Fredoka** (rounded, bubbly; weight 600 for the sign, headings and jelly buttons). Never italic.
+- **Small text: VT323** (LCD) for the date, REC, the battery, filter labels on tags and counters.
 
 ### Layout and details
 - **Pill and jelly buttons:** glossy with an inner highlight and printed thickness. They still follow the tag rule:
   a face plus a visible edge.
 - Retro OS windows (title bar, three traffic-light dots) frame panels such as the viewfinder, filters and printer.
 - A date stamp in the corner in LCD style. Stickers can overlap the edges of windows and the booth.
-- **Switcher:** a "Themes" button, or a channel change with a static or glitch flash.
+- **Switcher:** a TV-remote "CH" button ("Change channel to…"); the change plays a burst of static that collapses
+  to a scanline.
+- **Tags:** jelly pills. The main tag is hot pink; filter tags are baby blue with an LCD "Filter" label.
+- Theme styles live in `themes/y2k/theme.css` (loaded from theme.json `stylesheet`).
 
 ### Booth and room
 - The same base booth, re-dressed: chrome body, neon star sign "Digicam", holographic curtain, glowing pink and blue
   tubes, jelly buttons, stickers.
 - The room is the lilac glitter bedroom from the mockup. Props are cutouts with thickness.
-- Hotspots: **Power on / Enter the booth**, the three theme filters, and Gallery (Coming soon).
+- Paper scene: `themes/y2k/paper.js`. Neon prints (sign stars, tubes, lava lamp, screens) glow in their own colour.
+- Hotspots: **Enter the booth** (on the booth), CCD Flash (the desk digicam), Overexposed Party (the big strip),
+  Low Battery (the lava lamp), and Gallery (Coming soon) in the masthead.
 
 ### Filters, frames, stickers and sound
 - **Theme filters:** CCD Flash, Overexposed Party, Low Battery. Default: Digicam.

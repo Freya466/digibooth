@@ -5,7 +5,7 @@
 //    renamed rather than edited. Landing stills and the 3D files (only some
 //    devices need them) are cached the first time they are used.
 
-const VERSION = 'v0.4.0';
+const VERSION = 'v0.5.0';
 const CACHE = `digibooth-${VERSION}`;
 const NETWORK_TIMEOUT_MS = 3000;
 
@@ -43,6 +43,10 @@ const SHELL = [
   'themes/editorial/fonts/bodoni-moda-italic.woff2',
   'themes/editorial/fonts/archivo-normal.woff2',
   'themes/y2k/theme.json',
+  'themes/y2k/theme.css',
+  'themes/y2k/paper.js',
+  'themes/y2k/fonts/fredoka.woff2',
+  'themes/y2k/fonts/vt323.woff2',
   'icons/icon-192.png',
   'icons/apple-touch-icon.png',
 ];

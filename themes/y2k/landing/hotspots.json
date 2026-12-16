@@ -1,0 +1,38 @@
+{
+  "landscape": {
+    "enter": [
+      0.4658,
+      0.4034
+    ],
+    "ccd-flash": [
+      0.7857,
+      0.4771
+    ],
+    "overexposed-party": [
+      0.0451,
+      0.6686
+    ],
+    "low-battery": [
+      0.0814,
+      0.3266
+    ]
+  },
+  "portrait": {
+    "enter": [
+      0.3941,
+      0.372
+    ],
+    "ccd-flash": [
+      0.9805,
+      0.5479
+    ],
+    "overexposed-party": [
+      0.1652,
+      0.7214
+    ],
+    "low-battery": [
+      0.9172,
+      0.2146
+    ]
+  }
+}

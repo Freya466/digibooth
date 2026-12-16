@@ -103,17 +103,24 @@ export function mount(root, ctx) {
     }
   }
 
-  async function turnPage() {
+  // The outgoing theme's switcher style marks the hero while the theme changes, so a theme's stylesheet can
+  // animate the change (e.g. a channel-change flash), whichever theme comes next.
+  let switchTimer = 0;
+  async function turnPage(dir = 1) {
     if (leaving) return;
     curl.classList.add('turning');
-    await stepTheme(1);
+    hero.dataset.switching = curl.dataset.style;
+    clearTimeout(switchTimer);
+    switchTimer = setTimeout(() => delete hero.dataset.switching, 900);
+    await stepTheme(dir);
   }
 
   const stop = onThemeChange((theme) => render(theme));
   const onKey = (e) => {
     if (e.target.closest('input, textarea')) return;
-    if (e.key === 'ArrowRight') stepTheme(1);
-    if (e.key === 'ArrowLeft') stepTheme(-1);
+    if (e.target.closest('.paper-stage')) return;   // the focused scene uses the arrows to look around
+    if (e.key === 'ArrowRight') turnPage(1);
+    if (e.key === 'ArrowLeft') turnPage(-1);
   };
   addEventListener('keydown', onKey);
   render(currentTheme());
@@ -122,6 +129,7 @@ export function mount(root, ctx) {
     token++;
     stop();
     removeEventListener('keydown', onKey);
+    clearTimeout(switchTimer);
     stage?.dispose();
   };
 }

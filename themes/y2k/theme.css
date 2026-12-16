@@ -1,0 +1,154 @@
+/* Y2K Digicam: theme styles (loaded from theme.json "stylesheet"). Scoped to html[data-theme='y2k'],
+   except the channel switcher, which is scoped by its own data-style so its exit animation still plays
+   while the next theme loads. Design rules: docs/STYLE.md section 5. */
+
+/* ---- Masthead: glossy pill bar, LCD date ------------------------------- */
+
+html[data-theme='y2k'] body {
+  background: linear-gradient(160deg, #e7d9fb 0%, var(--c-bg) 55%, #f6e3f7 100%) fixed;
+}
+html[data-theme='y2k'] .mast {
+  background: linear-gradient(#fdfbff, #e9eef8);
+  border-bottom: 1px solid #b7c0d8;
+  box-shadow: inset 0 -1px 0 #ffffff;
+}
+html[data-theme='y2k'] .wordmark,
+html[data-theme='y2k'] .mast-title { font-style: normal; font-weight: 600; color: var(--c-accent); letter-spacing: 0.01em; }
+html[data-theme='y2k'] .mast-issue {
+  font-family: var(--f-lcd);
+  font-size: 1.15rem;
+  letter-spacing: 0.06em;
+  color: var(--c-ink);
+  border-left-color: #b7c0d8;
+}
+html[data-theme='y2k'] .mast-issue::before {   /* a little battery, nearly full */
+  content: '';
+  display: inline-block;
+  width: 1.35rem;
+  height: 0.7rem;
+  margin-right: 0.55rem;
+  vertical-align: -0.05rem;
+  border: 1.5px solid var(--c-ink);
+  border-radius: 0.15rem;
+  background: linear-gradient(90deg, #4fd18b 0 78%, transparent 78%) padding-box;
+  box-shadow: 0.2rem 0 0 -0.08rem var(--c-ink);
+}
+html[data-theme='y2k'] .mast-link,
+html[data-theme='y2k'] .mast-soon {
+  min-height: 2.5rem;
+  padding: 0 1rem;
+  border-radius: 999px;
+  border: 1px solid #aab4cc;
+  background: linear-gradient(#ffffff, #e4e9f4);
+  box-shadow: inset 0 1px 0 #fff, 0 1px 2px rgb(27 31 58 / 0.15);
+  text-decoration: none;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+}
+html[data-theme='y2k'] .mast-soon small { border-color: #aab4cc; background: #fff; }
+
+/* ---- Hotspot tags: jelly pills with a printed edge ------------------------ */
+
+html[data-theme='y2k'] .tag { --depth: 5px; }
+html[data-theme='y2k'] .tag::before { border-radius: 999px; background: #c2307a; }
+html[data-theme='y2k'] .tag-face {
+  border-radius: 999px;
+  border: 1.5px solid #e03a8c;
+  background:
+    linear-gradient(rgb(255 255 255 / 0.75), rgb(255 255 255 / 0) 48%) no-repeat 50% 0.18rem / calc(100% - 1rem) 45%,
+    linear-gradient(#ff8cc6, #ff4fa3);
+  color: #ffffff;
+  font-weight: 600;
+  text-shadow: 0 1px 0 rgb(160 20 90 / 0.45);
+  padding: 0.75rem 1.5rem;
+}
+html[data-theme='y2k'] .tag[data-kind='callout']::before { background: #3d8fc4; }
+html[data-theme='y2k'] .tag[data-kind='callout'] .tag-face {
+  border-color: #4aa7e0;
+  background:
+    linear-gradient(rgb(255 255 255 / 0.8), rgb(255 255 255 / 0) 48%) no-repeat 50% 0.18rem / calc(100% - 1rem) 45%,
+    linear-gradient(#bfe9ff, #6cc6f5);
+  color: var(--c-ink);
+  text-shadow: 0 1px 0 rgb(255 255 255 / 0.6);
+}
+html[data-theme='y2k'] .tag-sub { font-family: var(--f-lcd); font-size: 0.95rem; letter-spacing: 0.06em; opacity: 0.8; }
+
+/* ---- Caption ------------------------------------------------------------- */
+
+html[data-theme='y2k'] .hero-caption {
+  font-style: normal;
+  font-weight: 500;
+  color: var(--c-ink);
+  background: rgb(255 255 255 / 0.7);
+  padding: 0.3rem 0.8rem;
+  border-radius: 999px;
+}
+
+/* ---- Switcher: a channel button on a little TV remote ------------------- */
+
+.curl[data-style='channel'] {
+  --fold: 0;
+  right: calc(var(--safe-right) + 1rem);
+  bottom: calc(var(--safe-bottom) + 1rem);
+  padding: 0.7rem 1.2rem 0.7rem 3.1rem;
+  border-radius: 1.2rem;
+  border: 1px solid #aab4cc;
+  background: linear-gradient(#ffffff, #dfe5f2);
+  box-shadow: inset 0 1px 0 #fff, 0 4px 0 #aab4cc, 0 6px 14px rgb(27 31 58 / 0.18);
+  clip-path: none;
+  transition: transform 140ms var(--ease-out), box-shadow 140ms var(--ease-out);
+}
+.curl[data-style='channel']::after {   /* the CH ▲ key */
+  content: 'CH';
+  position: absolute;
+  top: 50%;
+  left: 0.75rem;
+  right: auto;
+  width: 1.85rem;
+  height: 1.85rem;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: linear-gradient(#ff8cc6, #ff4fa3);
+  color: #fff;
+  font: 600 0.65rem var(--f-display);
+  clip-path: none;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.7), 0 1px 2px rgb(160 20 90 / 0.35);
+}
+.curl[data-style='channel'] .curl-label { font-family: var(--f-lcd); font-size: 0.95rem; letter-spacing: 0.05em; }
+.curl[data-style='channel'] .curl-name { font-weight: 600; }
+.curl[data-style='channel']:hover { transform: translateY(-1px); }
+.curl[data-style='channel']:active,
+.curl[data-style='channel'].turning { transform: translateY(4px); box-shadow: inset 0 1px 0 #fff, 0 0 0 #aab4cc, 0 2px 6px rgb(27 31 58 / 0.18); }
+
+/* the change itself: a burst of static and a collapsing scanline over the hero */
+.hero[data-switching='channel']::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  background:
+    repeating-linear-gradient(0deg, rgb(255 255 255 / 0.5) 0 1px, rgb(0 0 0 / 0.35) 1px 3px),
+    repeating-radial-gradient(circle at 37% 61%, #fff 0 1px, #9aa3b5 1px 2px, #3b3f55 2px 3px);
+  animation: y2k-static 700ms steps(7) forwards;
+}
+@keyframes y2k-static {
+  0% { opacity: 0.95; transform: scaleY(1); background-position: 0 0, 0 0; }
+  45% { opacity: 0.9; background-position: 0 7px, 13px -9px; }
+  80% { opacity: 0.6; transform: scaleY(0.02); }
+  100% { opacity: 0; transform: scaleY(0.01); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero[data-switching='channel']::before { animation: none; opacity: 0; }
+}
+
+/* ---- Camera screen: jelly choices and shutter --------------------------- */
+
+html[data-theme='y2k'] .choice { border-radius: 999px; border-color: #aab4cc; background: linear-gradient(#ffffff, #e6ebf5); }
+html[data-theme='y2k'] .choice[aria-pressed='true'] { background: linear-gradient(#ff8cc6, #ff4fa3); border-color: #e03a8c; color: #fff; }
+html[data-theme='y2k'] .control-title { font-style: normal; font-weight: 600; }
+html[data-theme='y2k'] .caption { font-family: var(--f-lcd); font-style: normal; font-size: 1.15rem; letter-spacing: 0.04em; }
+html[data-theme='y2k'] .countdown { font-family: var(--f-lcd); }

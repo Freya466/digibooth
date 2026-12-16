@@ -11,20 +11,103 @@
     "edge": "#9aa6c8"
   },
   "fonts": {
-    "display": "'Trebuchet MS', 'Arial Rounded MT Bold', system-ui, sans-serif",
-    "body": "system-ui, -apple-system, 'Segoe UI', sans-serif"
+    "display": "'Fredoka', 'Trebuchet MS', system-ui, sans-serif",
+    "body": "'Fredoka', system-ui, -apple-system, sans-serif",
+    "lcd": "'VT323', ui-monospace, monospace"
   },
-  "booth": {},
+  "fontFiles": [
+    {
+      "family": "Fredoka",
+      "file": "fonts/fredoka.woff2",
+      "style": "normal",
+      "weight": "300 700",
+      "stretch": "75% 125%"
+    },
+    {
+      "family": "VT323",
+      "file": "fonts/vt323.woff2",
+      "style": "normal",
+      "weight": "400"
+    }
+  ],
+  "stylesheet": "theme.css",
+  "strip": {
+    "paper": "#eef3fb",
+    "ink": "#1b1f3a",
+    "muted": "#5a6390"
+  },
   "hotspots": [
     {
       "id": "enter",
-      "label": "Power on",
-      "action": "camera"
+      "label": "Enter the booth",
+      "action": "camera",
+      "anchor": [
+        0.25,
+        13.4,
+        -4.0
+      ],
+      "anchorPortrait": [
+        0.25,
+        13.4,
+        -4.0
+      ]
+    },
+    {
+      "id": "ccd-flash",
+      "label": "CCD Flash",
+      "sub": "Filter",
+      "action": "camera",
+      "filter": "y2k/ccd-flash",
+      "anchor": [
+        18.4,
+        7.4,
+        -8.6
+      ],
+      "anchorPortrait": [
+        15,
+        6,
+        -1
+      ]
+    },
+    {
+      "id": "overexposed-party",
+      "label": "Overexposed Party",
+      "sub": "Filter",
+      "action": "camera",
+      "filter": "y2k/overexposed-party",
+      "anchor": [
+        -19,
+        11.5,
+        5.5
+      ],
+      "anchorPortrait": [
+        -5,
+        3,
+        7
+      ]
+    },
+    {
+      "id": "low-battery",
+      "label": "Low Battery",
+      "sub": "Filter",
+      "action": "camera",
+      "filter": "y2k/low-battery",
+      "anchor": [
+        -21.6,
+        12,
+        -10.2
+      ],
+      "anchorPortrait": [
+        14,
+        16,
+        -14
+      ]
     },
     {
       "id": "gallery",
       "label": "Gallery",
-      "soon": true
+      "soon": true,
+      "place": "nav"
     }
   ],
   "defaultFilter": "core/digicam",
@@ -62,10 +145,14 @@
   "frames": [],
   "stickers": [],
   "sounds": {},
-  "strip": {
-    "paper": "#eef3fb",
-    "ink": "#1b1f3a",
-    "muted": "#5a6390"
+  "landing": {
+    "issue": "03 / 10 / 2003",
+    "paper": "paper.js",
+    "baked": "paper-baked/",
+    "stills": "landing/"
   },
-  "fontFiles": []
+  "switcher": {
+    "style": "channel",
+    "label": "Change channel to"
+  }
 }
