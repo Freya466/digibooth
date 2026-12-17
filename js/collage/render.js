@@ -3,7 +3,7 @@
 // A theme lists its collage module in theme.json ("collage": "collage.js"). It exports (all optional):
 //   backgrounds [{ id, name, draw(g, W, H) | image: 'collage/x.webp' (covers the page; with tile: repeated,
 //                 tile = its width in page fractions) }]
-//   holders     [{ id, name, aspect, accepts: 'photo' | 'strip', window: { x, y, w, h, r? }, under?(g), over?(g) }]
+//   holders     [{ id, name, aspect, accepts: 'photo' | 'strip', window: { x, y, w, h, r?, oval? }, under?(g), over?(g) }]
 //                 drawn in a box 100 units tall and 100 × aspect wide; the photo fills `window` (cover fit),
 //                 painted between under() (the body) and over() (glare, a pocket's front, a clip).
 //                 Or image: 'collage/x.webp', a picture with a transparent screen: the photo is painted in
@@ -291,7 +291,11 @@ export function drawHolder(g, piece, item, { cx, cy, w }, media, editing) {
   const win = piece.window ?? { x: 0, y: 0, w: 100 * aspect, h: 100 };
   const m = item.fill && media?.get(item.fill.stripId);
   g.save();
-  g.beginPath(); win.r ? g.roundRect(win.x, win.y, win.w, win.h, win.r) : g.rect(win.x, win.y, win.w, win.h); g.clip();
+  g.beginPath();
+  if (win.oval) g.ellipse(win.x + win.w / 2, win.y + win.h / 2, win.w / 2, win.h / 2, 0, 0, Math.PI * 2);
+  else if (win.r) g.roundRect(win.x, win.y, win.w, win.h, win.r);
+  else g.rect(win.x, win.y, win.w, win.h);
+  g.clip();
   if (m && item.fill.photo == null) drawContain(g, m.bitmap, win.x, win.y, win.w, win.h);
   else if (m) drawCover(g, m.bitmap, fillSource(m.bitmap, m.layout, item.fill.photo), win.x, win.y, win.w, win.h);
   else {

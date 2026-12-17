@@ -1,6 +1,7 @@
 /* Gallery: the strips printed on this device, and the viewer. A theme picks a look with theme.json
    gallery.style: 'wall' (framed prints on a gallery wall), 'scrapbook' (taped polaroid-style prints),
-   'corkboard' (strips pinned to cork); anything else is a plain grid. */
+   'corkboard' (strips pinned to cork), 'album' (prints in photo corners on a cream album page); anything else is a
+   plain grid. */
 
 .gallery {
   width: 100%;
@@ -202,3 +203,42 @@
   .board-stage { margin-inline: -0.5rem; border-radius: 0; }
 }
 @media (prefers-reduced-motion: reduce) { .board-pile-item { transition: none; } }
+
+/* ---- look: 'album' — prints in kraft photo corners on a cream album page with a lace hem ---------------------- */
+.gallery[data-style='album'] .gallery-title { font-style: italic; color: var(--c-accent); }
+.gallery[data-style='album'] .gallery-grid {
+  position: relative;
+  padding: 2.4rem 1.5rem 2rem;
+  border-radius: 0.2rem 0.6rem 0.6rem 0.2rem;
+  background:
+    linear-gradient(90deg, rgb(80 55 35 / 0.18), transparent 2.5rem),
+    color-mix(in srgb, var(--c-bg) 70%, #fffdf7);
+  box-shadow: 0 10px 26px -12px rgb(80 55 35 / 0.45), inset 0 0 0 1px rgb(120 95 70 / 0.15);
+}
+.gallery[data-style='album'] .gallery-grid::before {   /* the lace hem along the top */
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 0.9rem;
+  background: radial-gradient(circle at 50% 0, #fffaf0 0 0.55rem, transparent 0.58rem) 0 0 / 1.1rem 0.9rem repeat-x;
+}
+.gallery[data-style='album'] .gallery-item { position: relative; }
+.gallery[data-style='album'] .gallery-thumb { border: 0.4rem solid #fffdf7; box-shadow: 0 6px 14px -4px rgb(80 55 35 / 0.35); }
+.gallery[data-style='album'] .gallery-item::before,
+.gallery[data-style='album'] .gallery-item::after {   /* kraft photo corners on the top of each print */
+  content: '';
+  position: absolute;
+  top: -0.25rem;
+  width: 1.3rem;
+  height: 1.3rem;
+  background: color-mix(in srgb, var(--c-accent) 45%, #c49a6c);
+  z-index: 1;
+  filter: drop-shadow(0 1px 1px rgb(60 40 20 / 0.3));
+}
+.gallery[data-style='album'] .gallery-item::before { left: -0.25rem; clip-path: polygon(0 0, 100% 0, 0 100%); }
+.gallery[data-style='album'] .gallery-item::after { right: -0.25rem; clip-path: polygon(0 0, 100% 0, 100% 100%); }
+.gallery[data-style='album'] .gallery-item[data-layout='strip']::before { left: 10%; }
+.gallery[data-style='album'] .gallery-item[data-layout='strip']::after { right: 10%; }
+.gallery[data-style='album'] .gallery-date { font-family: var(--f-hand, var(--f-display)); font-size: 0.72rem; color: var(--c-muted); }

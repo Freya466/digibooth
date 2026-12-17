@@ -32,7 +32,8 @@ visible. When a change conflicts with this guide, follow the guide or ask the ow
   on hover on large screens, a soft glow on phones), then folds away when tapped. The masthead keeps a plain
   "Enter booth" link.
 - **The theme switcher lives on the landing page,** and each theme styles its own: a page curl for Editorial, a
-  TV-remote channel change for Y2K, a torn-paper corner for Retro Rock. It steps to the next theme.
+  TV-remote channel change for Y2K, a torn-paper corner for Retro Rock, a ribbon bookmark for A Little Artsy. It steps
+  to the next theme.
 - **The gallery is themed per booth:** Editorial "The Archive" (framed prints with a white mat on a gallery wall,
   "Fig." captions), Y2K "my pics <3" (tilted white-bordered prints with pink washi tape, LCD dates), Retro Rock
   "The Wall" (strips pinned to a cork board with red push pins). It always says strips are kept on this device only.
@@ -330,13 +331,15 @@ Warm, low and slightly worn: cream and burgundy lead; brass and the ON AIR orang
 3. Fonts approved: Fraunces + Archivo.
 4. Filters approved: Sleeve Fade, On Air, Zine Xerox.
 
-## 7. Theme: Scrapbook (`themes/scrapbook/`, planned)
+## 7. Theme: A Little Artsy (`themes/artsy/`, built)
 
 **In one line:** a romantic vintage scrapbook room. A patchwork booth of gingham, toile and lace in a sage-green
 cottage room full of pressed flowers, pinned notes and old frames.
 
-Status: **brief, waiting for the owner's answers** (at the end of this section). The mockup calls it "Issue 04 —
-Scrapbook Edition".
+Status: **built** (Issue 04). The owner named it "A Little Artsy" (the mockup's "Scrapbook Edition"), fourth in the
+switcher; approved Cormorant Garamond + Archivo with Homemade Apple as the handwriting accent, the three filters
+below and a new **album** gallery look. Realistic textures (lace, gingham, toile, frames, notebooks) will come from
+the owner's Drive upload and be added like the other booths' photo pieces; until then everything is drawn in code.
 
 ### References
 - **Landing mockup:** `docs/references/scrapbook.webp`.
@@ -404,8 +407,8 @@ Soft and warm: cream and sage are the ground, burgundy the one strong colour, br
   satin bows and a heart locket on the corners (never over controls).
 - **Buttons:** selected = burgundy with cream text; unselected = cream with a thin brown outline; the shutter is a
   burgundy pill with a printed edge.
-- **Masthead:** serif caps wordmark, "Issue 04, Scrapbook", uppercase nav (Gallery, Themes, sound, Enter booth) joined
-  by thin rules, a lace trim beneath. No "About" (dropped by the owner for every theme).
+- **Masthead:** italic serif wordmark, "Issue 04, A Little Artsy", serif nav (Album, Themes, sound, Enter booth), a
+  lace trim beneath. No "About" (dropped by the owner for every theme).
 - **Tags:** torn kraft or cream paper labels with a paperclip or a strip of washi tape.
 
 ### Booth and room (paper)
@@ -439,14 +442,25 @@ Soft and warm: cream and sage are the ground, burgundy the one strong colour, br
 - Not cluttered over the controls: the collage lives at the page edges; the viewfinder, buttons and text stay clear.
 - Don't let lace or patterns run under small text.
 
-### Open questions for the owner
-1. Name **"Scrapbook"**, fourth in the switcher?
-2. Fonts: Cormorant Garamond + Archivo, plus a handwriting accent?
-3. Filters: Pressed Flower, Keepsake, Lamplight?
-4. Gallery and board: a new **album** look (pages of an album with photo corners and lace) rather than reusing
-   Y2K's taped scrapbook?
-5. Realistic textures and frames (lace, gingham, toile, ornate frames, notebooks): upload your own to Drive again, as
-   with the collage pieces?
+### As built
+- **Masthead:** italic Cormorant wordmark, "Issue 04, A Little Artsy", serif nav (Album, Themes, sound, Enter booth)
+  with a lace hem under the bar. Tags are kraft gift tags with a punched hole and burgundy string, "Filter" in
+  handwriting.
+- **Switcher:** a cream card with a burgundy satin ribbon bookmark, "Turn to …"; the change turns a lace-edged album
+  page over the scene.
+- **Camera screen:** cream paper, a burgundy gingham edge with a lace hem on the left and a pressed sprig on sage
+  paper on the right (wide screens); burgundy pill buttons, the shutter turns sage for Print.
+- **Frames:** Lace doily, Gingham (bows and washi tape), Gilt (velvet ground, a gold frame round each photo), Journal
+  (ruled page, photo corners, a pressed flower, handwritten notes). **Date:** a burgundy postmark with cancel lines.
+- **Stickers (17):** pressed rose and violet, fern, satin and pink bows, heart locket, wax seal, postage stamp,
+  paperclip, button, sweet receipt, label-maker FOREVER and JUST US, kraft tag, gold star, map scrap, washi tape.
+- **Collage kit:** backgrounds (rose and sage toile, burgundy and sage gingham, ditsy florals, sage linen, lace doily,
+  notebook page, burgundy velvet); holders (gilt frame, oval locket, taped polaroid, lace card, envelope, postcard,
+  journal page for a strip); extra stickers (posy, dried leaves, teacup, scissors, twine bow); text (romantic italic,
+  handwritten, label maker, typed tag, spaced capitals); templates Pressed, Love letters, Journal.
+- **Gallery:** "The Album", style `album` (cream page, lace hem, ribbon, kraft photo corners).
+- **Sounds:** mantel-clock tick, soft cloth-damped shutter, a typewriter with a carriage bell for printing, page
+  rustle on entering, an album page turning on switching, a scissors snip for stickers, a music box on save.
 
 ## 8. Landing render style: pop-up paper (adopted)
 

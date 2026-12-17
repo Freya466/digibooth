@@ -24,7 +24,8 @@ A themeable digital photobooth web app. It makes nostalgic printed photobooth st
   iPhone silent switch), starts on the first tap, and has a speaker on/off button (`soundToggle()`, remembered).
 - **Print styles:** theme.json `print.style` picks how the finished print appears: `feed` (default, slides out),
   `develop` (feeds out pale and develops, Editorial), `inkjet` (printed line by line under a print head, Y2K) or
-  `drop` (falls out of the slot with a bounce, then develops, Retro Rock). They
+  `drop` (falls out of the slot with a bounce, then develops, Retro Rock) or `tape` (feeds out, settles with a tilt and
+  two strips of washi tape press onto its corners, A Little Artsy). They
   are engine CSS in `css/booth.css` (`.result[data-print=…]`); the save buttons come in at `--print-done`.
 - **Decor** (frames, stickers, caption style, date stamp) comes from the theme's `decor.js` (theme.json `decor`); see "Decorate" below.
 
@@ -32,7 +33,8 @@ A themeable digital photobooth web app. It makes nostalgic printed photobooth st
 
 - App name: **Digibooth**. A calligraphy "Digibooth" watermark is the logo on every strip.
 - Themes, in switcher order: **Minimal Editorial** (the clean baseline), **Y2K Digicam**, **Retro Rock** (70s
-  indie-rock den; the mockup's "Retro Indie", renamed by the owner).
+  indie-rock den; the mockup's "Retro Indie", renamed by the owner), **A Little Artsy** (id `artsy`; the romantic vintage
+  scrapbook room; the mockup's "Scrapbook Edition", named by the owner).
 - Landing page: an interactive **pop-up paper diorama** (papercraft kit on Three.js) on large screens with WebGL; a **2.5D textured landing** on phones. Pick the mode by screen size and capability (`js/device.js`), not by device type. The fallback is a **sharp, high-resolution still image**, rendered from the same paper scene.
 - Clickable elements on the landing page are **2D elements printed with visible thickness**, shared by the 3D, 2.5D and fallback modes.
 - The theme switcher lives on the landing page (steps to the next theme). On phones the masthead keeps the gallery link,
@@ -55,10 +57,12 @@ A themeable digital photobooth web app. It makes nostalgic printed photobooth st
 
 - **`docs/STYLE.md` is the style guide** (brand, interaction, per-theme palette/type/props, do/don't, review checklist). Read it before any visible change and keep it up to date.
 - Mockups are the main reference: `docs/references/editorial.webp`, `docs/references/y2k.webp`, and for Retro Rock
-  `docs/references/retro.webp` (landing) and `retro-camera.webp` (camera screen; its people are blurred).
+  `docs/references/retro.webp` (landing) and `retro-camera.webp` (camera screen; its people are blurred); for A Little Artsy
+  `scrapbook.webp` and `scrapbook-camera.webp` (people blurred).
 - Rooms, booth and props are **printed paper card** that folds up from a printed floor (pop-up book). New decorations are added as paper pieces in the theme's `paper.js`. On phones, renders of the same scene become a 2.5D parallax.
 - Each theme styles its own switcher (Editorial: page curl "Turn the page to…"; Y2K: a TV-remote "CH" button with a
-  static flash; Retro Rock: a torn-paper corner "Next theme →" with a tearing sheet and a record scratch).
+  static flash; Retro Rock: a torn-paper corner "Next theme →" with a tearing sheet and a record scratch; A Little
+  Artsy: a burgundy ribbon bookmark "Turn to…" with an album page turning over and a paper rustle).
 - Brand is always **Digibooth**; "Digicam" is only the Y2K booth's sign. No third-party brands (e.g. the media player is generic).
 
 ## Build phases
@@ -133,7 +137,8 @@ loading and interaction smooth on slower devices. Decide case by case what to ba
 - Route `#/gallery` (`js/screens/gallery.js`). Themes link to it from a masthead hotspot with `"route": "gallery"`
   and `"place": "nav"` (Editorial calls it Archive). The camera's result screen says "Added to your gallery" with a
   link once the strip is stored.
-- theme.json `gallery`: `style` (`wall` framed prints, `scrapbook` taped polaroids, `corkboard` pinned to cork; engine
+- theme.json `gallery`: `style` (`wall` framed prints, `scrapbook` taped polaroids, `corkboard` pinned to cork, `album`
+  prints in photo corners on a cream album page with a lace hem and a ribbon; engine
   CSS in `css/gallery.css`, keyed by `.gallery[data-style=…]` like the print styles), `title`, `intro`, `empty`.
 - The gallery shows strips from every theme; a strip printed in another booth carries that booth's name.
 - Storage can be unavailable (private browsing): the store fails softly and the page says so.

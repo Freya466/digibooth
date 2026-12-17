@@ -1,0 +1,201 @@
+/* A Little Artsy: theme styles (loaded from theme.json "stylesheet"). Scoped to html[data-theme='artsy'], except the
+   ribbon switcher, which is scoped by its own data-style so its exit animation still plays while the next theme
+   loads. Design rules: docs/STYLE.md section 7. */
+
+html[data-theme='artsy'] {
+  --a-lace: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='14' viewBox='0 0 24 14'%3E%3Cpath d='M0 0H24V4A6 6 0 0 1 12 4A6 6 0 0 1 0 4Z' fill='%23fffaf0'/%3E%3Ccircle cx='6' cy='4.5' r='1.3' fill='%23e4d6bb'/%3E%3Ccircle cx='18' cy='4.5' r='1.3' fill='%23e4d6bb'/%3E%3Ccircle cx='12' cy='1.6' r='0.9' fill='%23e4d6bb'/%3E%3C/svg%3E");
+  --a-gingham: repeating-linear-gradient(0deg, rgb(122 34 51 / 0.22) 0 6px, transparent 6px 12px), repeating-linear-gradient(90deg, rgb(122 34 51 / 0.22) 0 6px, transparent 6px 12px), #fffaf0;
+}
+
+/* ---- Masthead: romantic italic serif wordmark on cream with a lace hem ---------- */
+
+html[data-theme='artsy'] .mast { background: #fbf6ec; border-bottom: 1px solid var(--c-edge); position: relative; }
+html[data-theme='artsy'] .mast::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -14px;
+  height: 14px;
+  background: var(--a-lace) 0 0 / 24px 14px repeat-x;
+  filter: drop-shadow(0 1px 1px rgb(46 34 28 / 0.12));
+  pointer-events: none;
+  z-index: 2;
+}
+html[data-theme='artsy'] .mast-title,
+html[data-theme='artsy'] .wordmark { font-style: italic; font-weight: 600; letter-spacing: 0; color: var(--c-ink); }
+html[data-theme='artsy'] .mast-title { font-size: 2rem; }
+html[data-theme='artsy'] .wordmark { color: var(--c-accent); }
+html[data-theme='artsy'] .mast-issue { font-family: var(--f-display); font-style: italic; font-size: 1rem; color: var(--c-muted); }
+html[data-theme='artsy'] .mast-link,
+html[data-theme='artsy'] .mast-soon {
+  font-family: var(--f-display);
+  font-size: 1.1rem;
+  font-weight: 600;
+  text-decoration: none;
+  color: var(--c-ink);
+}
+html[data-theme='artsy'] .mast-link:hover { color: var(--c-accent); text-decoration: underline; text-decoration-style: wavy; text-underline-offset: 0.3em; text-decoration-thickness: 1px; }
+
+/* ---- Hotspot tags: kraft gift tags on a string, handwritten sub-label ---------- */
+
+html[data-theme='artsy'] .tag { --depth: 3px; }
+html[data-theme='artsy'] .tag::before {
+  border-radius: 0.2rem;
+  background: #a37b4f;
+  clip-path: polygon(0.9rem 0, 100% 0, 100% 100%, 0.9rem 100%, 0 50%);
+}
+html[data-theme='artsy'] .tag-face {
+  border: 0;
+  border-radius: 0.2rem;
+  background: #d8b788;
+  clip-path: polygon(0.9rem 0, 100% 0, 100% 100%, 0.9rem 100%, 0 50%);
+  font-family: var(--f-display);
+  font-weight: 700;
+  font-size: 1.12rem;
+  color: #2e221c;
+  padding: 0.55rem 1.1rem 0.6rem 1.7rem;
+  box-shadow: none;
+}
+html[data-theme='artsy'] .hotspot .tag-face { box-shadow: none; }
+html[data-theme='artsy'] .hotspot { filter: drop-shadow(0 0.35rem 0.5rem rgb(46 34 28 / 0.3)); }
+html[data-theme='artsy'] .hotspot::before { filter: none; }
+html[data-theme='artsy'] .hotspot .tag-face::after {   /* the punched hole and its burgundy string */
+  content: '';
+  position: absolute;
+  left: 0.75rem;
+  top: 50%;
+  width: 0.42rem;
+  height: 0.42rem;
+  margin-top: -0.21rem;
+  border-radius: 50%;
+  background: #fbf6ec;
+  box-shadow: 0 0 0 2px #7a2233;
+}
+html[data-theme='artsy'] .tag-sub { font-family: var(--f-hand); font-size: 0.62rem; letter-spacing: 0; text-transform: none; color: var(--c-accent); }
+html[data-theme='artsy'] .tag:hover .tag-face { background: #e3c497; }
+
+/* ---- Entrance caption ---------------------------------------------------------------- */
+
+html[data-theme='artsy'] .entrance-caption {
+  font-family: var(--f-display);
+  font-style: italic;
+  font-weight: 600;
+  color: #fffaf0;
+  text-shadow: 0 0 0.6rem rgb(46 20 14 / 0.85), 0 0 0.2rem rgb(46 20 14 / 0.85);
+}
+html[data-theme='artsy'] .hero-caption { font-family: var(--f-display); font-style: italic; color: #fffaf0; text-shadow: 0 0 0.5rem rgb(46 20 14 / 0.85); }
+
+/* ---- Switcher: a burgundy satin ribbon bookmark, "Turn to …" -------------------------- */
+
+.curl[data-style='ribbon'] {
+  --fold: 0;
+  padding: 0.85rem calc(var(--safe-right) + 2.4rem) calc(var(--safe-bottom) + 0.95rem) 1.6rem;
+  background: #fbf6ec;
+  border-radius: 0;
+  border-top: 1px solid #d8c9b0;
+  border-left: 1px solid #d8c9b0;
+  clip-path: none;
+  box-shadow: -0.4rem -0.4rem 1.2rem -0.6rem rgb(46 34 28 / 0.35);
+  transition: transform 220ms var(--ease-out);
+}
+.curl[data-style='ribbon']::after {   /* the ribbon, hanging over the top edge with a notched tail */
+  content: '';
+  position: absolute;
+  top: -0.9rem;
+  right: calc(var(--safe-right) + 0.9rem);
+  width: 1.1rem;
+  height: calc(100% + 0.9rem);
+  background: linear-gradient(90deg, #5c1626, #9a3346 45%, #7a2233);
+  box-shadow: none;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 82%, 0 100%);
+  transition: transform 220ms var(--ease-out);
+  transform-origin: top;
+}
+.curl[data-style='ribbon'] .curl-label { font-family: var(--f-hand); font-size: 0.68rem; color: #7a2233; }
+.curl[data-style='ribbon'] .curl-name { font-family: 'Cormorant Garamond', Georgia, serif; font-style: italic; font-weight: 600; font-size: 1.35rem; color: #2e221c; }
+.curl[data-style='ribbon']:hover::after,
+.curl[data-style='ribbon']:focus-visible::after { transform: scaleY(1.08); }
+.curl[data-style='ribbon']:hover { transform: translateY(-2px); }
+.curl[data-style='ribbon'].turning::after { transform: scaleY(1.25); }
+
+/* the change itself: a cream album page with a lace edge turns over the hero from the right */
+.hero[data-switching='ribbon']::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='24' viewBox='0 0 14 24'%3E%3Cpath d='M14 0V24H10A6 6 0 0 1 10 12A6 6 0 0 1 10 0Z' fill='%23fffaf0'/%3E%3C/svg%3E") left top / 14px 24px repeat-y,
+    linear-gradient(90deg, rgb(46 34 28 / 0.18), transparent 3rem),
+    #f4ecdc;
+  transform-origin: left center;
+  animation: artsy-page 880ms var(--ease-out) forwards;
+}
+@keyframes artsy-page {
+  0% { transform: perspective(1400px) translateX(100%) rotateY(-30deg); }
+  45% { transform: perspective(1400px) translateX(0) rotateY(0); }
+  100% { transform: perspective(1400px) translateX(-104%) rotateY(24deg); opacity: 0.9; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero[data-switching='ribbon']::before { animation: none; opacity: 0; }
+}
+
+/* ---- Sound toggle ---------------------------------------------------------------------- */
+
+html[data-theme='artsy'] .sound-toggle { color: var(--c-ink); }
+html[data-theme='artsy'] .sound-toggle[data-muted='false'] { color: var(--c-accent); }
+
+/* ---- Camera screen: cream paper edged with lace, pressed flowers and a bow -------------- */
+
+html[data-theme='artsy'] body { background: #f4ecdc; }
+html[data-theme='artsy'] .control-title { font-family: var(--f-display); font-style: italic; font-weight: 600; font-size: 1.3rem; }
+html[data-theme='artsy'] .caption { font-family: var(--f-display); font-style: italic; }
+html[data-theme='artsy'] .choice { border-radius: 999px; border-color: #b9a88a; background: #fbf6ec; }
+html[data-theme='artsy'] .choice[aria-pressed='true'] { background: var(--c-accent); border-color: var(--c-accent); color: #fffaf0; }
+html[data-theme='artsy'] .shutter::before { background: #521522; border-radius: 999px; }
+html[data-theme='artsy'] .shutter-label { background: var(--c-accent); color: #fffaf0; border-color: #521522; font-family: var(--f-display); font-style: italic; font-weight: 600; font-size: 1.1rem; }
+html[data-theme='artsy'] .shutter[data-mode='print'] .shutter-label { background: #a3ad8f; color: #2e221c; }
+html[data-theme='artsy'] .countdown { font-family: var(--f-display); font-style: italic; font-weight: 600; }
+
+@media (min-width: 60rem) {
+  html[data-theme='artsy'] #app:not([data-screen='landing'])::before,
+  html[data-theme='artsy'] #app:not([data-screen='landing'])::after {
+    content: '';
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    width: 2.4rem;
+    pointer-events: none;
+    z-index: 0;
+  }
+  /* left: a strip of burgundy gingham with a lace hem */
+  html[data-theme='artsy'] #app:not([data-screen='landing'])::before {
+    left: 0;
+    background:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='24' viewBox='0 0 14 24'%3E%3Cpath d='M0 0V24H4A6 6 0 0 0 4 12A6 6 0 0 0 4 0Z' fill='%23fffaf0'/%3E%3C/svg%3E") right top / 14px 24px repeat-y,
+      var(--a-gingham);
+    background-size: 14px 24px, auto, auto, auto;
+  }
+  /* right: a pressed sprig of flowers on sage paper */
+  html[data-theme='artsy'] #app:not([data-screen='landing'])::after {
+    right: 0;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='38' height='140' viewBox='0 0 38 140'%3E%3Crect width='38' height='140' fill='%23bcc4a9'/%3E%3Cpath d='M19 140 C22 110 14 80 19 40' stroke='%235d7048' stroke-width='1.6' fill='none'/%3E%3Cellipse cx='12' cy='100' rx='6' ry='2.4' transform='rotate(-30 12 100)' fill='%235d7048'/%3E%3Cellipse cx='26' cy='84' rx='6' ry='2.4' transform='rotate(30 26 84)' fill='%235d7048'/%3E%3Cellipse cx='13' cy='64' rx='5' ry='2' transform='rotate(-30 13 64)' fill='%235d7048'/%3E%3Cg fill='%23d9a5a8'%3E%3Ccircle cx='19' cy='34' r='4'/%3E%3Ccircle cx='25' cy='38' r='4'/%3E%3Ccircle cx='13' cy='38' r='4'/%3E%3Ccircle cx='16' cy='44' r='4'/%3E%3Ccircle cx='22' cy='44' r='4'/%3E%3C/g%3E%3Ccircle cx='19' cy='40' r='2.4' fill='%237a2233'/%3E%3C/svg%3E") 0 0 / 2.4rem auto repeat-y;
+    border-left: 1px solid #d8c9b0;
+  }
+}
+
+/* Phones: a smaller wordmark and nav so the masthead stays on one line. */
+@media (max-width: 40rem) {
+  html[data-theme='artsy'] .mast-title { font-size: 1.5rem; }
+  html[data-theme='artsy'] .mast-link { font-size: 0.95rem; white-space: nowrap; }
+  html[data-theme='artsy'] .tag-face { font-size: 0.95rem; padding: 0.42rem 0.85rem 0.45rem 1.45rem; }
+  .curl[data-style='ribbon'] { padding: 0.6rem calc(var(--safe-right) + 2.7rem) calc(var(--safe-bottom) + 0.7rem) 1.1rem; }
+  .curl[data-style='ribbon'] .curl-name { font-size: 1.05rem; }
+  .curl[data-style='ribbon'] .curl-label { font-size: 0.58rem; }
+}
+@media (max-width: 24.5rem) {
+  html[data-theme='artsy'] .mast-title { font-size: 1.3rem; }
+  html[data-theme='artsy'] .mast-actions, html[data-theme='artsy'] .mast-nav { gap: 0.5rem; }
+}

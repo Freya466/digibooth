@@ -291,7 +291,64 @@ def retro():
     write('retro', 'save', reverb(ding, size=0.2, mix=0.2), peak=0.35)
 
 
+# ---- A Little Artsy: paper, scissors, a typewriter and a music box ------------------
+
+def artsy():
+    # countdown: a small mantel-clock tick
+    tick = click(3000, 0.035, 2.5) + 0.4 * sine(1500, 0.035) * env(int(0.035 * SR), 0.0008, 0.01)
+    write('artsy', 'countdown', reverb(tick, size=0.15, mix=0.18), peak=0.38)
+
+    # shutter: a soft old camera, a cloth-damped click
+    s = silence(0.18)
+    place(s, biquad(click(1800, 0.03, 0.9), 'lp', 2500), 0.0)
+    place(s, biquad(noise(0.06), 'bp', 700, 0.8) * env(int(0.06 * SR), 0.001, 0.025), 0.004, 0.5)
+    place(s, click(2400, 0.016, 1.4), 0.08, 0.6)
+    write('artsy', 'shutter', reverb(s, mix=0.12), peak=0.55)
+
+    # print: a typewriter: keys in a little rhythm, then the carriage bell and return
+    d = 1.7
+    p = silence(d)
+    at = 0.02
+    while at < d - 0.45:
+        k = click(rng.uniform(1600, 2400), 0.03, 1.6) + 0.4 * sine(np.linspace(220, 120, int(0.03 * SR)), 0.03) * env(int(0.03 * SR), 0.0008, 0.012)
+        place(p, k, at, rng.uniform(0.6, 1.0))
+        at += rng.choice([0.07, 0.09, 0.11, 0.16])
+    place(p, bell(2637.0, 0.4, 0.5), d - 0.42, 0.45)
+    sweep = np.linspace(500, 1400, int(0.25 * SR))
+    place(p, biquad(noise(0.25), 'bp', sweep, 1.5) * env(int(0.25 * SR), 0.01, 0.15), d - 0.3, 0.4)
+    write('artsy', 'print', p, peak=0.45)
+
+    # enter: album pages rustling as the velvet curtain is drawn
+    d = 0.7
+    sweep = np.linspace(2400, 900, int(d * SR))
+    r = biquad(noise(d), 'bp', sweep, 0.8) * np.sin(np.pi * np.clip(t(d) / d, 0, 1)) ** 1.2
+    r *= 0.7 + 0.3 * np.sin(2 * np.pi * 9 * t(d))
+    write('artsy', 'enter', r, peak=0.42)
+
+    # switch: one heavy album page turned over
+    d = 0.6
+    sweep = np.linspace(2600, 700, int(d * SR))
+    page = biquad(noise(d), 'bp', sweep, 0.7) * np.sin(np.pi * np.clip(t(d) / d, 0, 1)) ** 1.8
+    place(page, biquad(click(900, 0.04, 0.8), 'lp', 1500), 0.52, 0.6)
+    write('artsy', 'switch', page, peak=0.45)
+
+    # sticker: a scissors snip
+    s = silence(0.16)
+    for at, f in [(0.0, 4200), (0.06, 3600)]:
+        place(s, biquad(noise(0.05), 'hp', f) * env(int(0.05 * SR), 0.0006, 0.018), at, 0.9)
+        place(s, click(f * 0.7, 0.01, 2.0), at + 0.02, 0.5)
+    write('artsy', 'sticker', s, peak=0.38)
+
+    # save: a few notes of a music box
+    d = 1.6
+    mb = silence(d)
+    for i, f in enumerate([1318.5, 1568.0, 2093.0, 1760.0]):
+        place(mb, bell(f, d - i * 0.16, 0.55) + 0.25 * bell(f * 2.01, d - i * 0.16, 0.3), i * 0.16, 0.7)
+    write('artsy', 'save', reverb(mb, size=0.22, mix=0.25), peak=0.32)
+
+
 if __name__ == '__main__':
     editorial()
     y2k()
     retro()
+    artsy()

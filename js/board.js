@@ -3,6 +3,7 @@
 //   wall       plaster wall with a picture rail; prints in a white mat and a thin black frame
 //   scrapbook  pastel dotted paper; white-bordered prints held by washi tape
 //   corkboard  cork; prints held by a push pin
+//   album      a cream album page with a lace hem and a ribbon; prints held by photo corners
 // theme.json gallery.board may give { texture: 'path.webp' } to paint the surface with a picture instead, and the
 // theme's colours tint the fixings (accent: pins, tape).
 //
@@ -116,6 +117,29 @@ const surfaces = {
     g.lineWidth = 22; g.strokeStyle = '#7a4f2c'; g.strokeRect(11, 0, W - 22, H + 30);   // a wooden edge
     g.lineWidth = 3; g.strokeStyle = 'rgba(255,220,170,0.35)'; g.strokeRect(22, 11, W - 44, H + 30);
   },
+  album(g, W, H, colors) {
+    g.fillStyle = mix(colors.bg ?? '#f4ecdc', '#ffffff', 0.25); g.fillRect(0, 0, W, H);
+    const r = rng(29);
+    for (let i = 0; i < (W * H) / 900; i++) {   // paper fibres
+      g.fillStyle = r() < 0.5 ? 'rgba(120,95,70,0.07)' : 'rgba(255,255,255,0.3)';
+      g.fillRect(r() * W, r() * H, 2 + r() * 7, 1);
+    }
+    const v = g.createLinearGradient(0, 0, W, 0);   // the page curves into the spine on the left
+    v.addColorStop(0, 'rgba(80,55,35,0.22)'); v.addColorStop(0.06, 'rgba(80,55,35,0)'); v.addColorStop(0.97, 'rgba(80,55,35,0)'); v.addColorStop(1, 'rgba(80,55,35,0.12)');
+    g.fillStyle = v; g.fillRect(0, 0, W, H);
+    // a lace hem along the top and a ribbon bookmark hanging from it
+    const s = 34;
+    g.fillStyle = '#fffaf0'; g.shadowColor = 'rgba(80,55,35,0.15)'; g.shadowBlur = 4; g.shadowOffsetY = 2;
+    g.beginPath(); g.moveTo(0, 0); g.lineTo(W, 0); g.lineTo(W, 22);
+    for (let x = W; x > 0; x -= s) g.arc(x - s / 2, 22, s / 2, 0, Math.PI, false);
+    g.closePath(); g.fill(); g.shadowColor = 'transparent';
+    g.fillStyle = 'rgba(170,150,120,0.4)';
+    for (let x = s / 2; x < W; x += s) { g.beginPath(); g.arc(x, 26, 3.2, 0, Math.PI * 2); g.fill(); }
+    const rx = W - 90, rh = Math.min(H * 0.35, 520);
+    g.fillStyle = colors.accent ?? '#7a2233';
+    g.beginPath(); g.moveTo(rx, 0); g.lineTo(rx + 34, 0); g.lineTo(rx + 34, rh); g.lineTo(rx + 17, rh - 22); g.lineTo(rx, rh); g.closePath(); g.fill();
+    g.fillStyle = 'rgba(255,255,255,0.14)'; g.fillRect(rx + 6, 0, 6, rh - 12);
+  },
   grid(g, W, H, colors) { g.fillStyle = colors.bg ?? '#f4f2ee'; g.fillRect(0, 0, W, H); },
 };
 
@@ -178,6 +202,24 @@ const looks = {
       pin.addColorStop(0, '#ff8a8a'); pin.addColorStop(0.35, colors.accent ?? '#b3261e'); pin.addColorStop(1, '#3a0a0e');
       g.fillStyle = pin; g.beginPath(); g.arc(0, y, R, 0, Math.PI * 2); g.fill();
       g.fillStyle = 'rgba(255,255,255,0.7)'; g.beginPath(); g.arc(-R * 0.35, y - R * 0.35, R * 0.22, 0, Math.PI * 2); g.fill();
+    },
+  },
+  album: {
+    pad: (w) => w * 0.045,   // a cream border
+    under(g, w, h, pad) {
+      g.shadowColor = 'rgba(80,55,35,0.28)'; g.shadowBlur = 12; g.shadowOffsetY = 5;
+      g.fillStyle = '#fffdf7'; g.fillRect(-w / 2 - pad, -h / 2 - pad, w + pad * 2, h + pad * 2);
+      g.shadowColor = 'transparent';
+    },
+    over(g, w, h, pad, colors) {
+      const c = Math.max(18, Math.min(46, Math.min(w, h) * 0.16));   // four kraft photo corners
+      const x0 = -w / 2 - pad, y0 = -h / 2 - pad, x1 = w / 2 + pad, y1 = h / 2 + pad, o = c * 0.18;
+      g.shadowColor = 'rgba(60,40,20,0.3)'; g.shadowBlur = 3; g.shadowOffsetY = 1;
+      g.fillStyle = colors.accent ? mix(colors.accent, '#c49a6c', 0.55) : '#a4704a';
+      for (const [x, y, sx, sy] of [[x0, y0, 1, 1], [x1, y0, -1, 1], [x0, y1, 1, -1], [x1, y1, -1, -1]]) {
+        g.beginPath(); g.moveTo(x - sx * o, y - sy * o); g.lineTo(x + sx * c, y - sy * o); g.lineTo(x - sx * o, y + sy * c); g.closePath(); g.fill();
+      }
+      g.shadowColor = 'transparent';
     },
   },
   grid: {
