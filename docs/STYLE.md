@@ -36,9 +36,10 @@ visible. When a change conflicts with this guide, follow the guide or ask the ow
 - **The gallery is themed per booth:** Editorial "The Archive" (framed prints with a white mat on a gallery wall,
   "Fig." captions), Y2K "my pics <3" (tilted white-bordered prints with pink washi tape, LCD dates), Retro Rock
   "The Wall" (strips pinned to a cork board with red push pins). It always says strips are kept on this device only.
-  Its first tab is the **board**: the same looks as a surface you arrange by hand (Editorial a plaster gallery wall
-  with a picture rail and matted black frames; Y2K dotted pastel scrapbook paper with glitter and washi tape; Retro
+  Its first tab is the **board**: the same looks as a surface you arrange by hand (Editorial a softly mottled lime
+  plaster gallery wall, with paper fibres in the finish, a picture rail and matted black frames; Y2K dotted pastel scrapbook paper with glitter and washi tape; Retro
   Rock a cork board in a wooden frame with push pins in the accent colour). Fixings sit where a real one would.
+  New prints wait in the "Printed" pile until they are put up; the booth's collage stickers decorate the board.
 - **Every masthead has a "Themes" link** that opens the theme picker: a card per theme with its picture, name and
   tagline. On phones the masthead keeps the gallery link, Themes and sound; the curtain is the way in.
 - **Previews and saved photos are mirrored,** exactly as users saw themselves.

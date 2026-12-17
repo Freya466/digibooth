@@ -171,6 +171,8 @@
 .board-pile { display: grid; gap: 0.5rem; padding: 0.7rem 0.8rem; border: 1px dashed var(--c-edge); border-radius: 0.6rem; }
 .board-pile[hidden] { display: none; }
 .board-pile-head { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; }
+.board-pile-hint { margin: 0 auto 0 0; font-size: 0.8rem; color: var(--c-muted); }
+.board-sticker-picker .board-sticker-tray { grid-template-columns: repeat(auto-fill, minmax(6rem, 1fr)); max-height: 60dvh; }
 .board-pile-head h3 { margin: 0; font-size: 0.85rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--c-muted); }
 .board-pile-list { list-style: none; margin: 0; padding: 0.2rem 0.1rem 0.4rem; display: flex; gap: 0.8rem; overflow-x: auto; align-items: end; }
 .board-pile-item { all: unset; cursor: pointer; -webkit-user-drag: none; user-select: none; display: block; flex: none; border-radius: 0.2rem; transition: transform 160ms cubic-bezier(0.2, 0.7, 0.2, 1); }

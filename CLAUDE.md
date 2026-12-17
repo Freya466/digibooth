@@ -139,14 +139,20 @@ loading and interaction smooth on slower devices. Decide case by case what to ba
 - Storage can be unavailable (private browsing): the store fails softly and the page says so.
 - **Board** (the first tab; Board / Strips / Collages): the gallery page as a surface you arrange, owner's decision
   instead of a GIF flipbook. One board per booth (IndexedDB store `boards`, keyed by theme id: `getBoard`,
-  `putBoard`), holding every strip and collage page from any booth. Only positions are stored:
-  `pieces: [{ key: 'strip:<id>' | 'collage:<id>', x, y, w, rot }]` in board units (1000 wide, the board grows down),
-  in stacking order. On the first visit everything is laid out; afterwards new prints wait in a "Just printed" pile.
-  `js/board.js` paints the surface and the pieces by `gallery.style` (wall: matted black frames on plaster with a
-  picture rail; scrapbook: taped prints on dotted pastel paper; corkboard: push pins on cork), optional
-  `gallery.board.texture`; `js/screens/gallery-board.js` is the interaction. Tap opens a piece. **Arrange** (button)
-  is needed to drag on touch, so the page still scrolls; a mouse can drag at any time. In Arrange: drag, corner
-  handle turns and resizes, To front, Back to pile, drag or tap from the pile; keys arrows, + / −, [ / ], Delete.
+  `putBoard`), holding every strip and collage page from any booth, plus decoration stickers. Only positions are
+  stored: `pieces: [{ key: 'strip:<id>' | 'collage:<id>' | 'sticker:<uid>', sticker?: <sticker id>, x, y, w, rot }]`
+  in board units (1000 wide, the board grows down), in stacking order. **Every print starts in the "Printed" pile**
+  (nothing is placed automatically; owner's decision). Stickers are the booth's collage-kit stickers (`loadKit`),
+  loaded only when the board has one or the Stickers drawer opens.
+  `js/board.js` paints the surface and the pieces by `gallery.style` (wall: matted black frames on textured lime
+  plaster with a picture rail; scrapbook: taped prints on dotted pastel paper; corkboard: push pins on cork), optional
+  `gallery.board.texture`; `js/screens/gallery-board.js` is the interaction (owner's rules):
+  - **Outside Arrange:** tap a print to open it; drag a print to move it (mouse or finger; a finger that lands on a
+    print holds off page scrolling, elsewhere the page scrolls). No turning or resizing, nothing to or from the
+    pile, stickers can't be moved (prints are grabbed through them). Tapping a pile item opens it.
+  - **In Arrange:** drag or tap a print from the pile onto the board; "Put them all up"; "Clear board" (every print
+    back to the pile, stickers stay); "Stickers" opens the booth's sticker drawer; select a piece to turn and resize
+    it (corner handle), To front, Back to pile (a print) or Remove (a sticker); keys arrows, + / −, [ / ], Delete.
   "Save board" exports the board as one JPEG (1080 wide), prepared ahead so iOS can share from the tap.
 
 ## Collages (gallery → Collages, `#/collage?id=…`)

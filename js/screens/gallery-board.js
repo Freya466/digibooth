@@ -1,8 +1,10 @@
 // The gallery's Board: every strip and collage page of this device, arranged by hand on the booth's surface (a gallery
-// wall, a scrapbook page, a corkboard; see js/board.js). One board per booth. Pieces not on the board yet wait in a
-// pile above it ("Just printed"). Tap a piece to open it. To move things: a mouse drags at any time; on touch, tap
-// Arrange first (so the page still scrolls), then drag to move, the corner handle to resize and turn. The whole board
-// can be saved to Photos as one picture. Positions are kept on this device (gallery-store boards).
+// wall, a scrapbook page, a corkboard; see js/board.js), plus decoration stickers from the booth's collage kit. One
+// board per booth. Prints not on the board wait in the "Printed" pile above it (every new print lands there).
+// Outside Arrange: tap a print to open it, drag a print to move it (nothing else). In Arrange: drag prints from the
+// pile onto the board ("Put them all up" places every one), select to turn, resize, bring to front or send back to
+// the pile, "Clear board" sends every print back, and "Stickers" adds decorations, which only move in Arrange.
+// The whole board can be saved to Photos as one picture. Positions are kept on this device (gallery-store boards).
 
 import { h } from '../ui.js';
 import { play } from '../sound.js';
@@ -10,7 +12,8 @@ import { saveImage, canShareImage } from '../save.js';
 import { getBoard, putBoard } from '../gallery-store.js';
 import { paintTexture } from '../decor.js';
 import { UNIT, defaultWidth, boardHeight, freeSpot, padOf, paintSurface, paintPieces } from '../board.js';
-import { SIZES } from '../collage/render.js';
+import { SIZES, loadKit } from '../collage/render.js';
+import { drawSticker } from '../decor.js';
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const MAX_PIXELS = 12e6;   // keep the canvas inside what phones allow
@@ -32,7 +35,10 @@ export function createBoard({ theme, open }) {
   let selected = null;
   let alive = true;
   let texture = null;
+  let kit = null;                 // the booth's collage kit (its stickers), loaded when the board has or wants one
   const urls = new Set();
+  const isSticker = (p) => p.key.startsWith('sticker:');
+  const stickerDef = (p) => kit?.stickers.find((d) => d.id === p.sticker) ?? null;
 
   // ---- layout --------------------------------------------------------------------------------------------------------
   const canvas = h('canvas.board-canvas', { 'aria-hidden': 'true' });
@@ -41,7 +47,7 @@ export function createBoard({ theme, open }) {
   const selection = h('div.board-selection', { hidden: true }, handle);
   const stage = h('div.board-stage', {
     tabindex: '0', role: 'application',
-    'aria-label': 'Your board. Tap a print to open it. In Arrange: drag to move; arrow keys move, + and − resize, [ and ] turn, Delete puts it back on the pile.',
+    'aria-label': 'Your board. Tap a print to open it, drag to move it. In Arrange: arrow keys move, + and − resize, [ and ] turn, Delete puts a print back on the pile or removes a sticker.',
     onpointerdown: startMove, onkeydown: onKey, onwheel: onWheel,
   }, canvas, selection);
 
@@ -51,20 +57,40 @@ export function createBoard({ theme, open }) {
   const note = h('p.board-note', { role: 'status' });
   const frontButton = h('button.choice', { type: 'button', onclick: () => toFront() }, 'To front');
   const pileButton = h('button.choice', { type: 'button', onclick: () => toPile() }, 'Back to pile');
-  const tools = h('div.board-tools', { role: 'toolbar', 'aria-label': 'Selected print', hidden: true }, frontButton, pileButton);
+  const tools = h('div.board-tools', { role: 'toolbar', 'aria-label': 'Selected piece', hidden: true }, frontButton, pileButton);
+  const stickersButton = h('button.choice.board-stickers', { type: 'button', onclick: openStickers }, 'Stickers');
+  const clearButton = h('button.choice.board-clear', { type: 'button', onclick: clearBoard }, 'Clear board');
+  const arrangeTools = h('div.board-tools.board-arrange-tools', { hidden: true }, stickersButton, clearButton);
 
   const pileList = h('ul.board-pile-list', { role: 'list' });
-  const placeAll = h('button.text-button', { type: 'button', onclick: placeEverything }, 'Put them all up');
-  const pile = h('section.board-pile', { 'aria-label': 'Just printed', hidden: true },
-    h('div.board-pile-head', h('h3', 'Just printed'), placeAll), pileList);
+  const pileHint = h('p.board-pile-hint');
+  const placeAll = h('button.text-button', { type: 'button', onclick: placeEverything, hidden: true }, 'Put them all up');
+  const pile = h('section.board-pile', { 'aria-label': 'Printed', hidden: true },
+    h('div.board-pile-head', h('h3', 'Printed'), pileHint, placeAll), pileList);
+
+  const tray = h('div.collage-tray.board-sticker-tray', { dataset: { kind: 'sticker' } });
+  const stickerDialog = h('dialog.collage-picker.board-sticker-picker', {
+    'aria-labelledby': 'board-stickers-title',
+    onclick: (e) => { if (e.target === e.currentTarget) stickerDialog.close(); },
+  }, h('div.collage-picker-head', h('h2', { id: 'board-stickers-title' }, 'Stickers'),
+    h('button.viewer-close', { type: 'button', 'aria-label': 'Close', onclick: () => stickerDialog.close() }, '×')), tray);
 
   const el = h('div.board', { dataset: { style } },
-    h('div.board-bar', arrangeButton, tools, h('div.board-finish', note, saveButton)),
-    pile, stage);
+    h('div.board-bar', arrangeButton, arrangeTools, tools, h('div.board-finish', note, saveButton)),
+    pile, stage, stickerDialog);
 
   // ---- data ----------------------------------------------------------------------------------------------------------
-  const sizeOf = (p) => { const it = items.get(p.key); const w = p.w, hh = w / (it?.aspect ?? 1); const pad = padOf(style, w); return { w: w + pad * 2, h: hh + pad * 2.4 }; };
-  const onBoard = () => (board?.pieces ?? []).filter((p) => items.has(p.key));
+  const sizeOf = (p) => {
+    if (isSticker(p)) return { w: p.w, h: p.w / (stickerDef(p)?.aspect ?? 1) };
+    const it = items.get(p.key); const w = p.w, hh = w / (it?.aspect ?? 1); const pad = padOf(style, w); return { w: w + pad * 2, h: hh + pad * 2.4 };
+  };
+  // what is drawn: prints that still exist, and stickers once the kit is in
+  const onBoard = () => (board?.pieces ?? []).filter((p) => (isSticker(p) ? !!stickerDef(p) : items.has(p.key)));
+  const printsUp = () => (board?.pieces ?? []).filter((p) => !isSticker(p) && items.has(p.key));
+  async function needKit() {
+    if (!kit) { kit = await loadKit(theme).catch(() => null); if (alive) fit(); }
+    return kit;
+  }
   const loadImage = (blob) => new Promise((resolve) => {
     if (!blob) { resolve(null); return; }
     const u = URL.createObjectURL(blob); urls.add(u);
@@ -100,19 +126,15 @@ export function createBoard({ theme, open }) {
     }));
     if (!alive) return;
     items = next;
-    // while nothing is up yet, everything goes straight onto the board, so it never starts bare; once something
-    // has been arranged, new prints wait in the pile (unless the board was emptied on purpose)
-    if (!onBoard().length && !board.emptied && items.size) {
-      for (const it of [...items.values()].sort((a, b) => a.created - b.created)) place(it, false);
-      persist();
-    }
+    // every print waits in the pile until it is put up by hand; nothing is placed for you
+    if (board.pieces.some(isSticker)) needKit();
     showPile();
     fit();
   }
 
   function place(it, select = true, at = null) {
     const w = defaultWidth(it.aspect);
-    const spot = at ?? freeSpot(onBoard(), sizeOf, w + padOf(style, w) * 2, w / it.aspect + padOf(style, w) * 2.4);
+    const spot = at ?? freeSpot(printsUp(), sizeOf, w + padOf(style, w) * 2, w / it.aspect + padOf(style, w) * 2.4);
     const r = (Math.sin(it.key.length * 12.9898 + it.created) * 43758.5453) % 1;
     const p = { key: it.key, x: spot.x, y: spot.y, w, rot: r * 0.09 };
     board.pieces = board.pieces.filter((q) => q.key !== it.key);
@@ -125,6 +147,8 @@ export function createBoard({ theme, open }) {
     const placed = new Set(board.pieces.map((p) => p.key));
     const waiting = [...items.values()].filter((it) => !placed.has(it.key)).sort((a, b) => b.created - a.created);
     pile.hidden = !waiting.length;
+    placeAll.hidden = !arranging;
+    pileHint.textContent = arranging ? 'Drag one onto the board, or tap it.' : 'Tap Arrange to put these up.';
     pileList.replaceChildren(...waiting.map((it) => h('li', h('button.board-pile-item', {
       type: 'button', dataset: { kind: it.kind }, 'aria-label': arranging ? `Put the ${it.label} on the board` : `Open the ${it.label}`,
       onclick: () => {
@@ -167,11 +191,28 @@ export function createBoard({ theme, open }) {
       g.setTransform(1, 0, 0, 1, 0, 0);
       g.drawImage(surface, 0, 0);
       g.setTransform(canvas.width / UNIT, 0, 0, canvas.width / UNIT, 0, 0);
-      paintPieces(g, { style, colors, pieces: onBoard().map((p) => ({ ...p, ...pick(items.get(p.key)) })) });
+      paintPieces(g, { style, colors, pieces: drawList(), paintSticker: cachedSticker });
       placeSelection();
     });
   }
-  const pick = (it) => ({ aspect: it.aspect, image: it.image });
+  const drawList = () => onBoard().map((p) => (isSticker(p) ? { ...p, sticker: stickerDef(p) } : { ...p, aspect: items.get(p.key).aspect, image: items.get(p.key).image }));
+  // a drawn sticker is painted once per size step and reused, so dragging stays smooth
+  const stickerCache = new Map();
+  function cachedSticker(cg, def, box) {
+    const px = box.w * (cg.getTransform().a || 1);
+    const step = Math.max(32, Math.ceil(px / 48) * 48);
+    const key = `${def.id}@${step}`;
+    let art = stickerCache.get(key);
+    if (!art) {
+      const aspect = def.aspect ?? 1;
+      art = document.createElement('canvas');
+      art.width = step; art.height = Math.max(1, Math.round(step / aspect));
+      drawSticker(art.getContext('2d'), def, { cx: art.width / 2, cy: art.height / 2, w: art.width });
+      stickerCache.set(key, art);
+    }
+    const h2 = box.w / (def.aspect ?? 1);
+    cg.save(); cg.translate(box.cx, box.cy); cg.rotate(box.rot); cg.drawImage(art, -box.w / 2, -h2 / 2, box.w, h2); cg.restore();
+  }
   const resizeObserver = new ResizeObserver(() => fit());
   resizeObserver.observe(stage);
 
@@ -181,6 +222,7 @@ export function createBoard({ theme, open }) {
     selection.hidden = !p;
     tools.hidden = !p;
     if (!p) return;
+    pileButton.textContent = isSticker(p) ? 'Remove' : 'Back to pile';
     const s = sizeOf(p), k = view.k;
     Object.assign(selection.style, {
       left: `${p.x * k}px`, top: `${p.y * k}px`, width: `${s.w * k}px`, height: `${s.h * k}px`,
@@ -193,8 +235,9 @@ export function createBoard({ theme, open }) {
     arrangeButton.setAttribute('aria-pressed', String(on));
     arrangeButton.textContent = on ? 'Done' : 'Arrange';
     el.dataset.arranging = String(on);
+    arrangeTools.hidden = !on;
     if (!on) selected = null;
-    note.textContent = on ? 'Drag prints to move them. The corner handle turns and resizes.' : '';
+    note.textContent = on ? 'Select a piece: the corner handle turns and resizes it.' : '';
     showPile();
     draw();
   }
@@ -210,8 +253,8 @@ export function createBoard({ theme, open }) {
   function persist() {
     clearTimeout(saveTimer); saveTimer = 0;
     if (!board) return Promise.resolve();
-    board.pieces = board.pieces.map(({ key, x, y, w, rot }) => ({ key, x, y, w, rot }));
-    if (onBoard().length) board.emptied = false;
+    board.pieces = board.pieces.map(({ key, sticker, x, y, w, rot }) => (sticker ? { key, sticker, x, y, w, rot } : { key, x, y, w, rot }));
+    delete board.emptied;
     return putBoard(board).then(() => { board.updated = Date.now(); prepare().catch(() => {}); });
   }
 
@@ -219,7 +262,7 @@ export function createBoard({ theme, open }) {
   function hit(clientX, clientY) {
     const r = canvas.getBoundingClientRect();
     const px = (clientX - r.left) / view.k, py = (clientY - r.top) / view.k;
-    const list = onBoard();
+    const list = arranging ? onBoard() : printsUp();   // outside Arrange, stickers stay put and prints can be grabbed through them
     for (let i = list.length - 1; i >= 0; i--) {
       const p = list[i], s = sizeOf(p);
       const dx = px - p.x, dy = py - p.y, c = Math.cos(-(p.rot ?? 0)), sn = Math.sin(-(p.rot ?? 0));
@@ -238,7 +281,7 @@ export function createBoard({ theme, open }) {
   function startMove(e) {
     if (e.target === handle || (e.button !== undefined && e.button !== 0)) return;
     const p = hit(e.clientX, e.clientY);
-    const canDrag = arranging || e.pointerType === 'mouse';
+    const canDrag = true;   // prints move in and out of Arrange (touch scrolling is held off by onTouchStart)
     if (arranging) { selected = p?.key ?? null; draw(); }
     if (!p) return;
     if (canDrag) e.preventDefault();
@@ -284,6 +327,13 @@ export function createBoard({ theme, open }) {
     stage.setPointerCapture(e.pointerId);
     listen();
   }
+  // On touch, a finger that lands on a print moves the print instead of scrolling the page.
+  function onTouchStart(e) {
+    if (e.touches.length !== 1) return;
+    const t = e.touches[0];
+    if (arranging || hit(t.clientX, t.clientY)) e.preventDefault();
+  }
+  stage.addEventListener('touchstart', onTouchStart, { passive: false });
   function onDrag(e) {
     if (!gesture || e.pointerId !== gesture.id || !gesture.canDrag) return;
     const p = board.pieces.find((q) => q.key === gesture.key);
@@ -291,7 +341,7 @@ export function createBoard({ theme, open }) {
     if (gesture.kind === 'move') {
       const dx = e.clientX - gesture.x, dy = e.clientY - gesture.y;
       if (!gesture.moved && Math.hypot(dx, dy) < 5) return;
-      if (!gesture.moved) {   // picked up: it comes to the front
+      if (!gesture.moved && arranging) {   // picked up: it comes to the front
         board.pieces = [...board.pieces.filter((q) => q !== p), p];
         if (arranging) selected = p.key;
       }
@@ -301,7 +351,7 @@ export function createBoard({ theme, open }) {
     } else {
       gesture.moved = true;
       const d = Math.hypot(e.clientX - gesture.cx, e.clientY - gesture.cy);
-      p.w = clamp(gesture.w * (d / gesture.dist), 70, 700);
+      p.w = clamp(gesture.w * (d / gesture.dist), ...(isSticker(p) ? [30, 500] : [70, 700]));
       let rot = gesture.rot + Math.atan2(e.clientY - gesture.cy, e.clientX - gesture.cx) - gesture.angle;
       const snap = Math.round(rot / (Math.PI / 2)) * (Math.PI / 2);
       if (Math.abs(rot - snap) < 0.05) rot = snap;
@@ -326,7 +376,7 @@ export function createBoard({ theme, open }) {
     const p = selectedPiece();
     if (!p) return;
     e.preventDefault();
-    p.w = clamp(p.w * (e.deltaY < 0 ? 1.06 : 1 / 1.06), 70, 700);
+    p.w = clamp(p.w * (e.deltaY < 0 ? 1.06 : 1 / 1.06), ...(isSticker(p) ? [30, 500] : [70, 700]));
     draw();
     clearTimeout(wheelTimer); wheelTimer = setTimeout(changed, 250);
   }
@@ -341,9 +391,10 @@ export function createBoard({ theme, open }) {
       return;
     }
     const step = e.shiftKey ? 50 : 10;
+    const limits = isSticker(p) ? [30, 500] : [70, 700];
     const act = {
       ArrowLeft: () => { p.x -= step; }, ArrowRight: () => { p.x += step; }, ArrowUp: () => { p.y -= step; }, ArrowDown: () => { p.y += step; },
-      '+': () => { p.w = clamp(p.w * 1.08, 70, 700); }, '=': () => { p.w = clamp(p.w * 1.08, 70, 700); }, '-': () => { p.w = clamp(p.w / 1.08, 70, 700); },
+      '+': () => { p.w = clamp(p.w * 1.08, ...limits); }, '=': () => { p.w = clamp(p.w * 1.08, ...limits); }, '-': () => { p.w = clamp(p.w / 1.08, ...limits); },
       '[': () => { p.rot = (p.rot ?? 0) - Math.PI / 36; }, ']': () => { p.rot = (p.rot ?? 0) + Math.PI / 36; },
     }[e.key];
     if (act) { e.preventDefault(); act(); p.x = clamp(p.x, 0, UNIT); p.y = Math.max(40, p.y); changed(); return; }
@@ -365,14 +416,55 @@ export function createBoard({ theme, open }) {
     const p = selectedPiece();
     if (!p) return;
     board.pieces = board.pieces.filter((q) => q !== p);
-    board.emptied = !onBoard().length;
     selected = null;
     changed(); showPile();
+    stage.focus({ preventScroll: true });
+  }
+  function clearBoard() {   // every print goes back to the pile; the stickers stay where they are
+    if (!printsUp().length) return;
+    board.pieces = board.pieces.filter((p) => isSticker(p));
+    selected = null;
+    changed(); showPile();
+    play('sticker');
+  }
+
+  // ---- stickers -------------------------------------------------------------------------------------------------------
+  async function openStickers() {
+    stickersButton.disabled = true;
+    const k = await needKit();
+    stickersButton.disabled = false;
+    if (!k || !alive) return;
+    if (!tray.childElementCount) {
+      tray.replaceChildren(...k.stickers.map((d) => h('button.collage-piece', {
+        type: 'button', title: d.name, 'aria-label': `Add ${d.name}`, onclick: () => addSticker(d),
+      }, h('img', { src: piecePreviewOf(d), alt: '' }), h('span', d.name))));
+    }
+    stickerDialog.showModal();
+  }
+  const piecePreviewOf = (d) => {
+    const c = document.createElement('canvas'), H = 110, aspect = d.aspect ?? 1;
+    c.height = H; c.width = Math.max(1, Math.round(H * Math.min(aspect, 2.4)));
+    const w = Math.min(c.width, H * aspect) * 0.92;
+    drawSticker(c.getContext('2d'), d, { cx: c.width / 2, cy: H / 2, w });
+    return c.toDataURL('image/png');
+  };
+  function addSticker(def) {
+    stickerDialog.close();
+    // into the middle of what is on screen
+    const r = canvas.getBoundingClientRect();
+    const midY = (Math.min(innerHeight, r.bottom) + Math.max(0, r.top)) / 2;
+    const p = { key: `sticker:${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`, sticker: def.id,
+      x: UNIT / 2 + (Math.random() - 0.5) * 120, y: clamp((midY - r.top) / view.k, 80, view.H - 80), w: 110, rot: (Math.random() - 0.5) * 0.3 };
+    board.pieces.push(p);
+    selected = p.key;
+    changed();
+    play('sticker');
     stage.focus({ preventScroll: true });
   }
   function placeEverything() {
     const placed = new Set(board.pieces.map((p) => p.key));
     for (const it of [...items.values()].filter((i) => !placed.has(i.key)).sort((a, b) => a.created - b.created)) place(it, false);
+    board.pieces = [...board.pieces.filter((p) => !isSticker(p)), ...board.pieces.filter(isSticker)];   // stickers stay on top
     changed(); showPile();
     play('sticker');
   }
@@ -386,7 +478,7 @@ export function createBoard({ theme, open }) {
     const cg = c.getContext('2d');
     cg.scale(k, k);
     paintSurface(cg, { style, colors, H, texture, paintTexture });
-    paintPieces(cg, { style, colors, pieces: onBoard().map((p) => ({ ...p, ...pick(items.get(p.key)) })) });
+    paintPieces(cg, { style, colors, pieces: drawList(), paintSticker: (gg, def, box) => drawSticker(gg, def, { ...box }) });
     return new Promise((resolve, reject) => c.toBlob((b) => (b ? resolve(b) : reject(new Error('Could not create the image'))), 'image/jpeg', 0.9));
   }
   async function prepare() {
@@ -419,6 +511,8 @@ export function createBoard({ theme, open }) {
     destroy() {
       if (saveTimer) persist();
       alive = false;
+      if (stickerDialog.open) stickerDialog.close();
+      stage.removeEventListener('touchstart', onTouchStart);
       resizeObserver.disconnect();
       cancelAnimationFrame(frame);
       urls.forEach((u) => URL.revokeObjectURL(u));

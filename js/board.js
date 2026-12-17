@@ -47,9 +47,40 @@ const surfaces = {
   wall(g, W, H) {
     g.fillStyle = '#e7e5df'; g.fillRect(0, 0, W, H);
     const r = rng(11);
-    for (let i = 0; i < (W * H) / 900; i++) {   // plaster
-      g.fillStyle = r() < 0.5 ? 'rgba(255,255,255,0.35)' : 'rgba(0,0,0,0.035)';
-      g.fillRect(r() * W, r() * H, 1 + r() * 2.5, 1 + r() * 2.5);
+    // plaster: soft cloudy patches at two scales (a little noise, blown up smoothly), like hand-trowelled lime
+    for (const [cell, alpha] of [[70, 0.3], [22, 0.16]]) {
+      const n = document.createElement('canvas');
+      n.width = Math.ceil(W / cell) + 1; n.height = Math.ceil(H / cell) + 1;
+      const ng = n.getContext('2d');
+      for (let y = 0; y < n.height; y++) {
+        for (let x = 0; x < n.width; x++) {
+          const v = r();
+          ng.fillStyle = v < 0.5 ? `rgba(120,112,98,${(0.5 - v) * 0.9})` : `rgba(255,253,246,${(v - 0.5) * 1.2})`;
+          ng.fillRect(x, y, 1, 1);
+        }
+      }
+      g.save(); g.globalAlpha = alpha; g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+      g.drawImage(n, 0, 0, n.width * cell, n.height * cell);
+      g.restore();
+    }
+    g.lineCap = 'round';
+    for (let i = 0; i < (W * H) / 34000; i++) {   // faint trowel sweeps
+      const x = r() * W, y = r() * H, len = 60 + r() * 160, a = (r() - 0.5) * 0.8;
+      g.strokeStyle = r() < 0.55 ? 'rgba(255,255,255,0.09)' : 'rgba(90,82,70,0.025)';
+      g.lineWidth = 18 + r() * 34;
+      g.beginPath(); g.moveTo(x, y);
+      g.quadraticCurveTo(x + Math.cos(a) * len * 0.5, y + Math.sin(a) * len * 0.5 + (r() - 0.5) * 30, x + Math.cos(a) * len, y + Math.sin(a) * len);
+      g.stroke();
+    }
+    for (let i = 0; i < (W * H) / 2600; i++) {   // paper fibres in the finish
+      const x = r() * W, y = r() * H, len = 3 + r() * 9, a = r() * Math.PI;
+      g.strokeStyle = r() < 0.5 ? 'rgba(255,255,255,0.5)' : 'rgba(80,72,60,0.12)';
+      g.lineWidth = 0.5 + r() * 0.6;
+      g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + Math.cos(a + 0.6) * len * 0.5, y + Math.sin(a + 0.6) * len * 0.5, x + Math.cos(a) * len, y + Math.sin(a) * len); g.stroke();
+    }
+    for (let i = 0; i < (W * H) / 700; i++) {   // fine grain and pores
+      g.fillStyle = r() < 0.5 ? 'rgba(255,255,255,0.35)' : 'rgba(0,0,0,0.045)';
+      g.fillRect(r() * W, r() * H, 0.8 + r() * 2.2, 0.8 + r() * 2.2);
     }
     const light = g.createLinearGradient(0, 0, W, H);   // a soft daylight wash
     light.addColorStop(0, 'rgba(255,250,240,0.35)'); light.addColorStop(0.6, 'rgba(255,255,255,0)'); light.addColorStop(1, 'rgba(0,0,0,0.05)');
@@ -173,10 +204,14 @@ export function paintSurface(g, { style, colors, W = UNIT, H, texture = null, pa
   g.restore();
 }
 
-/** Draws pieces ([{ key, x, y, w, rot, aspect, image }]) in order, each sitting on the surface the style's way. */
-export function paintPieces(g, { style, colors, pieces }) {
+/**
+ * Draws pieces ([{ key, x, y, w, rot, aspect, image }]) in order, each sitting on the surface the style's way.
+ * A decoration sticker ({ ..., sticker: def }) is drawn as it is, by paintSticker(g, def, { cx, cy, w, rot }).
+ */
+export function paintPieces(g, { style, colors, pieces, paintSticker = null }) {
   const look = looks[style] ?? looks.grid;
   for (const p of pieces) {
+    if (p.sticker) { paintSticker?.(g, p.sticker, { cx: p.x, cy: p.y, w: p.w, rot: p.rot ?? 0 }); continue; }
     const w = p.w, h = p.w / p.aspect, pad = look.pad(w);
     g.save();
     g.translate(p.x, p.y);
