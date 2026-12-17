@@ -29,6 +29,8 @@ export function dateStamp(ctx, { slots }, date) {
 }
 
 // ---- shared drawing -----------------------------------------------------------------------------------------------
+import { paintTexture } from '../../js/decor.js';
+
 const rng = (seed) => { let s = seed; return () => ((s = (s * 16807) % 2147483647) / 2147483647); };
 // a jagged torn edge along a rectangle's border, as a closed path inside (x, y, w, h)
 const tornRect = (g, x, y, w, h, tooth, seed) => {
@@ -93,9 +95,10 @@ export const frames = [
     id: 'zebra',
     name: 'Zebra',
     colors: { paper: '#f3ecdf', ink: INK, muted: '#5a4a3a' },
+    textures: { zebra: 'collage/backgrounds/zebra-studs.webp' },   // the owner's zebra hide with studded stars
     under(ctx, { width, height, slots }) {
       ctx.fillStyle = '#f3ecdf'; ctx.fillRect(0, 0, width, height);
-      zebra(ctx, 0, 0, width, height, Math.round(width * 0.045), 7);
+      if (!paintTexture(ctx, this.tex?.zebra, 0, 0, width, height)) zebra(ctx, 0, 0, width, height, Math.round(width * 0.045), 7);
       ctx.fillStyle = CREAM;   // a torn cream mat behind each photo
       slots.forEach((s, i) => { const m = Math.round(Math.min(s.w, s.h) * 0.06); tornRect(ctx, s.x - m, s.y - m, s.w + 2 * m, s.h + 2 * m, Math.max(8, m * 0.5), 31 + i); ctx.fill(); });
     },

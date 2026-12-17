@@ -6,6 +6,8 @@
 //               colors: { paper, ink, muted } for the paper and the footer text
 //               under(ctx, geo) paints before the photos, over(ctx, geo) after them (geo: see geometry() below)
 //               images: { strip: 'frames/x-strip.png', grid: '...' } a transparent PNG laid over the whole print
+//               textures: { name: 'collage/backgrounds/x.webp' } pictures the frame paints with (this.tex.name);
+//               paintTexture() below covers an area with one
 //   stickers  [{ id, name, aspect?, draw?(g), image? }]
 //               draw(g) paints into a box 100 units tall and 100 × aspect wide (origin top left);
 //               image: 'stickers/x.png' instead of draw
@@ -47,6 +49,9 @@ export async function loadDecor(theme) {
       ...frames.flatMap((f) => Object.entries(f.images ?? {}).map(async ([k, p]) => {
         try { f.loaded = { ...f.loaded, [k]: await loadImage(url(p)) }; } catch (err) { console.warn(err); }
       })),
+      ...frames.flatMap((f) => Object.entries(f.textures ?? {}).map(async ([k, p]) => {
+        try { f.tex = { ...f.tex, [k]: await loadImage(url(p)) }; } catch (err) { console.warn(err); }
+      })),
       ...stickers.filter((s) => s.image).map(async (s) => {
         try { s.loaded = await loadImage(url(s.image)); s.aspect ??= s.loaded.width / s.loaded.height; } catch (err) { console.warn(err); }
       }),
@@ -55,6 +60,25 @@ export async function loadDecor(theme) {
   })();
   modules.set(theme.id, job);
   return job;
+}
+
+/**
+ * Covers (x, y, w, h) with a photo texture: scaled to the width, repeated downwards, every other copy flipped so
+ * the joins meet edge to edge.
+ */
+export function paintTexture(ctx, img, x, y, w, h) {
+  if (!img) return false;
+  const th = (img.height * w) / img.width;
+  ctx.save();
+  ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
+  for (let k = 0, ty = y; ty < y + h; k++, ty += th) {
+    ctx.save();
+    if (k % 2) { ctx.translate(0, ty * 2 + th); ctx.scale(1, -1); }
+    ctx.drawImage(img, x, ty, w, th);
+    ctx.restore();
+  }
+  ctx.restore();
+  return true;
 }
 
 /** Draws a sticker centred at (cx, cy), w wide, turned by rot radians. */

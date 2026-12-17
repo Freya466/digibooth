@@ -384,6 +384,9 @@ New templates with text: Editorial "Cover story", Y2K "Away message", Retro Rock
 
 ### Realistic photo pieces (owner's assets)
 
+The strip frames reuse them too: Y2K *Leopard & stars* (leopard with pink stars), Y2K *Glitter stars* (pink
+crystal, with a pale label behind the watermark) and Retro *Zebra* (zebra hide with studded stars).
+
 The owner supplied ~100 realistic images (a Drive folder sorted by theme). They are cut out, cleaned and shipped as
 WebP in `themes/<id>/collage/{backgrounds,holders,stickers}/`, listed by the generated `collage/pieces.js`, and shown
 before the code-drawn pieces in each drawer. Rules followed, and to keep following:

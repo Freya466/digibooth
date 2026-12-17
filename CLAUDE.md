@@ -177,6 +177,9 @@ loading and interaction smooth on slower devices. Decide case by case what to ba
   `caption` and `dateStamp`. Frames and stickers are **drawn in code** so they stay sharp at print size; a frame may
   instead give `images: { strip, grid }` (transparent PNGs over the whole print) and a sticker `image` (a PNG), for
   art made outside the code. Stickers draw into a box 100 units tall and `aspect` × 100 wide, and must stay inside it.
+- A frame may also list `textures` (pictures it paints with, e.g. the owner's photo textures in `collage/`); they load
+  into `this.tex`, and `paintTexture()` from `js/decor.js` covers an area with one. Y2K Leopard & stars and Glitter
+  stars and Retro Zebra use the realistic leopard, pink crystal and zebra photos (code-drawn print as fallback).
 - "Plain" is always the first frame. The chosen frame is remembered per theme (`frame:<id>`), the date stamp setting
   globally; stickers and the caption belong to one strip.
 - Stickers: drag to move, the corner handle resizes and turns, × removes. Keys on a focused sticker: arrows move

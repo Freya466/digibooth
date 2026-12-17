@@ -23,6 +23,8 @@ export function dateStamp(ctx, { slots }, date) {
 }
 
 // ---- shared drawing -----------------------------------------------------------------------------------------------
+import { paintTexture } from '../../js/decor.js';
+
 const rng = (seed) => { let s = seed; return () => ((s = (s * 16807) % 2147483647) / 2147483647); };
 const starPath = (g, cx, cy, r, inner = 0.45, rot = 0) => {
   g.beginPath();
@@ -110,8 +112,15 @@ export const frames = [
     id: 'glitter',
     name: 'Glitter stars',
     colors: { paper: '#ffd6ea', ink: '#c2307a', muted: '#a8538a' },
-    under(ctx, { width, height }) { glitter(ctx, 0, 0, width, height, Math.round((width * height) / 900), 11); },
-    over(ctx, { slots, width, footerTop }) {
+    textures: { glitter: 'collage/backgrounds/pink-crystal.webp' },   // the owner's pink crystal glitter
+    under(ctx, { width, height }) {
+      if (!paintTexture(ctx, this.tex?.glitter, 0, 0, width, height)) glitter(ctx, 0, 0, width, height, Math.round((width * height) / 900), 11);
+    },
+    over(ctx, { slots, width, footerTop, footer }) {
+      if (this.tex?.glitter) {   // a calm pink label so the watermark stays readable on the crystals
+        ctx.fillStyle = 'rgba(255,233,244,0.9)';
+        ctx.beginPath(); ctx.roundRect(width * 0.14, footerTop + footer * 0.14, width * 0.72, footer * 0.78, 24); ctx.fill();
+      }
       ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 12;
       for (const s of slots) { ctx.beginPath(); ctx.roundRect(s.x - 6, s.y - 6, s.w + 12, s.h + 12, 16); ctx.stroke(); }
       const r = rng(5), cols = [PINK, BLUE, YELLOW, '#ffffff', LILAC];
@@ -158,9 +167,10 @@ export const frames = [
     id: 'leopard',
     name: 'Leopard & stars',
     colors: { paper: '#f2d9b5', ink: '#3a2a22', muted: '#8a5a3a' },
+    textures: { leopard: 'collage/backgrounds/leopard-stars.webp' },   // the owner's leopard print with pink stars
     under(ctx, { width, height }) {
       ctx.fillStyle = '#e8c79a'; ctx.fillRect(0, 0, width, height);
-      leopard(ctx, 0, 0, width, height, Math.round((width * height) / 5200), 21, width / 600);
+      if (!paintTexture(ctx, this.tex?.leopard, 0, 0, width, height)) leopard(ctx, 0, 0, width, height, Math.round((width * height) / 5200), 21, width / 600);
     },
     over(ctx, { slots, width, footerTop }) {
       for (const s of slots) {
