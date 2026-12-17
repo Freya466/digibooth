@@ -199,6 +199,35 @@ const drawnHolders = [
       g.fillStyle = 'rgba(255,140,198,0.8)'; g.save(); g.translate(20, 2); g.rotate(-0.08); g.fillRect(-9, -3, 18, 6); g.restore();
     },
   },
+  {
+    id: 'candybar', name: 'Candy-bar phone', aspect: 0.44, accepts: 'photo', window: { x: 8, y: 17, w: 28, h: 26, r: 1 },
+    under(g) {
+      shadow(g, 8, 3, 0.3);
+      rr(g, 33, 0, 5, 10, 2, '#9aa3b8');                                  // antenna stub
+      rr(g, 2, 6, 40, 93, 10, lgrad(g, 0, 0, 44, 0, [[0, '#a9c6ff'], [0.45, '#e3edff'], [1, '#7fa2e8']]));
+      clearShadow(g);
+      rr(g, 5, 13, 34, 34, 4, '#1f2030');
+      g.fillStyle = '#5d79b8'; rr(g, 16, 9, 12, 1.6, 0.8, '#5d79b8');        // speaker
+    },
+    over(g) {
+      g.fillStyle = 'rgba(255,255,255,0.18)';
+      g.beginPath(); g.moveTo(8, 17); g.lineTo(22, 17); g.lineTo(12, 43); g.lineTo(8, 43); g.fill();
+      g.fillStyle = '#fff'; g.font = `5px ${LCD}`; g.fillText('xoxo', 10, 21.4);
+      for (let i = 0; i < 4; i++) g.fillRect(28 + i * 1.4, 21 - i * 0.8, 0.9, 0.9 + i * 0.8);
+      // the nav key and soft keys
+      rr(g, 16, 50, 12, 7, 3.5, '#ffffff');
+      g.fillStyle = '#ff6fb5'; g.beginPath(); g.arc(22, 53.5, 1.6, 0, Math.PI * 2); g.fill();
+      rr(g, 6, 51, 8, 4, 2, 'rgba(255,255,255,0.75)'); rr(g, 30, 51, 8, 4, 2, 'rgba(255,255,255,0.75)');
+      g.fillStyle = '#4a6bb0'; g.font = `600 3.2px ${ROUND}`;
+      const keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '*', '0', '#'];
+      keys.forEach((k, i) => {
+        const x = 7 + (i % 3) * 10.5, y = 61 + Math.floor(i / 3) * 8;
+        rr(g, x, y, 9, 6, 3, 'rgba(255,255,255,0.88)');
+        g.fillStyle = '#4a6bb0'; g.textAlign = 'center'; g.fillText(k, x + 4.5, y + 4.3); g.textAlign = 'left';
+      });
+      g.fillStyle = 'rgba(255,255,255,0.35)'; rr(g, 5, 8, 3, 30, 1.5, 'rgba(255,255,255,0.35)');
+    },
+  },
 ];
 
 // ---- extra stickers ---------------------------------------------------------------------------------------------------
@@ -270,6 +299,18 @@ export const holders = [...imageHolders, ...drawnHolders];
 export const stickers = [...imageStickers, ...drawnStickers];
 
 export const templates = [
+  {
+    id: 'text-me', name: 'Text me', background: 'pink-plastic',
+    items: [
+      { kind: 'holder', id: 'candybar', x: 0.24, y: 0.26, w: 0.3, rot: -0.1 },
+      { kind: 'holder', id: 'pink-flip-console', x: 0.7, y: 0.25, w: 0.42, rot: 0.08 },
+      { kind: 'holder', id: 'swivel-phone', x: 0.68, y: 0.7, w: 0.46, rot: -0.06 },
+      { kind: 'holder', id: 'flip-phone', x: 0.25, y: 0.76, w: 0.3, rot: 0.1 },
+      { kind: 'sticker', id: 'xoxo', x: 0.5, y: 0.5, w: 0.36, rot: -0.08 },
+      { kind: 'sticker', id: 'pixel-heart', x: 0.88, y: 0.9, w: 0.14, rot: 0.2 },
+      { kind: 'sticker', id: 'sparkle', x: 0.1, y: 0.1, w: 0.12, rot: 0 },
+    ],
+  },
   {
     id: 'camera-roll', name: 'Camera roll', background: 'sequin-waves',
     items: [

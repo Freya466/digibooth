@@ -162,6 +162,58 @@ const drawnHolders = [
       g.textAlign = 'start';
     },
   },
+  {
+    id: 'binder-page', name: 'Ring-binder page', aspect: 0.8, accepts: 'photo', window: { x: 20, y: 10, w: 52, h: 56 },
+    under(g) {
+      shadow(g, 6, 2, 0.22);
+      g.fillStyle = '#fbfaf6'; g.fillRect(4, 0, 76, 100);
+      clearShadow(g);
+      g.strokeStyle = 'rgba(122,46,53,0.35)'; g.lineWidth = 0.4;
+      g.beginPath(); g.moveTo(16, 0); g.lineTo(16, 100); g.stroke();
+      g.strokeStyle = 'rgba(40,40,40,0.12)';
+      for (let y = 74; y < 96; y += 5) { g.beginPath(); g.moveTo(20, y); g.lineTo(74, y); g.stroke(); }
+      g.fillStyle = '#eceae4';
+      for (const y of [14, 50, 86]) { g.beginPath(); g.arc(10, y, 2.4, 0, Math.PI * 2); g.fill(); }
+    },
+    over(g) {
+      g.strokeStyle = 'rgba(0,0,0,0.25)'; g.lineWidth = 0.3; g.strokeRect(20, 10, 52, 56);
+      g.fillStyle = '#1e1e1e'; g.font = `italic 500 4.6px ${SERIF}`; g.fillText('Plate iii.', 20, 72);
+      g.font = `600 2.4px ${SANS}`; g.fillStyle = '#777'; g.textAlign = 'right'; g.fillText('DIGIBOOTH · ARCHIVE', 72, 72); g.textAlign = 'left';
+      // the rings
+      for (const y of [14, 50, 86]) {
+        g.fillStyle = '#cfd1d4'; g.strokeStyle = '#8d9095'; g.lineWidth = 0.6;
+        g.beginPath(); g.ellipse(6, y, 7, 2.6, 0, 0, Math.PI * 2); g.lineWidth = 1.8;
+        g.strokeStyle = lgrad(g, 0, y - 3, 0, y + 3, [[0, '#f2f3f5'], [0.5, '#a5a8ad'], [1, '#6f7277']]); g.stroke();
+        g.fillStyle = '#4a4a4a'; g.beginPath(); g.arc(10, y, 1.2, 0, Math.PI * 2); g.fill();
+      }
+    },
+  },
+  {
+    id: 'magazine', name: 'Magazine spread', aspect: 1.42, accepts: 'photo', window: { x: 3, y: 3, w: 66, h: 94 },
+    under(g) {
+      shadow(g, 7, 3, 0.25);
+      g.fillStyle = '#fbfaf6'; g.fillRect(0, 0, 142, 100);
+      clearShadow(g);
+    },
+    over(g) {
+      // the gutter
+      g.fillStyle = lgrad(g, 64, 0, 80, 0, [[0, 'rgba(0,0,0,0)'], [0.45, 'rgba(0,0,0,0.18)'], [0.5, 'rgba(0,0,0,0.28)'], [0.55, 'rgba(0,0,0,0.1)'], [1, 'rgba(0,0,0,0)']]);
+      g.fillRect(64, 0, 16, 100);
+      // the right page
+      g.fillStyle = '#1e1e1e';
+      g.font = `600 2.6px ${SANS}`; g.fillText('DIGIBOOTH  ·  ISSUE 01', 80, 9);
+      g.fillStyle = BURGUNDY; g.fillText('PORTRAITS', 122, 9);
+      g.fillStyle = '#1e1e1e'; g.font = `italic 500 11px ${SERIF}`;
+      g.fillText('The', 80, 26); g.fillText('portrait', 80, 37); g.fillText('issue.', 80, 48);
+      g.font = `500 3px ${SERIF}`; g.fillStyle = '#444';
+      g.fillText('Four frames, one curtain,', 80, 56); g.fillText('and the light of a booth.', 80, 60);
+      g.fillStyle = 'rgba(30,30,30,0.18)';
+      for (const col of [80, 111]) for (let y = 68; y < 92; y += 3) g.fillRect(col, y, y === 89 ? 16 : 27, 1);
+      g.fillStyle = BURGUNDY; g.font = `500 6px ${SERIF}`; g.fillText('“', 80, 70.5);
+      g.fillStyle = '#999'; g.font = `600 2.2px ${SANS}`; g.fillText('12', 136, 96);
+      g.fillStyle = '#fff'; g.fillText('PHOTOGRAPHED AT THE BOOTH', 6, 94);
+    },
+  },
 ];
 
 // ---- extra stickers ---------------------------------------------------------------------------------------------------
@@ -215,6 +267,17 @@ export const holders = [...imageHolders, ...drawnHolders];
 export const stickers = [...imageStickers, ...drawnStickers];
 
 export const templates = [
+  {
+    id: 'portrait-issue', name: 'Portrait issue', background: 'laid-paper',
+    items: [
+      { kind: 'holder', id: 'magazine', x: 0.5, y: 0.24, w: 0.94, rot: -0.02 },
+      { kind: 'holder', id: 'binder-page', x: 0.32, y: 0.66, w: 0.5, rot: -0.04 },
+      { kind: 'holder', id: 'print', x: 0.74, y: 0.7, w: 0.38, rot: 0.07 },
+      { kind: 'sticker', id: 'stamp', x: 0.8, y: 0.9, w: 0.2, rot: -0.15 },
+      { kind: 'sticker', id: 'fig', x: 0.74, y: 0.5, w: 0.22, rot: 0.03 },
+      { kind: 'sticker', id: 'tape', x: 0.74, y: 0.56, w: 0.2, rot: -0.1 },
+    ],
+  },
   {
     id: 'still-life', name: 'Still life', background: 'laid-paper',
     items: [

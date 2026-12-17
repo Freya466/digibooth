@@ -360,13 +360,13 @@ must stay inside it.
 
 | Booth | Backgrounds | Holders | Stickers |
 |---|---|---|---|
-| Y2K Digicam | lilac glitter ✓, disco tiles ✓, dreamy sky ✓, pastel checks ✓; *holographic foil, pink fur (C2)* | silver ✓ / pink ✓ digicam, flip phone ✓, mp3 player ✓, OS window "photo.jpg" ✓, CRT "on the internet" ✓, sticker strip ✓; *gold/red digicams, candy-bar phone (C3)* | the 22 decor stickers ✓ + chrome heart ✓, balloon dog ✓, "not your baby" ✓, "that girl" ✓, "angel" ✓, 8-ball ✓, sparkle cloud ✓ |
-| Retro Rock | checkerboard ✓, harlequin ✓, burgundy leopard ✓ (photo), tiger ✓ (photo), zebra studs ✓ (photo), vinyl ✓; *denim, brown corduroy, red velvet leopard (C2)* | polaroid ✓, film strip ✓, jeans pocket ✓, lace clipboard ✓; *record sleeve, cassette, CD case, ticket stub, scalloped photo corners (C3)* | decor stickers ✓ + cherries ✓, gingham star ✓, velvet bow ✓, safety pin ✓, playing cards ✓, dice ✓, alarm clock ✓, earbuds ✓ |
-| Minimal Editorial | warm paper ✓, concrete ✓, cowhide ✓, burgundy board ✓; *cream lace (C2)* | pinned card ✓, dossier clipboard ✓, booth slot "photos delivered here" ✓, contact sheet ✓, gallery mat ✓; *ring-binder page, magazine spread (C3)* | decor stickers ✓ + binder clip ✓, typed label ✓, push pin ✓, handwritten note ✓ |
+| Y2K Digicam | lilac glitter ✓, disco tiles ✓, dreamy sky ✓, pastel checks ✓; *holographic foil, pink fur (C2)* | silver ✓ / pink ✓ digicam, flip phone ✓, mp3 player ✓, OS window "photo.jpg" ✓, CRT "on the internet" ✓, sticker strip ✓; gold ✓ / red ✓ digicams (photo), candy-bar phone ✓ | the 22 decor stickers ✓ + chrome heart ✓, balloon dog ✓, "not your baby" ✓, "that girl" ✓, "angel" ✓, 8-ball ✓, sparkle cloud ✓ |
+| Retro Rock | checkerboard ✓, harlequin ✓, burgundy leopard ✓ (photo), tiger ✓ (photo), zebra studs ✓ (photo), vinyl ✓; *denim, brown corduroy, red velvet leopard (C2)* | polaroid ✓, film strip ✓, jeans pocket ✓, lace clipboard ✓; record sleeve ✓, cassette ✓, CD case ✓, ticket stub ✓, scalloped photo corners ✓ | decor stickers ✓ + cherries ✓, gingham star ✓, velvet bow ✓, safety pin ✓, playing cards ✓, dice ✓, alarm clock ✓, earbuds ✓ |
+| Minimal Editorial | warm paper ✓, concrete ✓, cowhide ✓, burgundy board ✓; *cream lace (C2)* | pinned card ✓, dossier clipboard ✓, booth slot "photos delivered here" ✓, contact sheet ✓, gallery mat ✓; ring-binder page ✓, magazine spread ✓ | decor stickers ✓ + binder clip ✓, typed label ✓, push pin ✓, handwritten note ✓ |
 
-✓ = shipped in C1. Templates (C1): Y2K "Digicam wall" and "Online"; Retro Rock "Checkerboard" and "Clipboard";
+✓ = shipped (C1, C3). Templates: Y2K "Text me" (C3); Retro Rock "Mixtape" (C3); Editorial "Portrait issue" (C3); and from C1: Y2K "Digicam wall" and "Online"; Retro Rock "Checkerboard" and "Clipboard";
 Editorial "Pinned grid" and "Dossier". Phases: **C1** editor core (done) · **C2** generated textures · **C3** the
-remaining holders · **C4** text in the theme's fonts, more templates. GIF mode comes later as "animate this page".
+remaining holders (done) · **C4** text in the theme's fonts, more templates. GIF mode comes later as "animate this page".
 
 ### Realistic photo pieces (owner's assets)
 

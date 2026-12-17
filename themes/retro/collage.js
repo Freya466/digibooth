@@ -158,6 +158,136 @@ const drawnHolders = [
       rr(g, 31, 2.5, 12, 3, 1.5, '#5f6670');
     },
   },
+  {
+    id: 'record-sleeve', name: 'Record sleeve', aspect: 1.2, accepts: 'photo', window: { x: 7, y: 7, w: 82, h: 70 },
+    under(g) {
+      // the record, half out of the sleeve
+      shadow(g, 7, 3, 0.3);
+      g.fillStyle = '#161211'; g.beginPath(); g.arc(72, 50, 46, 0, Math.PI * 2); g.fill();
+      clearShadow(g);
+      g.strokeStyle = 'rgba(255,255,255,0.07)'; g.lineWidth = 0.4;
+      for (let r = 14; r < 45; r += 1.6) { g.beginPath(); g.arc(72, 50, r, 0, Math.PI * 2); g.stroke(); }
+      g.fillStyle = 'rgba(255,255,255,0.1)';
+      g.beginPath(); g.moveTo(72, 50); g.arc(72, 50, 45, -0.9, -0.55); g.closePath(); g.fill();
+      g.fillStyle = C.mustard; g.beginPath(); g.arc(72, 50, 12, 0, Math.PI * 2); g.fill();
+      g.fillStyle = '#161211'; g.beginPath(); g.arc(72, 50, 1.4, 0, Math.PI * 2); g.fill();
+      // the sleeve
+      shadow(g, 6, 2, 0.35);
+      g.fillStyle = C.cream; g.fillRect(0, 2, 96, 96);
+      clearShadow(g);
+    },
+    over(g) {
+      // ring wear and a worn edge
+      g.strokeStyle = 'rgba(90,53,38,0.16)'; g.lineWidth = 1.6;
+      g.beginPath(); g.arc(48, 50, 40, 0, Math.PI * 2); g.stroke();
+      g.fillStyle = C.burgundy; g.fillRect(7, 80, 82, 11);
+      g.fillStyle = C.cream; g.font = `italic 600 6.4px ${SERIF}`; g.fillText('Digibooth', 10, 88);
+      g.font = `800 3px ${SANS}`; g.textAlign = 'right'; g.fillText('SIDE A  ·  33⅓ RPM', 86, 87.6); g.textAlign = 'left';
+    },
+  },
+  {
+    id: 'cassette', name: 'Cassette', aspect: 1.58, accepts: 'photo', window: { x: 16, y: 12, w: 126, h: 40, r: 1.5 },
+    under(g) {
+      shadow(g, 7, 3, 0.3);
+      rr(g, 1, 1, 156, 98, 6, lgrad(g, 0, 0, 0, 100, [[0, '#3a2a24'], [1, '#221814']]));
+      clearShadow(g);
+      rr(g, 10, 7, 138, 60, 3, C.cream);             // the label
+    },
+    over(g) {
+      // label stripes and writing
+      g.fillStyle = C.burgundy; g.fillRect(10, 54, 138, 4); g.fillStyle = C.mustard; g.fillRect(10, 58, 138, 2.5);
+      g.fillStyle = C.ink; g.font = `800 5px ${SANS}`; g.fillText('A', 13, 65.5);
+      g.font = `italic 600 5px ${SERIF}`; g.fillText('mixtape for us', 22, 65.6);
+      g.font = `800 3.4px ${SANS}`; g.textAlign = 'right'; g.fillText('C-60', 145, 65.4); g.textAlign = 'left';
+      // the reel window
+      rr(g, 44, 70, 70, 18, 9, '#1a1210');
+      rr(g, 52, 73, 54, 12, 6, 'rgba(255,255,255,0.12)');
+      for (const x of [60, 98]) {
+        g.fillStyle = '#efe4cf'; g.beginPath(); g.arc(x, 79, 5, 0, Math.PI * 2); g.fill();
+        g.fillStyle = '#1a1210';
+        for (let k = 0; k < 6; k++) { const a = k * Math.PI / 3; g.fillRect(x + Math.cos(a) * 3 - 0.6, 79 + Math.sin(a) * 3 - 0.6, 1.2, 1.2); }
+      }
+      g.fillStyle = '#5b3a2e'; g.fillRect(65, 76, 28, 6);
+      // the bottom ramp, holes and screws
+      g.fillStyle = '#2d201b';
+      g.beginPath(); g.moveTo(34, 99); g.lineTo(40, 90); g.lineTo(118, 90); g.lineTo(124, 99); g.fill();
+      for (const x of [52, 79, 106]) { g.fillStyle = '#120c0a'; g.beginPath(); g.arc(x, 95, 1.6, 0, Math.PI * 2); g.fill(); }
+      for (const [x, y] of [[5, 5], [153, 5], [5, 95], [153, 95]]) {
+        g.fillStyle = '#9a8a7a'; g.beginPath(); g.arc(x, y, 1.6, 0, Math.PI * 2); g.fill();
+        g.strokeStyle = '#4a3a30'; g.lineWidth = 0.4; g.beginPath(); g.moveTo(x - 1, y); g.lineTo(x + 1, y); g.stroke();
+      }
+    },
+  },
+  {
+    id: 'cd-case', name: 'CD case', aspect: 1.14, accepts: 'photo', window: { x: 13, y: 4, w: 98, h: 92 },
+    under(g) {
+      shadow(g, 7, 3, 0.3);
+      g.fillStyle = '#1d1918'; g.fillRect(0, 0, 114, 100);
+      clearShadow(g);
+    },
+    over(g) {
+      // the hinge with its ridges
+      g.fillStyle = 'rgba(30,26,24,0.92)'; g.fillRect(0, 0, 11, 100);
+      g.strokeStyle = 'rgba(255,255,255,0.22)'; g.lineWidth = 0.5;
+      for (let y = 6; y < 96; y += 3) { g.beginPath(); g.moveTo(3, y); g.lineTo(8, y); g.stroke(); }
+      // the clear lid: an edge and two glares
+      g.strokeStyle = 'rgba(255,255,255,0.45)'; g.lineWidth = 0.8; g.strokeRect(11.4, 0.4, 102.2, 99.2);
+      g.fillStyle = 'rgba(255,255,255,0.16)';
+      g.beginPath(); g.moveTo(40, 0); g.lineTo(70, 0); g.lineTo(28, 100); g.lineTo(-2, 100); g.closePath();
+      g.save(); g.beginPath(); g.rect(11, 0, 103, 100); g.clip();
+      g.beginPath(); g.moveTo(52, 0); g.lineTo(78, 0); g.lineTo(36, 100); g.lineTo(10, 100); g.closePath(); g.fill();
+      g.fillStyle = 'rgba(255,255,255,0.08)'; g.beginPath(); g.moveTo(90, 0); g.lineTo(98, 0); g.lineTo(56, 100); g.lineTo(48, 100); g.closePath(); g.fill();
+      g.restore();
+    },
+  },
+  {
+    id: 'ticket', name: 'Ticket stub', aspect: 2.1, accepts: 'photo', window: { x: 8, y: 10, w: 118, h: 80 },
+    under(g) {
+      const T = () => {
+        // a ticket with half-round notches where the stub tears off
+        g.beginPath(); g.moveTo(0, 0); g.lineTo(131, 0); g.arc(136, 0, 5, Math.PI, 0, true); g.lineTo(210, 0);
+        g.lineTo(210, 100); g.lineTo(141, 100); g.arc(136, 100, 5, 0, Math.PI, true); g.lineTo(0, 100); g.closePath();
+      };
+      shadow(g, 6, 3, 0.3); T(); g.fillStyle = C.mustard; g.fill(); clearShadow(g);
+      g.save(); T(); g.clip();
+      g.strokeStyle = 'rgba(110,29,36,0.35)'; g.lineWidth = 0.6; g.strokeRect(4, 4, 202, 92);
+      g.restore();
+    },
+    over(g) {
+      g.strokeStyle = C.ink; g.lineWidth = 0.8; g.strokeRect(8, 10, 118, 80);
+      // perforation
+      g.fillStyle = 'rgba(42,23,18,0.55)';
+      for (let y = 4; y < 98; y += 4) { g.beginPath(); g.arc(136, y, 0.9, 0, Math.PI * 2); g.fill(); }
+      g.fillStyle = C.burgundy; g.textAlign = 'center';
+      g.save(); g.translate(173, 50); g.rotate(-Math.PI / 2);
+      g.font = `800 11px ${SANS}`; g.fillText('ADMIT ONE', 0, -6);
+      g.font = `italic 600 6px ${SERIF}`; g.fillText('Digibooth · Row 4', 0, 4);
+      g.font = `800 4px ${SANS}`; g.fillText('Nº 004213', 0, 13);
+      g.restore(); g.textAlign = 'left';
+    },
+  },
+  {
+    id: 'photo-corners', name: 'Photo corners', aspect: 0.8, accepts: 'photo', window: { x: 4, y: 4, w: 72, h: 92 },
+    under(g) {
+      shadow(g, 5, 2, 0.28); g.fillStyle = '#fbf8f1'; g.fillRect(2, 2, 76, 96); clearShadow(g);
+    },
+    over(g) {
+      // four scalloped paper corners holding the photo
+      const corner = (x, y, sx, sy) => {
+        g.save(); g.translate(x, y); g.scale(sx, sy);
+        shadow(g, 2, 1, 0.3);
+        g.beginPath(); g.moveTo(-2, -2); g.lineTo(18, -2);
+        const n = 5; for (let i = 0; i < n; i++) {
+          const ax = 18 - (i * 20) / n, ay = -2 + (i * 20) / n, bx = 18 - ((i + 1) * 20) / n, by = -2 + ((i + 1) * 20) / n;
+          g.quadraticCurveTo((ax + bx) / 2 + 1.6, (ay + by) / 2 + 1.6, bx, by);
+        }
+        g.closePath(); g.fillStyle = C.burgundy; g.fill(); clearShadow(g);
+        g.strokeStyle = 'rgba(255,255,255,0.18)'; g.lineWidth = 0.4; g.stroke();
+        g.restore();
+      };
+      corner(2, 2, 1, 1); corner(78, 2, -1, 1); corner(2, 98, 1, -1); corner(78, 98, -1, -1);
+    },
+  },
 ];
 
 // ---- extra stickers ---------------------------------------------------------------------------------------------------
@@ -271,6 +401,19 @@ export const holders = [...imageHolders, ...drawnHolders];
 export const stickers = [...imageStickers, ...drawnStickers];
 
 export const templates = [
+  {
+    id: 'mixtape', name: 'Mixtape', background: 'velvet-stripe',
+    items: [
+      { kind: 'holder', id: 'record-sleeve', x: 0.4, y: 0.155, w: 0.62, rot: -0.05 },
+      { kind: 'holder', id: 'cassette', x: 0.56, y: 0.42, w: 0.6, rot: 0.06 },
+      { kind: 'holder', id: 'cd-case', x: 0.28, y: 0.645, w: 0.42, rot: -0.07 },
+      { kind: 'holder', id: 'photo-corners', x: 0.76, y: 0.645, w: 0.32, rot: 0.08 },
+      { kind: 'holder', id: 'ticket', x: 0.48, y: 0.875, w: 0.72, rot: -0.03 },
+      { kind: 'sticker', id: 'red-lips', x: 0.86, y: 0.26, w: 0.18, rot: 0.2 },
+      { kind: 'sticker', id: 'gingham-bow', x: 0.13, y: 0.4, w: 0.18, rot: -0.2 },
+      { kind: 'sticker', id: 'star', x: 0.9, y: 0.8, w: 0.12, rot: 0.3 },
+    ],
+  },
   {
     id: 'rock-den', name: 'Rock den', background: 'burgundy-leopard',
     items: [

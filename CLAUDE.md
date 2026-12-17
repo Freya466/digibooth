@@ -72,7 +72,8 @@ A themeable digital photobooth web app. It makes nostalgic printed photobooth st
 6. Gallery: on-device, themed, view / save / delete / clear **(done)**. Next in the gallery: GIF mode (owner's
    decision: it belongs to the gallery). With only the final strip stored, a GIF is made by cutting the strip into its
    4 frames (filter and decorations already baked in). Plan: a small vendored GIF encoder, saved like the strip.
-7. Collages: C1 editor core **(done)**; C2 generated textures; C3 remaining holders; C4 text, more templates.
+7. Collages: C1 editor core **(done)**; realistic photo pieces from the owner **(done)**; C3 remaining holders
+   **(done)**; C2 generated textures (mostly covered by the photo pieces); C4 text, more templates.
 
 ## Landing scene (pop-up paper)
 
