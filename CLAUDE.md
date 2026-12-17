@@ -69,9 +69,8 @@ A themeable digital photobooth web app. It makes nostalgic printed photobooth st
 3. Second theme (Y2K paper bedroom), theme filters, per-theme switcher and stylesheet. **(done)**
 4. Decorate: themed frames, stickers, caption, date stamp. **(done)**
 5. Polish: sounds and print/develop animations **(done)**; more themes: Retro Rock **(done)**, plus the Themes picker.
-6. Gallery: on-device, themed, view / save / delete / clear **(done)**. Next in the gallery: GIF mode (owner's
-   decision: it belongs to the gallery). With only the final strip stored, a GIF is made by cutting the strip into its
-   4 frames (filter and decorations already baked in). Plan: a small vendored GIF encoder, saved like the strip.
+6. Gallery: on-device, themed, view / save / delete / clear **(done)**; the interactive board **(done)**. GIF mode
+   was dropped by the owner for now (a moving save format may come back later as a new idea of theirs).
 7. Collages: C1 editor core **(done)**; realistic photo pieces from the owner **(done)**; C3 remaining holders
    **(done)**; C4 text and more templates **(done)**; C2 generated textures (mostly covered by the photo pieces).
 
@@ -138,6 +137,17 @@ loading and interaction smooth on slower devices. Decide case by case what to ba
   CSS in `css/gallery.css`, keyed by `.gallery[data-style=…]` like the print styles), `title`, `intro`, `empty`.
 - The gallery shows strips from every theme; a strip printed in another booth carries that booth's name.
 - Storage can be unavailable (private browsing): the store fails softly and the page says so.
+- **Board** (the first tab; Board / Strips / Collages): the gallery page as a surface you arrange, owner's decision
+  instead of a GIF flipbook. One board per booth (IndexedDB store `boards`, keyed by theme id: `getBoard`,
+  `putBoard`), holding every strip and collage page from any booth. Only positions are stored:
+  `pieces: [{ key: 'strip:<id>' | 'collage:<id>', x, y, w, rot }]` in board units (1000 wide, the board grows down),
+  in stacking order. On the first visit everything is laid out; afterwards new prints wait in a "Just printed" pile.
+  `js/board.js` paints the surface and the pieces by `gallery.style` (wall: matted black frames on plaster with a
+  picture rail; scrapbook: taped prints on dotted pastel paper; corkboard: push pins on cork), optional
+  `gallery.board.texture`; `js/screens/gallery-board.js` is the interaction. Tap opens a piece. **Arrange** (button)
+  is needed to drag on touch, so the page still scrolls; a mouse can drag at any time. In Arrange: drag, corner
+  handle turns and resizes, To front, Back to pile, drag or tap from the pile; keys arrows, + / −, [ / ], Delete.
+  "Save board" exports the board as one JPEG (1080 wide), prepared ahead so iOS can share from the tap.
 
 ## Collages (gallery → Collages, `#/collage?id=…`)
 

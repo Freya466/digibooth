@@ -1,11 +1,14 @@
 // The gallery's storage: printed strips and collage pages kept in this browser (IndexedDB), never sent anywhere.
 // Strip: { id, created, theme, layout, filter, blob (the full print, JPEG), thumb (a small JPEG) }.
 // Collage page: { id, created, updated, theme, size, background, items, thumb } (see js/collage/render.js).
+// Board: { id (the booth's theme id), pieces: [{ key: '<strip|collage>:<id>', x, y, w, rot }] (stacking order) } — where strips and collages are
+// arranged on that booth's gallery board (see js/board.js). Only positions; the pictures stay in their own stores.
 // Every function fails softly: if storage is unavailable (private browsing, quota), callers get null / [].
 
 const DB = 'digibooth-gallery';
 const STORE = 'strips';
 const PAGES = 'collages';
+const BOARDS = 'boards';
 const THUMB_W = 360;
 
 let dbPromise = null;
@@ -13,11 +16,12 @@ let dbPromise = null;
 function open() {
   if (!('indexedDB' in globalThis)) return Promise.resolve(null);
   dbPromise ??= new Promise((resolve) => {
-    const req = indexedDB.open(DB, 2);
+    const req = indexedDB.open(DB, 3);
     req.onupgradeneeded = (e) => {
       const db = req.result;
       if (e.oldVersion < 1) db.createObjectStore(STORE, { keyPath: 'id' }).createIndex('created', 'created');
       if (e.oldVersion < 2) db.createObjectStore(PAGES, { keyPath: 'id' });
+      if (e.oldVersion < 3) db.createObjectStore(BOARDS, { keyPath: 'id' });
     };
     req.onsuccess = () => resolve(req.result);
     req.onerror = () => resolve(null);
@@ -100,4 +104,14 @@ export async function listCollages() {
 }
 export const getCollage = async (id) => (await run('readonly', (s) => s.get(id), PAGES)) ?? null;
 export const deleteCollage = async (id) => (await run('readwrite', (s) => s.delete(id), PAGES)) !== null;
+
+// ---- boards ------------------------------------------------------------------------------------------------------
+
+/** The booth's board, or an empty one ({ id, pieces: [] }, no `updated`). Null if storage is unavailable. */
+export async function getBoard(id) {
+  const rec = await run('readonly', (s) => s.get(id), BOARDS);
+  if (rec === null && !(await open())) return null;
+  return rec ?? { id, pieces: [] };
+}
+export const putBoard = async (board) => (await run('readwrite', (s) => s.put({ ...board, updated: Date.now() }), BOARDS)) !== null;
 export { newId };

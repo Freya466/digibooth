@@ -8,6 +8,7 @@ import { play, soundToggle } from '../sound.js';
 import { saveImage, canShareImage, stripFilename } from '../save.js';
 import { listStrips, getStrip, deleteStrip, clearStrips, listCollages, putCollage, deleteCollage, newId } from '../gallery-store.js';
 import { SIZES, loadKit, fromTemplate, renderPage } from '../collage/render.js';
+import { createBoard } from './gallery-board.js';
 
 const KEEP_NOTE = 'Kept only on this device. Save to Photos to keep a strip for good.';
 
@@ -32,9 +33,10 @@ export async function mount(root, ctx) {
   const unavailable = h('p.gallery-empty', { hidden: true },
     'This browser is not keeping photos for Digibooth (private browsing can do this). Strips can still be saved to your device when you print them.');
 
-  // ---- tabs: Strips | Collages ---------------------------------------------------------------------------------------
-  let tab = new URLSearchParams(location.hash.split('?')[1] ?? '').get('tab') === 'collages' ? 'collages' : 'strips';
-  const tabButtons = [['strips', 'Strips'], ['collages', 'Collages']].map(([id, label]) => h('button.gallery-tab', {
+  // ---- tabs: Board | Strips | Collages -------------------------------------------------------------------------------
+  const asked = new URLSearchParams(location.hash.split('?')[1] ?? '').get('tab');
+  let tab = ['strips', 'collages'].includes(asked) ? asked : 'board';
+  const tabButtons = [['board', 'Board'], ['strips', 'Strips'], ['collages', 'Collages']].map(([id, label]) => h('button.gallery-tab', {
     type: 'button', role: 'tab', id: `gallery-tab-${id}`, 'aria-controls': `gallery-panel-${id}`, dataset: { tab: id },
     onclick: () => showTab(id),
   }, label));
@@ -47,13 +49,32 @@ export async function mount(root, ctx) {
     h('div.gallery-meta', h('button.shutter.collage-new', { type: 'button', onclick: () => newCollage() }, h('span.shutter-label', 'New collage'))),
     collageGrid, collageEmpty);
 
+  // the board: every strip and collage, arranged by hand on this booth's wall / page / corkboard
+  const board = createBoard({ theme, open: (kind, id) => (kind === 'strip' ? openStrip(id) : openCollage(id)) });
+  const boardEmpty = h('div.gallery-empty', { hidden: true },
+    h('p', g.empty ?? 'No strips yet. Print one and it will appear here.'),
+    h('button.shutter', { type: 'button', onclick: () => ctx.go('camera') }, h('span.shutter-label', 'Take photos')));
+  const boardPanel = h('section.gallery-panel', { id: 'gallery-panel-board', role: 'tabpanel', 'aria-labelledby': 'gallery-tab-board' },
+    board.el, boardEmpty);
+  async function refreshBoard() {
+    const [s, c] = await Promise.all([listStrips(), listCollages()]);
+    if (!alive) return;
+    const any = (s?.length ?? 0) + (c?.length ?? 0) > 0;
+    boardEmpty.hidden = any || s === null;
+    board.el.hidden = !any;
+    await board.refresh(s ?? [], c ?? []);
+  }
+
   function showTab(id) {
     tab = id;
     tabButtons.forEach((b) => b.setAttribute('aria-selected', String(b.dataset.tab === id)));
+    boardPanel.hidden = id !== 'board';
     stripsPanel.hidden = id !== 'strips';
     collagesPanel.hidden = id !== 'collages';
-    history.replaceState(null, '', id === 'collages' ? '#/gallery?tab=collages' : '#/gallery');
+    page.dataset.tab = id;
+    history.replaceState(null, '', id === 'board' ? '#/gallery' : `#/gallery?tab=${id}`);
     if (id === 'collages') refreshCollages();
+    if (id === 'board') refreshBoard().then(() => board.shown());
   }
 
   const page = h('main.gallery', { dataset: { style: g.style ?? 'grid' } },
@@ -61,7 +82,7 @@ export async function mount(root, ctx) {
       h('h2.gallery-title', g.title ?? 'Gallery'),
       h('p.gallery-intro', g.intro ?? KEEP_NOTE),
       h('div.gallery-tabs', { role: 'tablist', 'aria-label': 'Gallery' }, ...tabButtons)),
-    stripsPanel, collagesPanel,
+    boardPanel, stripsPanel, collagesPanel,
     g.intro ? h('p.gallery-keep', KEEP_NOTE) : null);
 
   const chooser = h('dialog.collage-chooser', { 'aria-labelledby': 'chooser-title', dataset: { style: g.style ?? 'grid' } });
@@ -135,6 +156,12 @@ export async function mount(root, ctx) {
     if (!viewer.open) viewer.showModal();
   }
 
+  async function openStrip(id) {
+    if (!strips.some((s) => s.id === id)) await refresh();
+    const i = strips.findIndex((s) => s.id === id);
+    if (i >= 0) open(i);
+  }
+
   function step(d) {
     if (current) open(Math.max(0, Math.min(strips.length - 1, current.index + d)));
   }
@@ -157,6 +184,7 @@ export async function mount(root, ctx) {
     const { index, record } = current;
     if (!(await deleteStrip(record.id))) { viewNote.textContent = 'The strip could not be deleted.'; return; }
     await refresh();
+    if (tab === 'board') refreshBoard();
     if (!strips.length) viewer.close();
     else open(Math.min(index, strips.length - 1));
   }
@@ -250,6 +278,7 @@ export async function mount(root, ctx) {
 
   return () => {
     alive = false;
+    board.destroy();
     if (viewer.open) viewer.close();
     if (chooser.open) chooser.close();
     urls.forEach((u) => URL.revokeObjectURL(u));
