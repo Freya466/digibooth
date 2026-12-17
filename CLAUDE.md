@@ -159,7 +159,7 @@ loading and interaction smooth on slower devices. Decide case by case what to ba
 
 - Owner's decisions: themed collage pages made from the gallery's strips; mixed art (generated textures for fabric
   backgrounds, holders and stickers drawn in code); page sizes **9:16 (1080×1920)** and **4:5 (1080×1350)**; templates
-  are starting points; all the elements in `docs/STYLE.md` §8, built in phases (C1 editor core done; C2 generated
+  are starting points; all the elements in `docs/STYLE.md` §9, built in phases (C1 editor core done; C2 generated
   textures; C3 remaining holders; C4 text and more templates).
 - Pages are kept on this device (IndexedDB store `collages`, `js/gallery-store.js`: `putCollage`, `listCollages`,
   `getCollage`, `deleteCollage`) with a small thumbnail. A page: `{ id, theme, size, background, items }`; an item:
@@ -176,7 +176,7 @@ loading and interaction smooth on slower devices. Decide case by case what to ba
   `collage/pieces.js` (`imageBackgrounds`, `imageHolders`, `imageStickers`); a theme's `collage.js` puts them before
   its code-drawn pieces. A holder with `image` paints the photo in its `window`, then the picture on top; a background
   with `image` covers the page (`tile` repeats it). Logos are painted out. Rebuild with `tools/assets/` (see
-  `docs/STYLE.md` §8); the raw originals stay out of the repo.
+  `docs/STYLE.md` §9); the raw originals stay out of the repo.
 - Text: an item `{ kind: 'text', id: <style>, text }` sized by `w` (its height follows the words). A theme's
   `textStyles` (in `collage.js`) give a font (`{s}` = line size), colour and optional outline, shadow, label behind,
   or their own `measure()` / `draw()` (cut-out letters, a chat bubble); the contract is in `js/collage/render.js`.

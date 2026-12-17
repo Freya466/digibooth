@@ -330,7 +330,125 @@ Warm, low and slightly worn: cream and burgundy lead; brass and the ON AIR orang
 3. Fonts approved: Fraunces + Archivo.
 4. Filters approved: Sleeve Fade, On Air, Zine Xerox.
 
-## 7. Landing render style: pop-up paper (adopted)
+## 7. Theme: Scrapbook (`themes/scrapbook/`, planned)
+
+**In one line:** a romantic vintage scrapbook room. A patchwork booth of gingham, toile and lace in a sage-green
+cottage room full of pressed flowers, pinned notes and old frames.
+
+Status: **brief, waiting for the owner's answers** (at the end of this section). The mockup calls it "Issue 04 —
+Scrapbook Edition".
+
+### References
+- **Landing mockup:** `docs/references/scrapbook.webp`.
+  - **The room:** sage-green walls under a white cornice; on the left an arched alcove with a stained-glass fan
+    window, a window seat with a floral cushion, a burgundy cushion and a plaid throw, built-in shelves of books and
+    pots, and trailing plants hanging in the arch. A wooden wall shelf with framed botanical prints and paper notes; a
+    carved wooden cabinet with bud vases of wildflowers, candles and stacked books; two kraft keepsake boxes; a fig
+    tree in a woven basket. A worn red oriental rug on a warm wooden floor. On the right, a mood wall of pinned
+    botanical prints, handwritten notes, black-and-white photos, a polaroid grid, kraft tags and a gilt frame, a
+    burgundy folding fan, a bead garland and a hanging bunch of dried flowers; a wooden writing desk with a fringed
+    lamp, a wire basket of ribbon spools, a pot of pencils, a vase of flowers and stacked books; rolled papers in a
+    wicker basket; a floral armchair with a knitted throw.
+  - **The booth:** the shared booth dressed as patchwork: burgundy gingham, pink toile, cream florals and sage
+    panels, edged with lace, brass corner trims. A bulb-lit "PHOTOBOOTH" marquee crowned with roses; an ornate gilt
+    frame holding the "ENTER" placard; a burgundy velvet curtain with a lace edge, tied back with a satin bow; a brass
+    letterbox print slot with a ticket coming out; pinned notes, small bows, an oval portrait and photos on the sides.
+  - **The UI:** a cream masthead with a serif "DIGIBOOTH" in caps, "ISSUE 04 — SCRAPBOOK EDITION", uppercase nav
+    joined by thin rules (Gallery, Themes, About, Enter booth) and a lace trim under it; a torn notebook corner with a
+    paperclip at the top left; a torn paper tag "SCRAPBOOK THEME"; a torn-corner "NEXT THEME →" at the bottom right.
+- **Camera mockup:** `docs/references/scrapbook-camera.webp` (the people in it are blurred on purpose; only the
+  layout matters).
+  - A cream paper page edged with lace, sage card, toile and floral scraps, handwritten script paper and washi tape;
+    pressed wildflowers in the corners, burgundy satin bows (one with a brass heart locket), a pressed leaf.
+  - Serif italic "Digibooth", sage-framed viewfinder with crop marks, serif labels ("Layout", "Timer", "Filter"),
+    burgundy selected buttons, cream outlined buttons, an italic caption "Strip of four, Classic B&W.", small cream
+    mounted shot thumbnails, and a burgundy pill "Take 4 photos".
+- **Pinterest boards** (described here, not stored):
+  - Rooms: maximalist cottage and eclectic bedrooms: arched alcoves with stained glass and painted floral shelves,
+    pink walls covered in gilt frames, glass-bead curtains, Tiffany-style lamps, olive and pink striped bedding,
+    paper lanterns and folding fans, wine bottles used as vases, dried flowers, a wall of postcards and photo strips
+    with gold stars.
+  - Textures: navy and cream plaid with lace, denim (light and dark) with lace and a bow, grid paper and crumpled grid
+    paper, cream with brown stars, pale blue and cream stripes, burgundy-and-pink gingham, damask with handwriting,
+    rose florals, white lace, polka dots, cupid toile, red lace, burgundy stripes, map scraps.
+  - Frames and holders: ornate gilt, silver and pastel frames (oval, heart, rectangular), a red heart frame, vintage
+    postcard and carte-de-visite frames, newspaper frames with flowers and wax seals, gingham frames, a red-edged
+    notebook with brass clips, spiral notebooks, a polka-dot ring binder, a clipboard on denim, a pink jeans pocket
+    with lace, wire baskets, torn note papers with tape, a "note" and a "wishlist" card.
+  - Stickers and type: receipts and guest checks with sweet notes, label-maker words (days of the week, THIS WEEK,
+    THIS MONTH), ransom-note and patterned cut-out letters, number stamps, month labels, ribbons, a postage stamp
+    with a heart, buttons, flowers.
+
+### Palette (proposed, from the mockups)
+| Role | Hex |
+|---|---|
+| Background (cream paper) | `#f4ecdc` |
+| Surface (lighter cream) | `#fbf6ec` |
+| Ink (warm brown-black) | `#2e221c` |
+| Muted | `#7d6b5c` |
+| **Accent (burgundy)** | `#7a2233` |
+| Edges | `#d8c9b0` |
+| Supporting | sage `#a3ad8f`, deep sage `#6f7d5f`, toile rose `#d9a5a8`, brass `#b8914a`, wood `#8a5a36`, lace white `#fffaf0` |
+
+Soft and warm: cream and sage are the ground, burgundy the one strong colour, brass and rose the small notes.
+
+### Type (proposed)
+- **Display: Cormorant Garamond** (an old-style romantic serif with a lovely italic): caps for the "DIGIBOOTH"
+  masthead, italic for headings and captions as in the camera mockup.
+- **Body and labels: Archivo** (already shared), uppercase with wide tracking in the nav.
+- **Handwriting accent: a handwritten script** (e.g. Homemade Apple or La Belle Aurore) for notes, captions on
+  stickers and collage text only, never for controls.
+
+### Layout and details
+- Cream paper pages edged with **lace**, sage card, toile and floral scraps held with **washi tape**; pressed flowers,
+  satin bows and a heart locket on the corners (never over controls).
+- **Buttons:** selected = burgundy with cream text; unselected = cream with a thin brown outline; the shutter is a
+  burgundy pill with a printed edge.
+- **Masthead:** serif caps wordmark, "Issue 04, Scrapbook", uppercase nav (Gallery, Themes, sound, Enter booth) joined
+  by thin rules, a lace trim beneath. No "About" (dropped by the owner for every theme).
+- **Tags:** torn kraft or cream paper labels with a paperclip or a strip of washi tape.
+
+### Booth and room (paper)
+- The same base booth, re-dressed as patchwork (gingham, toile, florals, sage) with lace edges and brass corners, a
+  rose-crowned marquee whose bulbs glow, a gilt "ENTER" frame, the velvet curtain with lace and a bow (the way in),
+  a brass letterbox print slot, pinned notes, bows and photos.
+- The room as printed cards: the sage walls and cornice, the arched alcove with its stained-glass window (glowing),
+  window seat, shelves and hanging plants; the wall shelf with botanical frames; the cabinet with flowers and
+  candles (glowing); keepsake boxes; the fig tree; the oriental rug; the mood wall (notes, prints, polaroids, the
+  fan, the bead garland, dried flowers); the desk with the fringed lamp (glowing), ribbon basket, books; the armchair.
+  Every note and label is invented text.
+- Entrance: tap the curtain; caption in Cormorant italic under the booth.
+
+### Filters, frames, stickers and sound (proposed)
+- **Theme filters:** *Pressed Flower* (soft and warm, rosy highlights, gently faded) on the wildflower vases;
+  *Keepsake* (matte sepia-cream, lifted blacks, a hint of sage in the shadows) on the mood wall; *Lamplight* (warm,
+  low and glowing, a little grain) on the desk lamp.
+- **Frames:** *Lace doily* (lace edges and a cream mount), *Gingham* (burgundy check border with cream mats),
+  *Gilt* (an ornate gold frame around each photo), *Journal* (a ruled notebook page with a pressed flower and tape).
+- **Stickers:** pressed flowers and leaves, a satin bow, a heart locket, a wax seal, a postage stamp, a paperclip, a
+  button, a ticket and a receipt with a sweet note, label-maker words (SATURDAY, THIS WEEK…), a kraft tag, a map
+  scrap, a gold star.
+- **Caption and date:** Cormorant italic caption; the date as a small label-maker strip or a postmark.
+- **Sound:** page rustle on entering, a paper flip on changing theme, a soft camera shutter, scissors snip for
+  stickers, a typewriter carriage for printing, a music-box note on save, a clock tick for the countdown.
+- **Print:** a new style where the strip feeds out and is pressed into the page with washi tape on its corners.
+
+### Don't
+- No real books, records, brands or characters from the boards (book titles, band posters, test-prep logos).
+- Handwriting is decorative: every note and receipt says something invented and kind, never a real person's writing.
+- Not cluttered over the controls: the collage lives at the page edges; the viewfinder, buttons and text stay clear.
+- Don't let lace or patterns run under small text.
+
+### Open questions for the owner
+1. Name **"Scrapbook"**, fourth in the switcher?
+2. Fonts: Cormorant Garamond + Archivo, plus a handwriting accent?
+3. Filters: Pressed Flower, Keepsake, Lamplight?
+4. Gallery and board: a new **album** look (pages of an album with photo corners and lace) rather than reusing
+   Y2K's taped scrapbook?
+5. Realistic textures and frames (lace, gingham, toile, ornate frames, notebooks): upload your own to Drive again, as
+   with the collage pieces?
+
+## 8. Landing render style: pop-up paper (adopted)
 
 - Every landing is a **pop-up paper** diorama, built with the papercraft kit. Everything is printed cardstock with
   thin cut edges that folds up from a printed floor, with soft coloured shadows and a camera looking down a little
@@ -347,7 +465,7 @@ Warm, low and slightly worn: cream and burgundy lead; brass and the ON AIR orang
 
 ---
 
-## 8. Collage pages (gallery → Collages)
+## 9. Collage pages (gallery → Collages)
 
 The owner's idea, from six board screenshots (described here in words, not saved: they hold other people's photos):
 strips arranged into themed collage pages — textured backgrounds (denim, corduroy, lace, velvet, fur, glitter
@@ -407,7 +525,7 @@ before the code-drawn pieces in each drawer. Rules followed, and to keep followi
 - Rebuild: `tools/assets/` (`build.py` holds every crop, cut-out, window and logo box; `emit.py` writes the theme
   folders and `pieces.js`). The raw originals are not kept in the repo.
 
-## 9. Review checklist (before shipping anything visible)
+## 10. Review checklist (before shipping anything visible)
 
 - [ ] Brand: only "Digibooth"; no third-party names, logos or shipped reference photos.
 - [ ] Colours and fonts come from the theme's `theme.json`, with no hard-coded theme values in `js/`.
