@@ -298,7 +298,57 @@ export const backgrounds = [...imageBackgrounds, ...drawnBackgrounds];
 export const holders = [...imageHolders, ...drawnHolders];
 export const stickers = [...imageStickers, ...drawnStickers];
 
+// Text, Y2K: glossy bubble letters, an LCD date screen, a chat bubble, a pixel window title.
+const LCD_PAD = 30;
+export const textStyles = [
+  { id: 'bubble', name: 'Bubble', sample: 'that girl', font: `600 {s}px ${ROUND}`, color: '#ff5fae', lineHeight: 1.05, pad: 20,
+    stroke: { color: '#ffffff', width: 12 }, shadow: { color: 'rgba(140,90,220,0.55)', blur: 0, x: 0, y: 8 } },
+  { id: 'chrome', name: 'Chrome', sample: 'xoxo', font: `600 {s}px ${ROUND}`, color: '#b9c3d6', lineHeight: 1.05, pad: 18,
+    stroke: { color: '#5b6478', width: 5 }, shadow: { color: 'rgba(30,30,60,0.35)', blur: 6, y: 5 },
+    draw(g, lines, box) {
+      // a metal gradient through the letters
+      g.font = this.font.replace('{s}', 100); g.textAlign = 'center'; g.textBaseline = 'middle';
+      const lh = 105, top = box.h / 2 - ((lines.length - 1) * lh) / 2;
+      lines.forEach((l, i) => {
+        const y = top + i * lh;
+        g.save(); g.shadowColor = this.shadow.color; g.shadowBlur = 6; g.shadowOffsetY = 5;
+        g.lineJoin = 'round'; g.strokeStyle = '#4e566a'; g.lineWidth = 10; g.strokeText(l, box.w / 2, y); g.restore();
+        g.fillStyle = lgrad(g, 0, y - 45, 0, y + 45, [[0, '#ffffff'], [0.42, '#c3cbdb'], [0.5, '#6d778c'], [0.62, '#e8ecf4'], [1, '#9aa4b8']]);
+        g.fillText(l, box.w / 2, y);
+      });
+    } },
+  { id: 'lcd', name: 'LCD', sample: "03 10 '03", font: `400 {s}px ${LCD}`, color: '#ff9a3c', pad: LCD_PAD, spacing: 6,
+    back: { color: '#1c1a26', r: 16, inset: 6, stroke: { color: '#585468', width: 5 } }, shadow: { color: 'rgba(0,0,0,0.3)', blur: 10, y: 5 } },
+  { id: 'chat', name: 'Chat bubble', sample: 'brb taking pics <3', font: `400 {s}px ${LCD}`, color: '#2b2b55',
+    measure(g, lines) {
+      g.font = this.font.replace('{s}', 100);
+      return { w: Math.max(...lines.map((l) => g.measureText(l).width)) + 80, h: lines.length * 100 + 90 };
+    },
+    draw(g, lines, box) {
+      const bh = box.h - 30;
+      g.save(); g.shadowColor = 'rgba(80,60,140,0.3)'; g.shadowBlur = 10; g.shadowOffsetY = 5;
+      g.beginPath(); g.roundRect(6, 6, box.w - 12, bh - 6, 34);
+      g.moveTo(54, bh - 2); g.lineTo(40, box.h - 4); g.lineTo(90, bh - 2);
+      g.fillStyle = '#ffffff'; g.fill(); g.restore();
+      g.strokeStyle = '#8fb3ff'; g.lineWidth = 5; g.beginPath(); g.roundRect(6, 6, box.w - 12, bh - 6, 34); g.stroke();
+      g.font = this.font.replace('{s}', 100); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = this.color;
+      lines.forEach((l, i) => g.fillText(l, box.w / 2, bh / 2 + 3 - ((lines.length - 1) * 100) / 2 + i * 100));
+    } },
+];
+
 export const templates = [
+  {
+    id: 'away-message', name: 'Away message', background: 'iridescent-glass',
+    items: [
+      { kind: 'text', id: 'bubble', text: 'best friends', x: 0.5, y: 0.08, w: 0.78, rot: -0.04 },
+      { kind: 'holder', id: 'pink-digicam', x: 0.42, y: 0.3, w: 0.7, rot: -0.05 },
+      { kind: 'text', id: 'chat', text: 'away: out taking pics\nbrb <3', x: 0.66, y: 0.5, w: 0.56, rot: 0.04 },
+      { kind: 'holder', id: 'silver-pda', x: 0.3, y: 0.72, w: 0.4, rot: -0.08 },
+      { kind: 'text', id: 'lcd', text: "03 10 '03", x: 0.74, y: 0.7, w: 0.36, rot: 0.06 },
+      { kind: 'text', id: 'chrome', text: 'xoxo', x: 0.72, y: 0.88, w: 0.34, rot: 0.1 },
+      { kind: 'sticker', id: 'butterfly', x: 0.86, y: 0.2, w: 0.16, rot: 0.2 },
+    ],
+  },
   {
     id: 'text-me', name: 'Text me', background: 'pink-plastic',
     items: [

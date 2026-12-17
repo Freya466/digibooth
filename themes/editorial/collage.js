@@ -7,7 +7,7 @@ import { imageBackgrounds, imageHolders, imageStickers } from './collage/pieces.
 const SERIF = "'Bodoni Moda', Georgia, serif";
 const SANS = "'Archivo', system-ui, sans-serif";
 const BURGUNDY = '#7a2e35';
-export const fonts = ['italic 500 40px "Bodoni Moda"', '500 40px "Bodoni Moda"', '600 40px "Archivo"'];
+export const fonts = ['italic 500 40px "Bodoni Moda"', '500 40px "Bodoni Moda"', '600 40px "Archivo"', '400 40px "Pinyon Script"'];
 
 // ---- backgrounds ------------------------------------------------------------------------------------------------
 const drawnBackgrounds = [
@@ -266,7 +266,28 @@ export const backgrounds = [...imageBackgrounds, ...drawnBackgrounds];
 export const holders = [...imageHolders, ...drawnHolders];
 export const stickers = [...imageStickers, ...drawnStickers];
 
+// Text in the magazine's type: a Bodoni headline, spaced Archivo caps, a typed label, a script note.
+export const textStyles = [
+  { id: 'headline', name: 'Headline', sample: 'The portrait issue.', font: `italic 500 {s}px ${SERIF}`, color: '#1e1e1e', lineHeight: 1.05 },
+  { id: 'caps', name: 'Caps', sample: 'Fig. 1 — Archive', font: `600 {s}px ${SANS}`, color: '#1e1e1e', upper: true, spacing: 18, pad: 10 },
+  { id: 'label', name: 'Typed label', sample: 'A portrait', font: `600 {s}px ${SANS}`, color: '#f4f2ee', upper: true, spacing: 8, pad: 26,
+    back: { color: '#141414', r: 6, inset: 8 }, shadow: { color: 'rgba(0,0,0,0.25)', blur: 10, y: 4 } },
+  { id: 'script', name: 'Script', sample: 'with love', font: `400 {s}px 'Pinyon Script', cursive`, color: BURGUNDY, lineHeight: 1.1, pad: 20 },
+  { id: 'red', name: 'Burgundy', sample: 'Nº 01', font: `500 {s}px ${SERIF}`, color: BURGUNDY },
+];
+
 export const templates = [
+  {
+    id: 'cover-story', name: 'Cover story', background: 'fluted-linen',
+    items: [
+      { kind: 'text', id: 'caps', text: 'Digibooth — Issue 01', x: 0.5, y: 0.06, w: 0.7, rot: 0 },
+      { kind: 'text', id: 'headline', text: 'Cover story.', x: 0.5, y: 0.125, w: 0.7, rot: 0 },
+      { kind: 'holder', id: 'ornate-frame', x: 0.48, y: 0.47, w: 0.62, rot: 0.02 },
+      { kind: 'holder', id: 'print', x: 0.76, y: 0.8, w: 0.34, rot: 0.08 },
+      { kind: 'text', id: 'label', text: 'Portrait Nº 4', x: 0.3, y: 0.76, w: 0.42, rot: -0.05 },
+      { kind: 'text', id: 'script', text: 'with love', x: 0.3, y: 0.86, w: 0.4, rot: -0.08 },
+    ],
+  },
   {
     id: 'portrait-issue', name: 'Portrait issue', background: 'laid-paper',
     items: [

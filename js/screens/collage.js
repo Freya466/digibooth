@@ -57,15 +57,16 @@ export async function mount(root, ctx) {
   }, s.name));
 
   const photoButton = h('button.choice', { type: 'button', onclick: () => choosePhoto(selectedItem()) }, 'Photo');
+  const textButton = h('button.choice', { type: 'button', onclick: () => editText(selectedItem()) }, 'Edit text');
   const tools = h('div.collage-tools', { role: 'toolbar', 'aria-label': 'Selected piece' },
-    photoButton,
+    photoButton, textButton,
     h('button.choice', { type: 'button', onclick: () => restack(1) }, 'Forward'),
     h('button.choice', { type: 'button', onclick: () => restack(-1) }, 'Back'),
     h('button.choice', { type: 'button', onclick: () => duplicate() }, 'Copy'),
     h('button.choice.collage-delete', { type: 'button', onclick: () => removeSelected() }, 'Delete'));
   const sizes = h('div.collage-sizes', { role: 'group', 'aria-label': 'Page size' }, ...sizeButtons);
 
-  const tabs = [['background', 'Backgrounds'], ['holder', 'Holders'], ['sticker', 'Stickers']];
+  const tabs = [['background', 'Backgrounds'], ['holder', 'Holders'], ['sticker', 'Stickers'], ['text', 'Text']];
   let tab = 'holder';
   const tabButtons = tabs.map(([id, label]) => h('button.collage-tab', {
     type: 'button', role: 'tab', 'aria-selected': String(id === tab), dataset: { tab: id }, onclick: () => showTab(id),
@@ -86,7 +87,7 @@ export async function mount(root, ctx) {
       h('button.back', { type: 'button', onclick: leave, 'aria-label': 'Back to the gallery' }, '‹ Gallery'),
       h('div.collage-history', undoButton, redoButton),
       soundToggle()),
-    editor, pickerDialog());
+    editor, pickerDialog(), textDialog());
 
   // ---- drawing -----------------------------------------------------------------------------------------------------
   const S = () => SIZES[page.size] ?? SIZES['9:16'];
@@ -138,6 +139,7 @@ export async function mount(root, ctx) {
       width: `${w}px`, height: `${hh}px`, transform: `translate(-50%, -50%) rotate(${it.rot ?? 0}rad)`,
     });
     photoButton.hidden = it.kind !== 'holder';
+    textButton.hidden = it.kind !== 'text';
   }
 
   // ---- history and saving --------------------------------------------------------------------------------------------
@@ -260,6 +262,7 @@ export async function mount(root, ctx) {
       // a tap on an empty holder (or a second tap on a holder) asks for a photo
       const it = selectedItem();
       if (it?.kind === 'holder' && (!it.fill || done.wasSelected)) choosePhoto(it);
+      else if (it?.kind === 'text' && done.wasSelected) editText(it);
     }
   }
 
@@ -295,6 +298,7 @@ export async function mount(root, ctx) {
     if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); removeSelected(); return; }
     if (e.key === 'Escape') { selected = null; draw(); return; }
     if (e.key === 'Enter' && it.kind === 'holder') { e.preventDefault(); choosePhoto(it); return; }
+    if (e.key === 'Enter' && it.kind === 'text') { e.preventDefault(); editText(it); return; }
     if (e.key === 'n' || e.key === 'p') {   // next / previous piece
       const i = page.items.indexOf(it), n = page.items.length;
       selected = page.items[(i + (e.key === 'n' ? 1 : n - 1)) % n].key; draw();
@@ -307,15 +311,17 @@ export async function mount(root, ctx) {
     const { width: W, height: H } = S();
     const aspect = piece.aspect ?? 1;
     // a sensible first size: holders about half the page, stickers smaller; never taller than 60% of the page
-    let w = kind === 'holder' ? (aspect < 0.5 ? 0.28 : 0.5) : 0.26;
+    let w = kind === 'holder' ? (aspect < 0.5 ? 0.28 : 0.5) : kind === 'text' ? 0.5 : 0.26;
     if ((w * W) / aspect > H * 0.6) w = (H * 0.6 * aspect) / W;
     const jitter = (page.items.length % 5) * 0.03 - 0.06;
     const it = { key: `i${nextKey++}`, kind, id: piece.id, x: 0.5 + jitter, y: 0.45 + jitter, w, rot: kind === 'sticker' ? (Math.random() - 0.5) * 0.3 : 0, fill: null };
+    if (kind === 'text') { it.text = piece.sample; it.rot = (Math.random() - 0.5) * 0.12; }
     page.items.push(it);
     selected = it.key;
     if (kind === 'sticker') play('sticker');
     changed();
-    if (kind === 'holder' && innerWidth < 720) stage.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' });
+    if (kind !== 'sticker' && innerWidth < 720) stage.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' });
+    if (kind === 'text') editText(it, true);
   }
   function setBackground(id) {
     if (page.background === id) return;
@@ -362,13 +368,59 @@ export async function mount(root, ctx) {
   function showTab(id) {
     tab = id;
     tabButtons.forEach((b) => b.setAttribute('aria-selected', String(b.dataset.tab === id)));
-    const pieces = { background: kit.backgrounds, holder: kit.holders, sticker: kit.stickers }[id];
+    const pieces = { background: kit.backgrounds, holder: kit.holders, sticker: kit.stickers, text: kit.textStyles }[id];
     tray.dataset.kind = id;
     tray.replaceChildren(...pieces.map((p) => h('button.collage-piece', {
-      type: 'button', title: p.name, 'aria-label': id === 'background' ? `Background: ${p.name}` : `Add ${p.name}`,
+      type: 'button', title: p.name, 'aria-label': id === 'background' ? `Background: ${p.name}` : id === 'text' ? `Add text: ${p.name}` : `Add ${p.name}`,
       dataset: { piece: p.id }, 'aria-pressed': id === 'background' ? String(p.id === page.background) : null,
       onclick: () => (id === 'background' ? setBackground(p.id) : add(id, p)),
     }, h('img', { src: piecePreview(kit, id, p, id === 'background' ? 140 : 110), alt: '' }), h('span', p.name))));
+  }
+
+  // ---- writing text ----------------------------------------------------------------------------------------------------
+  let textFor = null;
+  function textDialog() {
+    const field = h('textarea.collage-text-field', {
+      rows: 3, maxlength: 120, 'aria-label': 'Your text', spellcheck: 'true',
+      oninput: () => { const it = page.items.find((i) => i.key === textFor); if (it) { it.text = field.value; draw(); } },
+    });
+    const styles = h('div.collage-text-styles', { role: 'radiogroup', 'aria-label': 'Text style' });
+    const close = () => field.closest('dialog').close();
+    return h('dialog.collage-picker.collage-text', {
+      'aria-labelledby': 'collage-text-title',
+      onclick: (e) => { if (e.target === e.currentTarget) close(); },
+      onclose: () => {
+        const it = page.items.find((i) => i.key === textFor);
+        textFor = null;
+        if (!it) return;
+        if (!String(it.text ?? '').trim()) { page.items = page.items.filter((i) => i !== it); selected = null; }
+        changed();
+        stage.focus({ preventScroll: true });
+      },
+    },
+    h('div.collage-picker-head', h('h2', { id: 'collage-text-title' }, 'Your text'),
+      h('button.viewer-close', { type: 'button', 'aria-label': 'Close', onclick: close }, '×')),
+    field, styles,
+    h('button.shutter', { type: 'button', onclick: close }, h('span.shutter-label', 'Done')));
+  }
+  function editText(it, isNew = false) {
+    if (!it || it.kind !== 'text') return;
+    const dialog = root.querySelector('.collage-text');
+    const field = dialog.querySelector('textarea'), styles = dialog.querySelector('.collage-text-styles');
+    if (!isNew) remember();
+    textFor = it.key;
+    field.value = it.text ?? '';
+    styles.replaceChildren(...kit.textStyles.map((st) => h('button.collage-text-style', {
+      type: 'button', role: 'radio', 'aria-checked': String(st.id === it.id), title: st.name, 'aria-label': st.name,
+      onclick: (e) => {
+        it.id = st.id;
+        styles.querySelectorAll('button').forEach((b) => b.setAttribute('aria-checked', String(b === e.currentTarget)));
+        draw();
+      },
+    }, h('img', { src: piecePreview(kit, 'text', st, 60), alt: '' }))));
+    if (!dialog.open) dialog.showModal();
+    field.focus();
+    if (isNew) field.select();
   }
 
   // ---- choosing a photo for a holder ------------------------------------------------------------------------------------
@@ -471,7 +523,7 @@ export async function mount(root, ctx) {
     alive = false;
     resizeObserver.disconnect();
     cancelAnimationFrame(frame);
-    root.querySelector('.collage-picker')?.open && root.querySelector('.collage-picker').close();
+    root.querySelectorAll('dialog[open]').forEach((d) => d.close());
     pending.finally(() => media.forEach((m) => m.bitmap.close?.()));
   };
 }

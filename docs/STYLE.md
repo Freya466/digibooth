@@ -366,7 +366,21 @@ must stay inside it.
 
 ✓ = shipped (C1, C3). Templates: Y2K "Text me" (C3); Retro Rock "Mixtape" (C3); Editorial "Portrait issue" (C3); and from C1: Y2K "Digicam wall" and "Online"; Retro Rock "Checkerboard" and "Clipboard";
 Editorial "Pinned grid" and "Dossier". Phases: **C1** editor core (done) · **C2** generated textures · **C3** the
-remaining holders (done) · **C4** text in the theme's fonts, more templates. GIF mode comes later as "animate this page".
+remaining holders (done) · **C4** text in the theme's fonts, more templates (done). GIF mode comes later as "animate this page".
+
+### Text (C4)
+
+Each booth types in its own fonts, from the drawer's Text tab (tap a style, write, Done; tap the text again to edit
+or restyle it; empty it to remove it):
+
+- **Minimal Editorial:** Headline (Bodoni italic), Caps (spaced Archivo capitals), Typed label (white caps on black
+  tape), Script (Pinyon Script in burgundy), Burgundy (Bodoni numerals).
+- **Y2K Digicam:** Bubble (pink Fredoka, white outline, lilac drop), Chrome (metal letters), LCD (orange VT323 on a
+  dark screen), Chat bubble (VT323 in a white speech bubble).
+- **Retro Rock:** Marquee (cream Fraunces, burgundy outline, hard ink shadow), Cut-out letters (ransom-note chips on
+  mixed papers and type), Rubber stamp (red boxed capitals), Handwritten (mustard Fraunces italic, inked edge).
+
+New templates with text: Editorial "Cover story", Y2K "Away message", Retro Rock "Gig night".
 
 ### Realistic photo pieces (owner's assets)
 

@@ -73,7 +73,7 @@ A themeable digital photobooth web app. It makes nostalgic printed photobooth st
    decision: it belongs to the gallery). With only the final strip stored, a GIF is made by cutting the strip into its
    4 frames (filter and decorations already baked in). Plan: a small vendored GIF encoder, saved like the strip.
 7. Collages: C1 editor core **(done)**; realistic photo pieces from the owner **(done)**; C3 remaining holders
-   **(done)**; C2 generated textures (mostly covered by the photo pieces); C4 text, more templates.
+   **(done)**; C4 text and more templates **(done)**; C2 generated textures (mostly covered by the photo pieces).
 
 ## Landing scene (pop-up paper)
 
@@ -161,6 +161,11 @@ loading and interaction smooth on slower devices. Decide case by case what to ba
   its code-drawn pieces. A holder with `image` paints the photo in its `window`, then the picture on top; a background
   with `image` covers the page (`tile` repeats it). Logos are painted out. Rebuild with `tools/assets/` (see
   `docs/STYLE.md` §8); the raw originals stay out of the repo.
+- Text: an item `{ kind: 'text', id: <style>, text }` sized by `w` (its height follows the words). A theme's
+  `textStyles` (in `collage.js`) give a font (`{s}` = line size), colour and optional outline, shadow, label behind,
+  or their own `measure()` / `draw()` (cut-out letters, a chat bubble); the contract is in `js/collage/render.js`.
+  Editor: a Text tab adds a style; a dialog edits the words and switches the style; emptying the words removes it.
+  `loadKit` registers the page's booth fonts, so a page from another booth keeps its type.
 
 ## Decorate (frames, stickers, caption, date)
 

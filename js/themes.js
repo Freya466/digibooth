@@ -65,7 +65,7 @@ const loadedFonts = new Set();
 
 // Registers a theme's self-hosted fonts. They load in the background; the
 // CSS fallbacks show until they arrive.
-function loadThemeFonts(theme) {
+export function loadThemeFonts(theme) {
   if (!('FontFace' in window)) return;
   for (const f of theme.fontFiles ?? []) {
     const url = theme.base + f.file;

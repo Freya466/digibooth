@@ -400,7 +400,66 @@ export const backgrounds = [...imageBackgrounds, ...drawnBackgrounds];
 export const holders = [...imageHolders, ...drawnHolders];
 export const stickers = [...imageStickers, ...drawnStickers];
 
+// Text, Retro Rock: a marquee title, cut-out ransom letters, a red rubber stamp, a handwritten mustard line.
+const PAPERS = ['#f6ecd6', '#1a1412', '#6e1d24', '#d6a23a', '#ffffff', '#2f4a33', '#e9d3b0'];
+const INKS = { '#f6ecd6': '#2a1712', '#1a1412': '#f6ecd6', '#6e1d24': '#f6ecd6', '#d6a23a': '#2a1712', '#ffffff': '#6e1d24', '#2f4a33': '#f6ecd6', '#e9d3b0': '#6e1d24' };
+const RANSOM_FONTS = [`800 {s}px ${SANS}`, `700 {s}px ${SERIF}`, `italic 600 {s}px ${SERIF}`, `800 {s}px Georgia, serif`];
+const ransomChip = (ch, i, line) => {
+  const r = rng(ch.charCodeAt(0) * 31 + i * 7 + line * 101);
+  return { paper: PAPERS[Math.floor(r() * PAPERS.length)], font: RANSOM_FONTS[Math.floor(r() * RANSOM_FONTS.length)],
+    size: 78 + r() * 26, rot: (r() - 0.5) * 0.26, dy: (r() - 0.5) * 12 };
+};
+export const textStyles = [
+  { id: 'marquee', name: 'Marquee', sample: 'Live tonight', font: `700 {s}px ${SERIF}`, color: C.cream, lineHeight: 1.05, pad: 14,
+    stroke: { color: C.burgundy, width: 7 }, shadow: { color: C.ink, blur: 0, x: 6, y: 6 } },
+  { id: 'ransom', name: 'Cut-out letters', sample: 'memories', font: `800 {s}px ${SANS}`,
+    measure(g, lines) {
+      let w = 0;
+      lines.forEach((l, li) => {
+        let lw = 0;
+        [...l].forEach((ch, i) => { const c = ransomChip(ch, i, li); g.font = c.font.replace('{s}', c.size); lw += ch === ' ' ? 40 : g.measureText(ch).width + 30; });
+        w = Math.max(w, lw);
+      });
+      return { w: w + 20, h: lines.length * 130 + 20 };
+    },
+    draw(g, lines) {
+      lines.forEach((l, li) => {
+        let x = 10;
+        const cy = 75 + li * 130;
+        [...l].forEach((ch, i) => {
+          const c = ransomChip(ch, i, li);
+          g.font = c.font.replace('{s}', c.size);
+          if (ch === ' ') { x += 40; return; }
+          const cw = g.measureText(ch).width + 30;
+          g.save(); g.translate(x + cw / 2, cy + c.dy); g.rotate(c.rot);
+          g.shadowColor = 'rgba(0,0,0,0.28)'; g.shadowBlur = 6; g.shadowOffsetY = 3;
+          g.fillStyle = c.paper; g.fillRect(-cw / 2 + 3, -c.size * 0.62, cw - 6, c.size * 1.24);
+          g.shadowColor = 'transparent';
+          g.fillStyle = INKS[c.paper]; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(ch, 0, 4);
+          g.restore();
+          x += cw;
+        });
+      });
+    } },
+  { id: 'stamp', name: 'Rubber stamp', sample: 'Backstage', font: `800 {s}px ${SANS}`, color: 'rgba(178,34,34,0.9)', upper: true, spacing: 6, pad: 30,
+    back: { color: 'rgba(0,0,0,0)', r: 10, inset: 6, stroke: { color: 'rgba(178,34,34,0.9)', width: 8 } } },
+  { id: 'hand', name: 'Handwritten', sample: 'best night ever', font: `italic 600 {s}px ${SERIF}`, color: C.mustard, lineHeight: 1.1, pad: 12,
+    stroke: { color: C.ink, width: 5 }, shadow: { color: 'rgba(0,0,0,0.35)', blur: 4, y: 3 } },
+];
+
 export const templates = [
+  {
+    id: 'gig-night', name: 'Gig night', background: 'zebra-studs',
+    items: [
+      { kind: 'text', id: 'marquee', text: 'Live tonight', x: 0.5, y: 0.08, w: 0.82, rot: -0.03 },
+      { kind: 'holder', id: 'tv-cream', x: 0.48, y: 0.32, w: 0.76, rot: 0.03 },
+      { kind: 'text', id: 'ransom', text: 'the band', x: 0.5, y: 0.53, w: 0.64, rot: -0.04 },
+      { kind: 'holder', id: 'ticket', x: 0.5, y: 0.7, w: 0.78, rot: 0.04 },
+      { kind: 'text', id: 'stamp', text: 'Backstage', x: 0.76, y: 0.84, w: 0.38, rot: -0.14 },
+      { kind: 'text', id: 'hand', text: 'best night ever', x: 0.34, y: 0.93, w: 0.52, rot: -0.05 },
+      { kind: 'sticker', id: 'star', x: 0.12, y: 0.2, w: 0.12, rot: 0.3 },
+    ],
+  },
   {
     id: 'mixtape', name: 'Mixtape', background: 'velvet-stripe',
     items: [

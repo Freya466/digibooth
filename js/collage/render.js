@@ -19,6 +19,7 @@
 
 import { loadDecor, drawSticker } from '../decor.js';
 import { LAYOUTS } from '../strip.js';
+import { loadThemeFonts } from '../themes.js';
 
 export const SIZES = {
   '9:16': { id: '9:16', name: 'Story 9:16', width: 1080, height: 1920 },
@@ -38,6 +39,7 @@ const CORE = {
       under(g) { g.shadowColor = 'rgba(0,0,0,0.22)'; g.shadowBlur = 6; g.shadowOffsetY = 2; g.fillStyle = '#fff'; g.fillRect(0, 0, 36, 100); g.shadowColor = 'transparent'; },
     },
   ],
+  textStyles: [{ id: 'plain', name: 'Plain', sample: 'Hello', font: '600 {s}px system-ui, sans-serif', color: '#1e1e1e' }],
 };
 
 const kits = new Map();
@@ -50,6 +52,7 @@ export function loadKit(theme) {
       if (theme.collage) {
         try { mod = await import(new URL(theme.base + theme.collage, document.baseURI).href); } catch (err) { console.warn('Collage kit did not load', err); }
       }
+      loadThemeFonts(theme);   // a page from another booth still uses that booth's type
       const decor = await loadDecor(theme);
       const url = (p) => new URL(theme.base + p, document.baseURI).href;
       const backgrounds = [...CORE.backgrounds, ...(mod.backgrounds ?? [])];
@@ -68,6 +71,7 @@ export function loadKit(theme) {
         backgrounds,
         holders: [...(mod.holders ?? []), ...CORE.holders],
         stickers: [...decor.stickers, ...(mod.stickers ?? [])],
+        textStyles: mod.textStyles ?? CORE.textStyles,
         templates: mod.templates ?? [],
       };
     })());
@@ -75,8 +79,97 @@ export function loadKit(theme) {
   return kits.get(theme.id);
 }
 
-export const findPiece = (kit, item) => (item.kind === 'holder' ? kit.holders : kit.stickers).find((p) => p.id === item.id) ?? null;
-export const aspectOf = (kit, item) => findPiece(kit, item)?.aspect ?? 1;
+export const findPiece = (kit, item) =>
+  ({ holder: kit.holders, sticker: kit.stickers, text: kit.textStyles }[item.kind] ?? []).find((p) => p.id === item.id) ?? null;
+export const aspectOf = (kit, item) => {
+  const piece = findPiece(kit, item);
+  if (item.kind === 'text') return piece ? textBox(piece, item.text).aspect : 1;
+  return piece?.aspect ?? 1;
+};
+
+// ---- text ------------------------------------------------------------------------------------------------------------
+
+const UNIT = 100;   // one line of text is 100 units tall
+const measurer = () => (measurer.g ??= document.createElement('canvas').getContext('2d'));
+const fontOf = (style, size = UNIT) => style.font.replace('{s}', size);
+export const linesOf = (style, text) => {
+  const t = String(text ?? '').trim() || style.sample || ' ';
+  return (style.upper ? t.toUpperCase() : t).split('\n').map((l) => l.trimEnd()).slice(0, 6);
+};
+function setFont(g, style) {
+  g.font = fontOf(style);
+  if ('letterSpacing' in g) g.letterSpacing = `${style.spacing ?? 0}px`;
+  g.textBaseline = 'middle';
+}
+
+/** The text's box in units ({ w, h, aspect, lines }); cached per style and words. */
+const boxes = new Map();
+export function textBox(style, text) {
+  const key = `${style.id}\u0000${text}`;
+  let box = boxes.get(key);
+  if (!box) {
+    const lines = linesOf(style, text), g = measurer();
+    g.save();
+    let w, h;
+    if (style.measure) ({ w, h } = style.measure(g, lines));
+    else {
+      setFont(g, style);
+      const pad = (style.pad ?? 8) + (style.back?.pad ?? 0) + (style.stroke?.width ?? 0);
+      w = Math.max(...lines.map((l) => g.measureText(l).width)) + pad * 2;
+      h = lines.length * UNIT * (style.lineHeight ?? 1.15) + pad * 2;
+    }
+    g.restore();
+    box = { w: Math.max(w, 20), h: Math.max(h, 20), lines };
+    box.aspect = box.w / box.h;
+    if (boxes.size > 400) boxes.clear();
+    boxes.set(key, box);
+  }
+  return box;
+}
+
+/** Paints a plain style (font, colour, outline, shadow, a label behind) into its box, in units. */
+export function paintText(g, style, lines, box) {
+  const lh = UNIT * (style.lineHeight ?? 1.15);
+  const back = style.back;
+  if (back) {
+    const inset = (style.pad ?? 8) - (back.inset ?? 0);
+    g.save();
+    if (style.shadow && !back.flat) { g.shadowColor = style.shadow.color; g.shadowBlur = style.shadow.blur ?? 0; g.shadowOffsetX = style.shadow.x ?? 0; g.shadowOffsetY = style.shadow.y ?? 0; }
+    g.beginPath(); g.roundRect(inset, inset, box.w - inset * 2, box.h - inset * 2, back.r ?? 0);
+    g.fillStyle = back.color; g.fill();
+    g.restore();
+    if (back.stroke) { g.strokeStyle = back.stroke.color; g.lineWidth = back.stroke.width; g.stroke(); }
+  }
+  setFont(g, style);
+  g.textAlign = 'center';
+  const top = box.h / 2 - ((lines.length - 1) * lh) / 2;
+  lines.forEach((line, i) => {
+    const y = top + i * lh;
+    g.save();
+    if (style.shadow && !back) { g.shadowColor = style.shadow.color; g.shadowBlur = style.shadow.blur ?? 0; g.shadowOffsetX = style.shadow.x ?? 0; g.shadowOffsetY = style.shadow.y ?? 0; }
+    if (style.stroke) {
+      g.lineJoin = 'round'; g.strokeStyle = style.stroke.color; g.lineWidth = style.stroke.width * 2;
+      g.strokeText(line, box.w / 2, y);
+      g.shadowColor = 'transparent';
+    }
+    g.fillStyle = style.color ?? '#1e1e1e';
+    g.fillText(line, box.w / 2, y);
+    g.restore();
+  });
+}
+
+/** Draws a text item centred at (cx, cy), w wide. */
+export function drawText(g, style, item, { cx, cy, w }) {
+  const box = textBox(style, item.text);
+  const k = w / box.w;
+  g.save();
+  g.translate(cx, cy);
+  g.rotate(item.rot ?? 0);
+  g.scale(k, k);
+  g.translate(-box.w / 2, -box.h / 2);
+  if (style.draw) { g.save(); style.draw(g, box.lines, box); g.restore(); } else paintText(g, style, box.lines, box);
+  g.restore();
+}
 
 /** A page made from a template, laid out for a page size (templates are drawn for 9:16 and shrink to fit 4:5). */
 export function fromTemplate(template, size, theme) {
@@ -149,6 +242,7 @@ export function renderPage(g, page, W, H, kit, media, { editing = false } = {}) 
     const piece = findPiece(kit, item);
     if (!piece) continue;
     const cx = item.x * W, cy = item.y * H, w = item.w * W;
+    if (item.kind === 'text') { drawText(g, piece, item, { cx, cy, w }); continue; }
     if (item.kind === 'sticker') {
       if (editing) drawCachedSticker(g, piece, cx, cy, w, item.rot ?? 0);
       else drawSticker(g, piece, { cx, cy, w, rot: item.rot });
@@ -231,7 +325,11 @@ export function piecePreview(kit, kind, piece, height = 120) {
     } else {
       const aspect = piece.aspect ?? 1;
       c.width = Math.round(height * aspect); c.height = height;
-      if (kind === 'sticker') drawSticker(g, piece, { cx: c.width / 2, cy: height / 2, w: c.width * 0.92 });
+      if (kind === 'text') {
+        const box = textBox(piece, piece.sample), k = Math.min((height * 2.4 * 0.9) / box.w, (height * 0.9) / box.h);
+        c.width = Math.round(height * 2.4);
+        drawText(g, piece, { text: piece.sample, rot: 0 }, { cx: c.width / 2, cy: height / 2, w: box.w * k });
+      } else if (kind === 'sticker') drawSticker(g, piece, { cx: c.width / 2, cy: height / 2, w: c.width * 0.92 });
       else drawHolder(g, piece, { rot: 0 }, { cx: c.width / 2, cy: height / 2, w: c.width * 0.92 }, null, true);
     }
     previews.set(key, c.toDataURL('image/png'));
