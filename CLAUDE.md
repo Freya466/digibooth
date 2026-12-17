@@ -157,7 +157,9 @@ loading and interaction smooth on slower devices. Decide case by case what to ba
     pile, stickers can't be moved (prints are grabbed through them). Tapping a pile item opens it.
   - **In Arrange:** drag or tap a print from the pile onto the board; "Put them all up"; "Clear board" (every print
     back to the pile, stickers stay); "Stickers" opens the booth's sticker drawer; select a piece to turn and resize
-    it (corner handle), To front, Back to pile (a print) or Remove (a sticker); keys arrows, + / −, [ / ], Delete.
+    it (corner handle), To front, To back, Back to pile (a print) or Remove (a sticker); keys arrows, + / −, [ / ],
+    Delete. These tools (and Done) sit in a **dock fixed to the right edge of the screen** (`.board-dock`), so they
+    stay in reach while scrolling a long board (owner's request); its round button folds the dock away and back.
   "Save board" exports the board as one JPEG (1080 wide), prepared ahead so iOS can share from the tap.
 
 ## Collages (gallery → Collages, `#/collage?id=…`)

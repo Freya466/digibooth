@@ -56,11 +56,27 @@ export function createBoard({ theme, open }) {
   const saveButton = h('button.shutter.board-save', { type: 'button', onclick: onSave }, saveLabel);
   const note = h('p.board-note', { role: 'status' });
   const frontButton = h('button.choice', { type: 'button', onclick: () => toFront() }, 'To front');
+  const backButton = h('button.choice', { type: 'button', onclick: () => toBack() }, 'To back');
   const pileButton = h('button.choice', { type: 'button', onclick: () => toPile() }, 'Back to pile');
-  const tools = h('div.board-tools', { role: 'toolbar', 'aria-label': 'Selected piece', hidden: true }, frontButton, pileButton);
+  const tools = h('div.board-tools', { role: 'toolbar', 'aria-label': 'Selected piece', hidden: true }, frontButton, backButton, pileButton);
   const stickersButton = h('button.choice.board-stickers', { type: 'button', onclick: openStickers }, 'Stickers');
   const clearButton = h('button.choice.board-clear', { type: 'button', onclick: clearBoard }, 'Clear board');
-  const arrangeTools = h('div.board-tools.board-arrange-tools', { hidden: true }, stickersButton, clearButton);
+  const dockPlaceAll = h('button.choice', { type: 'button', onclick: placeEverything, hidden: true }, 'Put them all up');
+  const arrangeTools = h('div.board-tools.board-arrange-tools', stickersButton, dockPlaceAll, clearButton);
+  // In Arrange the tools live in a dock fixed to the right edge of the screen, so they stay in reach while
+  // scrolling down a long board (owner's request). The round button folds the dock away and back.
+  const doneButton = h('button.choice.board-done', { type: 'button', onclick: () => setArranging(false) }, 'Done');
+  const dockPanel = h('div.board-dock-panel', { id: 'board-dock-panel' }, doneButton, arrangeTools, tools);
+  const dockToggle = h('button.board-dock-toggle', {
+    type: 'button', 'aria-expanded': 'true', 'aria-controls': 'board-dock-panel', 'aria-label': 'Hide the arrange tools',
+    onclick: () => setDockOpen(dock.dataset.open !== 'true'),
+  }, h('span.board-dock-icon', { 'aria-hidden': 'true' }));
+  const dock = h('aside.board-dock', { 'aria-label': 'Arrange tools', hidden: true, dataset: { open: 'true' } }, dockToggle, dockPanel);
+  function setDockOpen(open) {
+    dock.dataset.open = String(open);
+    dockToggle.setAttribute('aria-expanded', String(open));
+    dockToggle.setAttribute('aria-label', open ? 'Hide the arrange tools' : 'Show the arrange tools');
+  }
 
   const pileList = h('ul.board-pile-list', { role: 'list' });
   const pileHint = h('p.board-pile-hint');
@@ -76,8 +92,8 @@ export function createBoard({ theme, open }) {
     h('button.viewer-close', { type: 'button', 'aria-label': 'Close', onclick: () => stickerDialog.close() }, '×')), tray);
 
   const el = h('div.board', { dataset: { style } },
-    h('div.board-bar', arrangeButton, arrangeTools, tools, h('div.board-finish', note, saveButton)),
-    pile, stage, stickerDialog);
+    h('div.board-bar', arrangeButton, h('div.board-finish', note, saveButton)),
+    pile, stage, dock, stickerDialog);
 
   // ---- data ----------------------------------------------------------------------------------------------------------
   const sizeOf = (p) => {
@@ -148,6 +164,7 @@ export function createBoard({ theme, open }) {
     const waiting = [...items.values()].filter((it) => !placed.has(it.key)).sort((a, b) => b.created - a.created);
     pile.hidden = !waiting.length;
     placeAll.hidden = !arranging;
+    dockPlaceAll.hidden = !arranging || !waiting.length;
     pileHint.textContent = arranging ? 'Drag one onto the board, or tap it.' : 'Tap Arrange to put these up.';
     pileList.replaceChildren(...waiting.map((it) => h('li', h('button.board-pile-item', {
       type: 'button', dataset: { kind: it.kind }, 'aria-label': arranging ? `Put the ${it.label} on the board` : `Open the ${it.label}`,
@@ -235,7 +252,8 @@ export function createBoard({ theme, open }) {
     arrangeButton.setAttribute('aria-pressed', String(on));
     arrangeButton.textContent = on ? 'Done' : 'Arrange';
     el.dataset.arranging = String(on);
-    arrangeTools.hidden = !on;
+    dock.hidden = !on;
+    if (on) setDockOpen(true);
     if (!on) selected = null;
     note.textContent = on ? 'Select a piece: the corner handle turns and resizes it.' : '';
     showPile();
@@ -410,6 +428,12 @@ export function createBoard({ theme, open }) {
     const p = selectedPiece();
     if (!p) return;
     board.pieces = [...board.pieces.filter((q) => q !== p), p];
+    changed();
+  }
+  function toBack() {   // under everything else on the board (still above the board's own surface)
+    const p = selectedPiece();
+    if (!p) return;
+    board.pieces = [p, ...board.pieces.filter((q) => q !== p)];
     changed();
   }
   function toPile() {

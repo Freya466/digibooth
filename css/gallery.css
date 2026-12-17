@@ -169,6 +169,42 @@
 .board-note { margin: 0; font-size: 0.82rem; color: var(--c-muted); max-width: 22rem; text-align: right; }
 .board-arrange[aria-pressed='true'] { background: var(--c-ink); color: var(--c-bg); }
 
+/* Arrange tools: a dock fixed to the right edge, in reach however far down the board you are */
+.board-dock {
+  position: fixed; z-index: 30; right: max(0.6rem, env(safe-area-inset-right)); top: 50%; transform: translateY(-50%);
+  display: flex; align-items: center; gap: 0.5rem; flex-direction: row-reverse; pointer-events: none;
+}
+.board-dock[hidden] { display: none; }
+.board-dock > * { pointer-events: auto; }
+.board-dock-toggle {
+  all: unset; pointer-events: auto; cursor: pointer; flex: none; width: 3rem; height: 3rem; border-radius: 50%; display: grid; place-items: center;
+  background: var(--c-ink); color: var(--c-bg); box-shadow: 0 6px 18px rgb(0 0 0 / 0.25);
+  transition: transform 160ms var(--ease-out, ease-out);
+}
+.board-dock-toggle:active { transform: scale(0.94); }
+.board-dock-toggle:focus-visible { outline: 3px solid var(--c-accent); outline-offset: 3px; }
+.board-dock-icon, .board-dock-icon::before, .board-dock-icon::after {   /* three slider lines; a cross when open */
+  display: block; width: 1.2rem; height: 2px; background: currentColor; border-radius: 1px; position: relative;
+  transition: transform 200ms var(--ease-out, ease-out), opacity 150ms;
+}
+.board-dock-icon::before, .board-dock-icon::after { content: ''; position: absolute; left: 0; }
+.board-dock-icon::before { top: -0.4rem; }
+.board-dock-icon::after { top: 0.4rem; }
+.board-dock[data-open='true'] .board-dock-icon { background: transparent; }
+.board-dock[data-open='true'] .board-dock-icon::before { transform: translateY(0.4rem) rotate(45deg); }
+.board-dock[data-open='true'] .board-dock-icon::after { transform: translateY(-0.4rem) rotate(-45deg); }
+.board-dock-panel {
+  display: flex; flex-direction: column; gap: 0.4rem; padding: 0.6rem; max-height: calc(100dvh - 2rem); overflow-y: auto;
+  background: var(--c-bg); border: 1px solid var(--c-edge); border-radius: 0.7rem; box-shadow: 0 10px 30px rgb(0 0 0 / 0.2);
+  transform-origin: right center; transition: transform 200ms var(--ease-out, ease-out), opacity 160ms;
+}
+.board-dock[data-open='false'] .board-dock-panel { opacity: 0; transform: translateX(0.6rem) scale(0.96); pointer-events: none; visibility: hidden; }
+.board-dock-panel .board-tools { flex-direction: column; }
+.board-dock-panel .board-tools:not([hidden]) + .board-tools:not([hidden]) { border-top: 1px solid var(--c-edge); padding-top: 0.4rem; }
+.board-dock-panel .choice { justify-content: center; width: 100%; box-sizing: border-box; white-space: nowrap; }
+html .board-dock .choice.board-done { background: var(--c-accent); color: var(--c-bg); border-color: var(--c-accent); }   /* beats each theme's .choice */
+@media (prefers-reduced-motion: reduce) { .board-dock-panel, .board-dock-icon, .board-dock-icon::before, .board-dock-icon::after { transition: none; } }
+
 .board-pile { display: grid; gap: 0.5rem; padding: 0.7rem 0.8rem; border: 1px dashed var(--c-edge); border-radius: 0.6rem; }
 .board-pile[hidden] { display: none; }
 .board-pile-head { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; }
