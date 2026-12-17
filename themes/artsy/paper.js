@@ -521,7 +521,7 @@ export function build(H) {
     print: H.cardOpts(-17.2, -11.2) });
   const seat = popup(null, null, { node: seatNode, x: -17.2, z: -11.2, height: 2.6 });
   [[-3.4, (P) => P.draw((g) => floral(g, -1.4, 0, 2.8, 2.6, 61, C.cream)), 2.8], [-0.6, (P) => P.fill(C.burgundy), 2.4], [2.2, (P) => P.draw((g) => gingham(g, -1.4, 0, 2.8, 2.6, C.burgundy, 0.3)), 2.8]].forEach(([x, paint, w], i) => {
-    popup(P2.shape.roundedRect(w, 2.6, 0.8), (P) => { paint(P); P.felt(0.5); P.innerShade('#3a1a14', { alpha: 0.2, blurPx: 10 }); }, { parent: seatNode.userData.top, x, z: -2.0, order: seat.order + 0.3 + i * 0.01 });
+    popup(P2.shape.roundedRect(w, 2.6, 0.8), (P) => { paint(P); P.felt(0.5); P.innerShade('#3a1a14', { alpha: 0.2, blurPx: 10 }); }, { parent: seatNode.userData.top, x, z: -0.35, order: seat.order + 0.3 + i * 0.01 });
   });
   popup(P2.shape.rect(3.2, 3.0), (P) => { P.draw((g) => gingham(g, -1.6, 0, 3.2, 3.0, C.sageDark, 0.4, '#efe6d0')); P.layer(lacePath(-1.6, 1.6, 0.2, 1, 0.25), '#efe6d0', { depth: 0.2 }); }, { parent: seatNode.userData.top, x: 4.2, z: -1.0, yaw: -0.2, order: seat.order + 0.4 });   // a plaid throw
 
@@ -631,7 +631,7 @@ export function build(H) {
     P.fill('#efe8da');
     P.draw((g) => { g.strokeStyle = 'rgba(150,130,100,0.45)'; g.lineWidth = 0.08; for (let x = -1.4; x < 1.5; x += 0.3) { g.beginPath(); for (let y = 0; y < 4.2; y += 0.25) g.lineTo(x + ((y / 0.25) % 2 ? 0.08 : -0.08), y); g.stroke(); } });
     P.layer((g) => { for (let x = -1.4; x < 1.5; x += 0.2) g.fillRect(x, -0.4, 0.06, 0.5); }, '#e3dac8', { depth: 0.1, lip: 0 });
-  }, { parent: chairSeat.userData.top, x: 1.2, z: -3.6, yaw: 0, order: chair.order + 0.4 });
+  }, { parent: chairSeat.userData.top, x: 0.8, z: -1.4, yaw: 0, order: chair.order + 0.4 });
 
   // at the front: a big Digibooth strip with a lace edge, and a stack of books with a candle (fills the phone frame)
   popup(P2.shape.rect(3.4, 11.6), (P) => {
