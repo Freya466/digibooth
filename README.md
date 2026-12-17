@@ -4,7 +4,7 @@ A digital photobooth that prints nostalgic photo strips, with switchable themed 
 Your photos never leave your device: there is no backend, and you save the strip straight to your phone or computer.
 
 - Works in the browser on desktop, and installs to the iPhone/iPad home screen ("Add to Home Screen").
-- Plain HTML, CSS and JavaScript: no build step. Hosted on GitHub Pages.
+- Plain HTML, CSS and JavaScript: no build step. Hosted on GitHub Pages: https://freya466.github.io/digibooth/
 
 ## Run it locally
 
