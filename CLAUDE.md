@@ -200,7 +200,8 @@ loading and interaction smooth on slower devices. Decide case by case what to ba
   art made outside the code. Stickers draw into a box 100 units tall and `aspect` × 100 wide, and must stay inside it.
 - A frame may also list `textures` (pictures it paints with, e.g. the owner's photo textures in `collage/`); they load
   into `this.tex`, and `paintTexture()` from `js/decor.js` covers an area with one. Y2K Leopard & stars and Glitter
-  stars and Retro Zebra use the realistic leopard, pink crystal and zebra photos (code-drawn print as fallback).
+  stars, Retro Zebra, and A Little Artsy Gingham and Gilt use the realistic leopard, pink crystal, zebra, rose gingham
+  and burgundy corduroy photos (code-drawn version as fallback).
 - "Plain" is always the first frame. The chosen frame is remembered per theme (`frame:<id>`), the date stamp setting
   globally; stickers and the caption belong to one strip.
 - Stickers: drag to move, the corner handle resizes and turns, × removes. Keys on a focused sticker: arrows move

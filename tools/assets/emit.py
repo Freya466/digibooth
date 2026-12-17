@@ -3,7 +3,7 @@ import json, shutil, os
 R = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'themes')
 man = json.load(open('out/manifest.json'))
 title = lambda n: n.replace('-', ' ').capitalize()
-for theme in ('editorial', 'y2k', 'retro'):
+for theme in ('editorial', 'y2k', 'retro', 'artsy'):
     d = f'{R}/{theme}/collage'
     if os.path.isdir(d): shutil.rmtree(d)
     os.makedirs(d)

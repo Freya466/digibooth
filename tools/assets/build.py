@@ -10,6 +10,7 @@ only = set(sys.argv[1:])
 
 def record(theme, kind, name, img, window=None, src=None, note=''):
     maxside = {'bg': 1400, 'holder': 1000, 'sticker': 640}[kind]
+    if theme == 'artsy': maxside = {'bg': 1100, 'holder': 800, 'sticker': 420}[kind]  # a big kit: keep it light
     s, (w, h) = save(img, f'{theme}/{kind}/{name}', maxside=maxside, quality=84 if kind == 'bg' else 88)
     e = {'theme': theme, 'kind': kind, 'name': name, 'w': w, 'h': h, 'src': src, 'note': note}
     if window:
@@ -198,6 +199,115 @@ sheet('editorial', 52, {0: 'halftone-lips-1', 1: 'halftone-lips-2'})
 sheet('editorial', 43, {5: 'heart-locket', 3: 'cinema-ticket'})
 sticker('editorial', 'phone-handset', 19, box=(40, 0, 270, 730), cut=20)
 sticker('editorial', 'clear-cassette', 21, box=(40, 100, 352, 590), cut=16)
+
+
+# ---------------- A Little Artsy (owner's "scrapbook" Drive folder, raw/100.jpg … raw/161.jpg) ----------------
+# Backgrounds
+for name, src in [('candy-stripe', 100), ('sage-plaid', 101), ('rose-gingham', 102), ('burgundy-corduroy', 107),
+                  ('olive-corduroy', 108), ('folded-olive-paper', 109), ('denim-lace-dots', 129),
+                  ('denim-lace-stars', 133), ('denim-lace', 152), ('denim-eyelet-gingham', 155),
+                  ('pastel-tiles', 157), ('botanical-diamonds', 159), ('denim-lace-plaid', 160),
+                  ('rose-lace-on-sage', 161)]:
+    bg('artsy', name, src)
+bg('artsy', 'art-tiles', 158, paints=[(100, 160, 190, 190)])
+bg('artsy', 'cherubs', 120, box=(0, 0, 342, 615))
+bg('artsy', 'heart-grid', 120, box=(348, 0, 675, 615))
+bg('artsy', 'burgundy-lace', 120, box=(0, 625, 342, 1200))
+bg('artsy', 'rose-stripe', 120, box=(348, 625, 675, 1200))
+
+# Holders
+holder('artsy', 'deckle-ribbon-card', 103, box=(40, 200, 712, 672), cut=16, win=('rect', 188, 262, 652, 610, 0))
+holder('artsy', 'deckle-seal-card', 104, box=(18, 418, 712, 1012), cut=12, win=('rect', 72, 522, 668, 958, 0))
+holder('artsy', 'lace-doily-frame', 105, cut=40, win=('rect', 132, 242, 553, 953, 0))
+holder('artsy', 'lace-oval-frame', 106, cut=40, win=('ellipse', 152, 268, 590, 922))
+holder('artsy', 'ring-binder', 110, box=(0, 92, 736, 895), win=('rect', 150, 112, 725, 880, 0))
+holder('artsy', 'gilt-oval', 117, box=(337, 17, 660, 486), cut=20, win=('seed', 500, 250, 22))
+holder('artsy', 'gilt-baroque', 117, box=(21, 135, 337, 403), cut=20, win=('seed', 180, 270, 22))
+holder('artsy', 'silver-heart', 117, box=(3, 457, 310, 746), cut=20, win=('seed', 160, 600, 22))
+holder('artsy', 'gold-rose-heart', 117, box=(320, 483, 676, 856), cut=20, win=('seed', 500, 660, 22))
+holder('artsy', 'gilt-tall', 117, box=(29, 853, 337, 1268), cut=20, win=('seed', 180, 1060, 22))
+holder('artsy', 'powder-oval', 117, box=(360, 871, 664, 1250), cut=20, win=('seed', 510, 1060, 22))
+holder('artsy', 'burgundy-oval', 121, cut=20, win=('seed', 310, 400, 22))
+holder('artsy', 'sage-bow-oval', 124, cut=20, win=('seed', 370, 650, 22))
+holder('artsy', 'blue-baroque', 125, box=(47, 79, 338, 339), cut=20, win=('seed', 190, 210, 22))
+holder('artsy', 'cream-scroll-oval', 125, box=(366, 86, 685, 334), cut=20, win=('seed', 525, 210, 22))
+holder('artsy', 'mint-frame', 125, box=(35, 370, 410, 669), cut=20, win=('seed', 220, 520, 22))
+holder('artsy', 'gold-corner-frame', 125, box=(444, 407, 704, 644), cut=20, win=('seed', 575, 525, 22))
+holder('artsy', 'sage-cameo', 125, box=(24, 703, 349, 970), cut=20, win=('ellipse', 70, 746, 302, 932))
+holder('artsy', 'pink-baroque', 125, box=(379, 698, 703, 981), cut=20, win=('seed', 540, 840, 22))
+holder('artsy', 'rose-frame', 125, box=(39, 1015, 338, 1246), cut=20, win=('seed', 190, 1130, 22))
+holder('artsy', 'blue-scroll-frame', 125, box=(373, 1007, 700, 1259), cut=20, win=('seed', 535, 1130, 22))
+holder('artsy', 'star-mat', 123, box=(12, 89, 342, 511), cut=16, win=('rect', 92, 180, 262, 415, 0))
+holder('artsy', 'lace-on-plaid', 123, box=(17, 540, 365, 1150), cut=16, win=('rect', 75, 680, 315, 1010, 0))
+holder('artsy', 'gingham-polaroid', 123, box=(433, 507, 713, 844), cut=16, win=('seed', 565, 650, 22))
+holder('artsy', 'star-frame', 123, box=(386, 853, 713, 1295), cut=16, win=('seed', 545, 1075, 22))
+for k, (name, b) in enumerate([('ticket-berry', (569, 20, 701, 222)), ('ticket-sage', (409, 249, 545, 451)),
+                               ('ticket-cream', (578, 243, 723, 459)), ('ticket-plum', (32, 732, 175, 943))]):
+    x0, y0, x1, y1 = b
+    holder('artsy', name, 119, box=b, cut=14, win=('rect', x0 + 16, y0 + 38, x1 - 16, y1 - 38, 0))
+holder('artsy', 'pansy-label', 122, box=(0, 0, 714, 473), paints=[(430, 432, 640, 456)], win=('ellipse', 158, 88, 558, 386))
+holder('artsy', 'blossom-label', 122, box=(0, 491, 715, 946), win=('rect', 106, 600, 606, 836, 0))
+holder('artsy', 'fleur-label', 122, box=(0, 964, 714, 1426), paints=[(250, 1392, 470, 1426)],
+       win=('rect', 178, 1082, 545, 1318, 0))
+holder('artsy', 'old-ticket', 126, box=(24, 301, 245, 676), cut=10, win=('rect', 42, 362, 214, 640, 0))
+holder('artsy', 'wish-polaroid', 126, box=(272, 637, 466, 833), cut=10, win=('seed', 370, 700, 18))
+holder('artsy', 'pink-pocket', 131, cut=14, win=('rect', 130, 330, 600, 900, 0))
+holder('artsy', 'denim-pocket', 156, cut=14, win=('rect', 120, 250, 600, 800, 0))
+holder('artsy', 'earbud-pocket', 153, cut=16, win=('rect', 160, 12, 600, 330, 0))
+holder('artsy', 'clipped-notebook', 132, cut=14, win=('rect', 365, 70, 635, 470, 0))
+holder('artsy', 'keepsake-tin', 135, cut=14, win=('rect', 76, 716, 680, 1094, 12))
+holder('artsy', 'flower-cameo', 142, box=(20, 140, 720, 1075), win=('ellipse', 140, 330, 600, 966))
+holder('artsy', 'gold-heart', 145, box=(358, 807, 637, 1101), cut=20, win=('seed', 497, 950, 22))
+holder('artsy', 'lace-card-bow', 116, box=(208, 160, 478, 343), cut=14, win=('rect', 248, 191, 440, 321, 0))
+holder('artsy', 'lace-card-clip', 116, box=(291, 1082, 525, 1270), cut=14, win=('rect', 328, 1136, 489, 1239, 0))
+holder('artsy', 'eyelet-envelope', 116, box=(538, 1040, 731, 1272), cut=14, win=('seed', 630, 1140, 16))
+holder('artsy', 'linen-envelope', 116, box=(45, 1083, 263, 1274), cut=14, win=('rect', 70, 1096, 238, 1172, 0))
+
+# Stickers
+sheet('artsy', 111, {0: 'glass-bow', 1: 'tortoise-star', 2: 'floral-clip', 3: 'sage-pin', 5: 'striped-claw-clip',
+                     6: 'chrome-pink-bow', 7: 'heart-clip-note', 8: 'lilac-star-pin', 10: 'pearl-flower',
+                     11: 'burgundy-clip', 12: 'heart-paperclip', 15: 'gold-bow-clip'})
+sheet('artsy', 112, {3: 'heart-tin', 4: 'pink-pin', 7: 'cherry-pin', 10: 'pink-flower-clip', 11: 'safety-pin',
+                     13: 'cream-heart-clip', 14: 'crystal-pin'})
+sheet('artsy', 113, {0: 'polka-bow', 1: 'red-gingham-bow', 2: 'sage-gingham-bow', 3: 'sage-satin-bow',
+                     4: 'blue-satin-bow', 6: 'brown-gingham-bow', 7: 'velvet-bow', 8: 'cocoa-satin-bow',
+                     9: 'seersucker-bow'})
+sheet('artsy', 115, {0: 'love-note-heart', 1: 'script-scrap', 2: 'burlap-hearts', 3: 'butterfly-scrap',
+                     4: 'pink-blossom', 5: 'grapefruit', 6: 'good-times', 7: 'toile-scrap', 11: 'newsprint-heart', 12: 'blue-gingham-scrap', 13: 'plaid-scrap', 14: 'love-badge'}, join=0)
+sheet('artsy', 127, {2: 'valentine-stamp', 6: 'love-letter-scrap',
+                     7: 'bow-blossom', 8: 'red-lace-scrap', 9: 'letter-bundle', 10: 'cupid-bow'}, join=0)
+sheet('artsy', 140, {2: 'ivy', 4: 'gramophone', 5: 'green-butterfly',
+                     6: 'star-wand', 7: 'gold-sparkle', 10: 'coral-hibiscus', 11: 'lily-bells', 13: 'lilac-bloom', 14: 'moon-seal', 15: 'yellow-blossoms', 17: 'rose-teapot',
+                     18: 'pink-bow-seal'}, join=0)
+sticker('artsy', 'cream-bow', 140, box=(455, 23, 602, 195))
+sticker('artsy', 'swan', 140, box=(451, 190, 656, 428))
+sheet('artsy', 141, {0: 'cloud', 2: 'willow', 3: 'flower-envelope', 4: 'heather', 5: 'dove', 6: 'quote-plaque',
+                     7: 'sacred-heart'}, join=0)
+sheet('artsy', 116, {4: 'brass-corner', 5: 'quill', 6: 'gold-filigree', 9: 'lace-envelope',
+                     10: 'floral-washi'}, cut=14, col=(255, 255, 255))
+sheet('artsy', 126, {1: 'ps-envelope', 2: 'old-postcard', 6: 'memories-plate', 8: 'love-seal', 9: 'i-love-you-plate'},
+      cut=10, col=(229, 229, 229))
+sheet('artsy', 138, {0: 'pink-leaf-button', 1: 'clay-flower-button', 12: 'pink-flower-button'})
+sheet('artsy', 139, {1: 'brass-daisy-button', 2: 'rose-button', 3: 'scallop-button', 9: 'filigree-button',
+                     22: 'cameo-button'}, cut=12)
+sheet('artsy', 143, {1: 'alstroemeria', 2: 'pink-lily', 3: 'green-orchid', 5: 'lotus'})
+sheet('artsy', 145, {0: 'gilt-swan', 1: 'rose-wax-seal', 2: 'cream-hibiscus', 3: 'lace-butterfly',
+                     4: 'wine-hibiscus'})
+sheet('artsy', 147, {2: 'wine-lace-trim', 3: 'red-lace-trim', 4: 'wine-bow', 5: 'red-plaque', 6: 'red-stamp'},
+      cut=20)
+sheet('artsy', 148, {0: 'red-lace-band', 6: 'red-fan', 7: 'wine-lily', 8: 'wine-clock', 9: 'rose-garland',
+                     10: 'clip-note'}, cut=20)
+sheet('artsy', 149, {0: 'wine-orchids', 1: 'red-hibiscus', 3: 'wine-magnolia', 4: 'black-rose', 10: 'red-carnation'})
+sheet('artsy', 114, {3: 'red-kiss', 4: 'red-kiss-2'}, cut=24)
+sticker('artsy', 'pink-ribbon', 118, cut=20)
+sticker('artsy', 'cream-ribbon', 151, cut=20)
+sticker('artsy', 'sage-lace-trim', 134, box=(280, 0, 450, 1308), cut=20)
+sticker('artsy', 'heart-padlock', 144, cut=20)
+sticker('artsy', 'brass-corner-2', 146, cut=20)
+sticker('artsy', 'pink-basket', 137, box=(70, 425, 665, 865), cut=20)
+sticker('artsy', 'gold-basket', 137, box=(55, 865, 705, 1305), cut=20)
+sticker('artsy', 'gingham-basket', 136, cut=20)
+sticker('artsy', 'rose-lace-border', 154, box=(0, 272, 736, 425), cut=18)
 
 json.dump(MAN, open(f'{OUT}/manifest.json', 'w'), indent=1)
 print(len(MAN), 'assets')

@@ -1,6 +1,6 @@
 # Asset clean-up helpers for the owner's collage images (pip install opencv-python-headless pillow numpy).
 # The raw images are NOT in the repo: put them in a working folder as raw/00.jpg … raw/96.jpg (the order of the
-# owner's Drive folder "digibooth assets") and run the scripts from that folder:
+# owner's Drive folder "digibooth assets") and raw/100.jpg … raw/161.jpg (its "scrapbook" folder, A Little Artsy), and run the scripts from that folder:
 #   python3 tools/assets/build.py && python3 tools/assets/emit.py
 import cv2, numpy as np, os
 from PIL import Image

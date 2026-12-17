@@ -2,6 +2,8 @@
 // Design rules: docs/STYLE.md section 7. Cream, sage and burgundy; lace, gingham, gilt and pressed flowers as materials.
 // Every word here is invented; no real brands, postal services or anyone's handwriting.
 
+import { paintTexture } from '../../js/decor.js';
+
 const BURGUNDY = '#7a2233', CREAM = '#fbf6ec', INK = '#2e221c', SAGE = '#a3ad8f', SAGE_DARK = '#6f7d5f', LEAF = '#5d7048';
 const ROSE = '#d9a5a8', ROSE_DARK = '#b9707a', BRASS = '#b8914a', BRASS_LIGHT = '#e2c27f', BRASS_DARK = '#7e5f27', LACE = '#fffaf0', KRAFT = '#c49a6c';
 const SERIF = "'Cormorant Garamond', Georgia, serif", SANS = "'Archivo', system-ui, sans-serif", HAND = "'Homemade Apple', cursive";
@@ -156,8 +158,9 @@ export const frames = [
     id: 'gingham',
     name: 'Gingham',
     colors: { paper: LACE, ink: INK, muted: '#7d6b5c' },
+    textures: { gingham: 'collage/backgrounds/rose-gingham.webp' },   // the owner's photo; drawn checks if it's missing
     under(ctx, { width, height, slots }) {
-      gingham(ctx, 0, 0, width, height, Math.round(width * 0.03));
+      if (!paintTexture(ctx, this.tex?.gingham, 0, 0, width, height)) gingham(ctx, 0, 0, width, height, Math.round(width * 0.03));
       slots.forEach((s) => { const m = Math.round(Math.min(s.w, s.h) * 0.05); ctx.fillStyle = CREAM; ctx.fillRect(s.x - m, s.y - m, s.w + 2 * m, s.h + 2 * m); });
     },
     over(ctx, { slots, width, footerTop, footer }) {
@@ -175,12 +178,15 @@ export const frames = [
     id: 'gilt',
     name: 'Gilt',
     colors: { paper: '#4a1420', ink: '#f6e6c8', muted: '#d9b98a' },
+    textures: { velvet: 'collage/backgrounds/burgundy-corduroy.webp' },   // the owner's photo; drawn velvet if it's missing
     under(ctx, { width, height, slots }) {
-      const gr = ctx.createLinearGradient(0, 0, width, height);   // deep burgundy velvet
-      gr.addColorStop(0, '#5c1626'); gr.addColorStop(0.5, '#7a2233'); gr.addColorStop(1, '#4a1120');
-      ctx.fillStyle = gr; ctx.fillRect(0, 0, width, height);
-      const r = rng(23); ctx.fillStyle = 'rgba(0,0,0,0.08)';
-      for (let i = 0; i < width * height / 500; i++) ctx.fillRect(r() * width, r() * height, 1.5, 1.5);
+      if (!paintTexture(ctx, this.tex?.velvet, 0, 0, width, height)) {
+        const gr = ctx.createLinearGradient(0, 0, width, height);   // deep burgundy velvet
+        gr.addColorStop(0, '#5c1626'); gr.addColorStop(0.5, '#7a2233'); gr.addColorStop(1, '#4a1120');
+        ctx.fillStyle = gr; ctx.fillRect(0, 0, width, height);
+        const r = rng(23); ctx.fillStyle = 'rgba(0,0,0,0.08)';
+        for (let i = 0; i < width * height / 500; i++) ctx.fillRect(r() * width, r() * height, 1.5, 1.5);
+      }
       slots.forEach((s) => {   // an ornate gilt frame round each photo
         const b = Math.round(Math.min(s.w, s.h) * 0.05);
         ctx.save(); ctx.shadowColor = 'rgba(20,0,6,0.5)'; ctx.shadowBlur = b * 0.8; ctx.shadowOffsetY = b * 0.2;
