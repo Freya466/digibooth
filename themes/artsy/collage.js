@@ -395,7 +395,8 @@ export const templates = [
   {
     id: 'denim-days', name: 'Denim days', background: 'denim-lace',
     items: [
-      { kind: 'holder', id: 'denim-pocket', x: 0.32, y: 0.3, w: 0.56, rot: -0.04 },
+      { kind: 'sticker', id: 'denim-pocket', x: 0.3, y: 0.3, w: 0.52, rot: -0.04 },
+      { kind: 'holder', id: 'wish-polaroid', x: 0.72, y: 0.27, w: 0.38, rot: 0.06 },
       { kind: 'holder', id: 'gingham-polaroid', x: 0.7, y: 0.6, w: 0.42, rot: 0.07 },
       { kind: 'holder', id: 'ticket-berry', x: 0.25, y: 0.71, w: 0.26, rot: -0.1 },
       { kind: 'sticker', id: 'red-gingham-bow', x: 0.6, y: 0.12, w: 0.26, rot: 0.12 },

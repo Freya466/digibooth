@@ -245,15 +245,21 @@ for k, (name, b) in enumerate([('ticket-berry', (569, 20, 701, 222)), ('ticket-s
                                ('ticket-cream', (578, 243, 723, 459)), ('ticket-plum', (32, 732, 175, 943))]):
     x0, y0, x1, y1 = b
     holder('artsy', name, 119, box=b, cut=14, win=('rect', x0 + 16, y0 + 38, x1 - 16, y1 - 38, 0))
+    sticker('artsy', name.split('-')[1] + '-ticket', 119, box=b, cut=14)   # the same ticket as a plain sticker (owner)
 holder('artsy', 'pansy-label', 122, box=(0, 0, 714, 473), paints=[(430, 432, 640, 456)], win=('ellipse', 158, 88, 558, 386))
 holder('artsy', 'blossom-label', 122, box=(0, 491, 715, 946), win=('rect', 106, 600, 606, 836, 0))
 holder('artsy', 'fleur-label', 122, box=(0, 964, 714, 1426), paints=[(250, 1392, 470, 1426)],
        win=('rect', 178, 1082, 545, 1318, 0))
+# The same labels as plain stickers (owner's request).
+sticker('artsy', 'label-pansy', 122, box=(0, 0, 714, 473), paints=[(430, 432, 640, 456)], cut=None)
+sticker('artsy', 'label-blossom', 122, box=(0, 491, 715, 946), cut=None)
+sticker('artsy', 'label-fleur', 122, box=(0, 964, 714, 1426), paints=[(250, 1392, 470, 1426)], cut=None)
 holder('artsy', 'old-ticket', 126, box=(24, 301, 245, 676), cut=10, win=('rect', 42, 362, 214, 640, 0))
 holder('artsy', 'wish-polaroid', 126, box=(272, 637, 466, 833), cut=10, win=('seed', 370, 700, 18))
-holder('artsy', 'pink-pocket', 131, cut=14, win=('rect', 130, 330, 600, 900, 0))
-holder('artsy', 'denim-pocket', 156, cut=14, win=('rect', 120, 250, 600, 800, 0))
-holder('artsy', 'earbud-pocket', 153, cut=16, win=('rect', 160, 12, 600, 330, 0))
+# The pockets are stickers, not holders (owner's request).
+sticker('artsy', 'pink-pocket', 131, cut=14)
+sticker('artsy', 'denim-pocket', 156, cut=14)
+sticker('artsy', 'earbud-pocket', 153, cut=16)
 holder('artsy', 'clipped-notebook', 132, cut=14, win=('rect', 365, 70, 635, 470, 0))
 holder('artsy', 'keepsake-tin', 135, cut=14, win=('rect', 76, 716, 680, 1094, 12))
 holder('artsy', 'flower-cameo', 142, box=(20, 140, 720, 1075), win=('ellipse', 140, 330, 600, 966))

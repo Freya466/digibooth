@@ -58,9 +58,6 @@ export const imageHolders = [
   { id: 'fleur-label', name: 'Fleur label', aspect: 1.5455, accepts: 'photo', image: 'collage/holders/fleur-label.webp', window: { x: 38.53, y: 25.54, w: 79.44, h: 51.08 } },
   { id: 'old-ticket', name: 'Old ticket', aspect: 0.5893, accepts: 'photo', image: 'collage/holders/old-ticket.webp', window: { x: 4.80, y: 16.27, w: 45.87, h: 74.13 } },
   { id: 'wish-polaroid', name: 'Wish polaroid', aspect: 0.9898, accepts: 'photo', image: 'collage/holders/wish-polaroid.webp', window: { x: 5.61, y: 5.10, w: 90.31, h: 66.84 } },
-  { id: 'pink-pocket', name: 'Pink pocket', aspect: 1.0000, accepts: 'photo', image: 'collage/holders/pink-pocket.webp', window: { x: 14.92, y: -36.34, w: 69.42, h: 84.19 } },
-  { id: 'denim-pocket', name: 'Denim pocket', aspect: 1.1451, accepts: 'photo', image: 'collage/holders/denim-pocket.webp', window: { x: 16.28, y: -33.10, w: 84.96, h: 97.35 } },
-  { id: 'earbud-pocket', name: 'Earbud pocket', aspect: 1.0103, accepts: 'photo', image: 'collage/holders/earbud-pocket.webp', window: { x: 7.62, y: -11.52, w: 90.53, h: 65.43 } },
   { id: 'clipped-notebook', name: 'Clipped notebook', aspect: 1.6347, accepts: 'photo', image: 'collage/holders/clipped-notebook.webp', window: { x: 82.42, y: 3.88, w: 61.64, h: 91.32 } },
   { id: 'keepsake-tin', name: 'Keepsake tin', aspect: 0.7875, accepts: 'photo', image: 'collage/holders/keepsake-tin.webp', window: { x: 6.54, y: 53.49, w: 68.05, h: 42.57 } },
   { id: 'flower-cameo', name: 'Flower cameo', aspect: 0.7488, accepts: 'photo', image: 'collage/holders/flower-cameo.webp', window: { x: 12.83, y: 20.32, w: 49.20, h: 68.02 } },
@@ -72,6 +69,16 @@ export const imageHolders = [
 ];
 
 export const imageStickers = [
+  { id: 'berry-ticket', name: 'Berry ticket', aspect: 0.6535, image: 'collage/stickers/berry-ticket.webp' },
+  { id: 'sage-ticket', name: 'Sage ticket', aspect: 0.6733, image: 'collage/stickers/sage-ticket.webp' },
+  { id: 'cream-ticket', name: 'Cream ticket', aspect: 0.6713, image: 'collage/stickers/cream-ticket.webp' },
+  { id: 'plum-ticket', name: 'Plum ticket', aspect: 0.6777, image: 'collage/stickers/plum-ticket.webp' },
+  { id: 'label-pansy', name: 'Label pansy', aspect: 1.5108, image: 'collage/stickers/label-pansy.webp' },
+  { id: 'label-blossom', name: 'Label blossom', aspect: 1.5730, image: 'collage/stickers/label-blossom.webp' },
+  { id: 'label-fleur', name: 'Label fleur', aspect: 1.5441, image: 'collage/stickers/label-fleur.webp' },
+  { id: 'pink-pocket', name: 'Pink pocket', aspect: 1.0000, image: 'collage/stickers/pink-pocket.webp' },
+  { id: 'denim-pocket', name: 'Denim pocket', aspect: 1.1444, image: 'collage/stickers/denim-pocket.webp' },
+  { id: 'earbud-pocket', name: 'Earbud pocket', aspect: 1.0096, image: 'collage/stickers/earbud-pocket.webp' },
   { id: 'glass-bow', name: 'Glass bow', aspect: 1.0439, image: 'collage/stickers/glass-bow.webp' },
   { id: 'tortoise-star', name: 'Tortoise star', aspect: 0.9845, image: 'collage/stickers/tortoise-star.webp' },
   { id: 'floral-clip', name: 'Floral clip', aspect: 0.7957, image: 'collage/stickers/floral-clip.webp' },

@@ -339,9 +339,10 @@ cottage room full of pressed flowers, pinned notes and old frames.
 Status: **built** (Issue 04). The owner named it "A Little Artsy" (the mockup's "Scrapbook Edition"), fourth in the
 switcher; approved Cormorant Garamond + Archivo with Homemade Apple as the handwriting accent, the three filters
 below and a new **album** gallery look. Realistic pieces come from the owner's Drive folder "scrapbook": 19 photo
-backgrounds (gingham, plaid, corduroy, denim with lace, florals, tiles), 45 holders (gilt and baroque frames, ovals,
-lace cards, tickets, labels, envelopes, pockets) and 121 stickers (bows, clips, pins, pressed and fresh flowers,
-seals, buttons, lace trims, scraps), plus the templates Keepsakes and Denim days. The strip frames Gingham and Gilt
+backgrounds (gingham, plaid, corduroy, denim with lace, florals, tiles), 42 holders (gilt and baroque frames, ovals,
+lace cards, tickets, labels, envelopes) and 131 stickers (bows, clips, pins, pressed and fresh flowers, seals,
+buttons, lace trims, scraps; the denim, pink and earbud pockets are stickers, and each ticket and label holder also
+comes as a plain sticker, owner's request), plus the templates Keepsakes and Denim days. The strip frames Gingham and Gilt
 paint with the rose gingham and burgundy corduroy photos (drawn versions as fallback). Left out: anything with a
 brand, a title or readable text as its subject (a lighter, matchboxes, a teddy bear, books, an alphabet sheet, a
 notes sheet, a magazine toile), and cut-outs that didn't separate cleanly.
