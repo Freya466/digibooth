@@ -2,13 +2,14 @@
 // player and an OS photo window to hold your strips. Everything is invented (no real brands). See js/collage/render.js.
 
 import { rng, speckle, sparkle, shadow, clearShadow, vgrad, lgrad, rr } from '../../js/collage/paint.js';
+import { imageBackgrounds, imageHolders, imageStickers } from './collage/pieces.js';
 
 const ROUND = "'Fredoka', 'Trebuchet MS', sans-serif";
 const LCD = "'VT323', ui-monospace, monospace";
 export const fonts = ['600 40px "Fredoka"', '400 40px "VT323"'];
 
 // ---- backgrounds ------------------------------------------------------------------------------------------------
-export const backgrounds = [
+const drawnBackgrounds = [
   {
     id: 'glitter', name: 'Lilac glitter',
     draw(g, W, H) {
@@ -98,7 +99,7 @@ function digicam(id, name, body, edge, accent) {
   };
 }
 
-export const holders = [
+const drawnHolders = [
   digicam('digicam-silver', 'Silver digicam', ['#f6f7fb', '#c7cbd8', '#eef0f6'], '#8f95a8', '#ff4fa3'),
   digicam('digicam-pink', 'Pink digicam', ['#ffd6ec', '#ff8cc6', '#ffc1e2'], '#c2307a', '#7fb3ff'),
   {
@@ -201,7 +202,7 @@ export const holders = [
 ];
 
 // ---- extra stickers ---------------------------------------------------------------------------------------------------
-export const stickers = [
+const drawnStickers = [
   {
     id: 'chrome-heart', name: 'Chrome heart', aspect: 1.1,
     draw(g) {
@@ -263,7 +264,26 @@ export const stickers = [
 ];
 
 // ---- templates (9:16 page; x, y centre and w are fractions of the page) ----------------------------------------------
+// Photo pieces (from the owner's pictures) come first in each drawer.
+export const backgrounds = [...imageBackgrounds, ...drawnBackgrounds];
+export const holders = [...imageHolders, ...drawnHolders];
+export const stickers = [...imageStickers, ...drawnStickers];
+
 export const templates = [
+  {
+    id: 'camera-roll', name: 'Camera roll', background: 'sequin-waves',
+    items: [
+      { kind: 'holder', id: 'pink-digicam', x: 0.36, y: 0.17, w: 0.62, rot: -0.08 },
+      { kind: 'holder', id: 'blue-compact', x: 0.78, y: 0.42, w: 0.36, rot: 0.1 },
+      { kind: 'holder', id: 'rhinestone-mp3', x: 0.28, y: 0.55, w: 0.42, rot: 0.05 },
+      { kind: 'holder', id: 'silver-zoom', x: 0.58, y: 0.82, w: 0.62, rot: -0.04 },
+      { kind: 'sticker', id: 'chrome-drip-heart', x: 0.85, y: 0.12, w: 0.2, rot: 0.15 },
+      { kind: 'sticker', id: 'chrome-star', x: 0.12, y: 0.36, w: 0.16, rot: -0.2 },
+      { kind: 'sticker', id: 'animal-star-2', x: 0.82, y: 0.63, w: 0.18, rot: 0.2 },
+      { kind: 'sticker', id: 'xoxo-patch', x: 0.24, y: 0.94, w: 0.3, rot: -0.12 },
+      { kind: 'sticker', id: 'chrome-balloon-dog', x: 0.14, y: 0.75, w: 0.18, rot: 0 },
+    ],
+  },
   {
     id: 'digicam-wall', name: 'Digicam wall', background: 'glitter',
     items: [

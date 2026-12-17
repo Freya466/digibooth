@@ -1,7 +1,9 @@
-// Retro Rock collage kit: checkerboard, harlequin, leopard, zebra and a spinning record; polaroids, a film strip,
+// Retro Rock collage kit: photo textures, TVs, players and frames (collage/pieces.js), plus drawn checkerboard,
+// harlequin and a spinning record; polaroids, a film strip,
 // a jeans back pocket and a clipboard with lace-edged paper. Everything is invented. See js/collage/render.js.
 
 import { rng, speckle, shadow, clearShadow, vgrad, lgrad, rr } from '../../js/collage/paint.js';
+import { imageBackgrounds, imageHolders, imageStickers } from './collage/pieces.js';
 
 const SERIF = "'Fraunces', Georgia, serif";
 const SANS = "'Archivo', system-ui, sans-serif";
@@ -25,7 +27,7 @@ function leopardSpots(g, W, H, base, seed, scale = 1) {
 }
 
 // ---- backgrounds ------------------------------------------------------------------------------------------------
-export const backgrounds = [
+const drawnBackgrounds = [
   {
     id: 'checker', name: 'Checkerboard',
     draw(g, W, H) {
@@ -49,22 +51,7 @@ export const backgrounds = [
       for (let k = -H; k < W + H; k += dw) { g.beginPath(); g.moveTo(k, 0); g.lineTo(k + H / 1.5, H); g.moveTo(k, 0); g.lineTo(k - H / 1.5, H); g.stroke(); }
     },
   },
-  { id: 'leopard', name: 'Leopard', draw(g, W, H) { leopardSpots(g, W, H, '#d9a35a', 21, 1.6); } },
-  {
-    id: 'zebra', name: 'Zebra',
-    draw(g, W, H) {
-      g.fillStyle = '#f4efe6'; g.fillRect(0, 0, W, H);
-      const r = rng(8);
-      g.fillStyle = '#1a1412';
-      for (let y = -40; y < H + 40; y += 46 + r() * 18) {
-        const t = 14 + r() * 16, wob = 30 + r() * 40, ph = r() * 6;
-        g.beginPath(); g.moveTo(-10, y);
-        for (let x = 0; x <= W + 20; x += 20) g.lineTo(x, y + Math.sin(x / 120 + ph) * wob * 0.4 + Math.sin(x / 47 + ph) * 6);
-        for (let x = W + 20; x >= -10; x -= 20) g.lineTo(x, y + t * (0.4 + 0.6 * Math.abs(Math.sin(x / 90 + ph))) + Math.sin(x / 120 + ph) * wob * 0.4);
-        g.closePath(); g.fill();
-      }
-    },
-  },
+
   {
     id: 'vinyl', name: 'Vinyl',
     draw(g, W, H) {
@@ -88,7 +75,7 @@ export const backgrounds = [
 ];
 
 // ---- holders (box: 100 units tall, 100 × aspect wide) --------------------------------------------------------------
-export const holders = [
+const drawnHolders = [
   {
     id: 'polaroid', name: 'Polaroid', aspect: 0.84, accepts: 'photo', window: { x: 6, y: 6, w: 72, h: 72 },
     under(g) {
@@ -174,7 +161,7 @@ export const holders = [
 ];
 
 // ---- extra stickers ---------------------------------------------------------------------------------------------------
-export const stickers = [
+const drawnStickers = [
   {
     id: 'gingham-star', name: 'Gingham star', aspect: 1,
     draw(g) {
@@ -278,7 +265,26 @@ export const stickers = [
 ];
 
 // ---- templates (9:16 page; x, y centre and w are fractions of the page) ----------------------------------------------
+// Photo pieces (from the owner's pictures) come first in each drawer.
+export const backgrounds = [...imageBackgrounds, ...drawnBackgrounds];
+export const holders = [...imageHolders, ...drawnHolders];
+export const stickers = [...imageStickers, ...drawnStickers];
+
 export const templates = [
+  {
+    id: 'rock-den', name: 'Rock den', background: 'burgundy-leopard',
+    items: [
+      { kind: 'holder', id: 'tv-wood', x: 0.4, y: 0.17, w: 0.7, rot: -0.04 },
+      { kind: 'holder', id: 'oval-frame', x: 0.76, y: 0.46, w: 0.38, rot: 0.08 },
+      { kind: 'holder', id: 'red-player', x: 0.27, y: 0.52, w: 0.36, rot: -0.07 },
+      { kind: 'holder', id: 'kunst-polaroid', x: 0.62, y: 0.79, w: 0.44, rot: 0.06 },
+      { kind: 'sticker', id: 'leopard-lily', x: 0.85, y: 0.18, w: 0.24, rot: 0.2 },
+      { kind: 'sticker', id: 'cinema-ticket', x: 0.24, y: 0.79, w: 0.32, rot: -0.25 },
+      { kind: 'sticker', id: 'red-lips', x: 0.18, y: 0.94, w: 0.2, rot: 0.1 },
+      { kind: 'sticker', id: 'gingham-bow', x: 0.9, y: 0.93, w: 0.18, rot: -0.1 },
+      { kind: 'sticker', id: 'disco-ball', x: 0.1, y: 0.33, w: 0.16, rot: 0 },
+    ],
+  },
   {
     id: 'checkerboard', name: 'Checkerboard', background: 'checker',
     items: [
@@ -293,7 +299,7 @@ export const templates = [
     ],
   },
   {
-    id: 'clipboard', name: 'Clipboard', background: 'leopard',
+    id: 'clipboard', name: 'Clipboard', background: 'burgundy-leopard',
     items: [
       { kind: 'holder', id: 'clipboard', x: 0.38, y: 0.3, w: 0.66, rot: -0.05 },
       { kind: 'holder', id: 'pocket', x: 0.66, y: 0.72, w: 0.56, rot: 0.06 },

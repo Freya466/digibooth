@@ -1,11 +1,14 @@
 // Collage pages: the kit of pieces a theme offers, and the renderer that draws a page (on screen and for export).
 //
 // A theme lists its collage module in theme.json ("collage": "collage.js"). It exports (all optional):
-//   backgrounds [{ id, name, draw(g, W, H) | image: 'collage/x.webp' (tiled; tile: width in page fractions) }]
+//   backgrounds [{ id, name, draw(g, W, H) | image: 'collage/x.webp' (covers the page; with tile: repeated,
+//                 tile = its width in page fractions) }]
 //   holders     [{ id, name, aspect, accepts: 'photo' | 'strip', window: { x, y, w, h, r? }, under?(g), over?(g) }]
 //                 drawn in a box 100 units tall and 100 × aspect wide; the photo fills `window` (cover fit),
-//                 painted between under() (the body) and over() (glare, a pocket's front, a clip)
-//   stickers    [{ id, name, aspect?, draw(g) }]  extra stickers; the theme's decor stickers are always included
+//                 painted between under() (the body) and over() (glare, a pocket's front, a clip).
+//                 Or image: 'collage/x.webp', a picture with a transparent screen: the photo is painted in
+//                 `window` and the picture on top of it.
+//   stickers    [{ id, name, aspect?, draw(g) | image }]  extra stickers; the theme's decor stickers are always included
 //   templates   [{ id, name, background, items: [...] }]  items as on a page (below); a starting point only
 //   fonts       fonts to load before drawing
 //
@@ -50,13 +53,14 @@ export function loadKit(theme) {
       const decor = await loadDecor(theme);
       const url = (p) => new URL(theme.base + p, document.baseURI).href;
       const backgrounds = [...CORE.backgrounds, ...(mod.backgrounds ?? [])];
+      const pictures = [...backgrounds, ...(mod.holders ?? []), ...(mod.stickers ?? [])].filter((p) => p.image && !p.loaded);
       await Promise.all([
         ...(mod.fonts ?? []).map((f) => document.fonts.load(f).catch(() => {})),
-        ...backgrounds.filter((b) => b.image).map((b) => new Promise((resolve) => {
+        ...pictures.map((p) => new Promise((resolve) => {
           const img = new Image();
-          img.onload = () => { b.loaded = img; resolve(); };
-          img.onerror = () => { console.warn('Background did not load', b.image); resolve(); };
-          img.src = url(b.image);
+          img.onload = () => { p.loaded = img; p.aspect ??= img.width / img.height; resolve(); };
+          img.onerror = () => { console.warn('Collage picture did not load', p.image); resolve(); };
+          img.src = url(p.image);
         })),
       ]);
       return {
@@ -173,9 +177,12 @@ function drawCachedSticker(g, piece, cx, cy, w, rot) {
 }
 
 export function drawBackground(g, bg, W, H, theme) {
-  if (bg.loaded) {
-    const tw = (bg.tile ?? 1) * W, th = tw * (bg.loaded.height / bg.loaded.width);
+  if (bg.loaded && bg.tile) {
+    const tw = bg.tile * W, th = tw * (bg.loaded.height / bg.loaded.width);
     for (let y = 0; y < H; y += th) for (let x = 0; x < W; x += tw) g.drawImage(bg.loaded, x, y, tw, th);
+  } else if (bg.loaded) {
+    const img = bg.loaded;
+    drawCover(g, img, { x: 0, y: 0, w: img.width, h: img.height }, 0, 0, W, H);
   } else if (bg.draw) bg.draw(g, W, H, theme);
 }
 
@@ -206,6 +213,7 @@ export function drawHolder(g, piece, item, { cx, cy, w }, media, editing) {
     }
   }
   g.restore();
+  if (piece.loaded) g.drawImage(piece.loaded, 0, 0, 100 * aspect, 100);
   piece.over?.(g);
   g.restore();
 }

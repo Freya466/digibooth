@@ -2,6 +2,7 @@
 // ("photos delivered here") and a contact sheet. Restrained: one burgundy accent. See js/collage/render.js.
 
 import { rng, speckle, shadow, clearShadow, vgrad, lgrad, rr } from '../../js/collage/paint.js';
+import { imageBackgrounds, imageHolders, imageStickers } from './collage/pieces.js';
 
 const SERIF = "'Bodoni Moda', Georgia, serif";
 const SANS = "'Archivo', system-ui, sans-serif";
@@ -9,7 +10,7 @@ const BURGUNDY = '#7a2e35';
 export const fonts = ['italic 500 40px "Bodoni Moda"', '500 40px "Bodoni Moda"', '600 40px "Archivo"'];
 
 // ---- backgrounds ------------------------------------------------------------------------------------------------
-export const backgrounds = [
+const drawnBackgrounds = [
   {
     id: 'paper', name: 'Warm paper',
     draw(g, W, H) {
@@ -76,7 +77,7 @@ const pin = (g, x, y) => {
   g.fillStyle = 'rgba(255,255,255,0.55)'; g.beginPath(); g.arc(x - 1, y - 1, 0.9, 0, Math.PI * 2); g.fill();
 };
 
-export const holders = [
+const drawnHolders = [
   {
     id: 'pinned-card', name: 'Pinned card', aspect: 0.78, accepts: 'photo', window: { x: 5, y: 9, w: 68, h: 74 },
     under(g) {
@@ -164,7 +165,7 @@ export const holders = [
 ];
 
 // ---- extra stickers ---------------------------------------------------------------------------------------------------
-export const stickers = [
+const drawnStickers = [
   {
     id: 'binder-clip', name: 'Binder clip', aspect: 1,
     draw(g) {
@@ -208,7 +209,24 @@ export const stickers = [
 ];
 
 // ---- templates (9:16 page; x, y centre and w are fractions of the page) ----------------------------------------------
+// Photo pieces (from the owner's pictures) come first in each drawer.
+export const backgrounds = [...imageBackgrounds, ...drawnBackgrounds];
+export const holders = [...imageHolders, ...drawnHolders];
+export const stickers = [...imageStickers, ...drawnStickers];
+
 export const templates = [
+  {
+    id: 'still-life', name: 'Still life', background: 'laid-paper',
+    items: [
+      { kind: 'holder', id: 'ornate-frame', x: 0.3, y: 0.24, w: 0.46, rot: -0.03 },
+      { kind: 'holder', id: 'typewriter', x: 0.72, y: 0.27, w: 0.48, rot: 0.04 },
+      { kind: 'holder', id: 'chrome-dial', x: 0.68, y: 0.64, w: 0.5, rot: 0 },
+      { kind: 'holder', id: 'lace-glove', x: 0.27, y: 0.72, w: 0.44, rot: -0.06 },
+      { kind: 'sticker', id: 'heart-locket', x: 0.18, y: 0.5, w: 0.22, rot: -0.15 },
+      { kind: 'sticker', id: 'ivory-lace', x: 0.95, y: 0.5, w: 0.08, rot: 0 },
+      { kind: 'sticker', id: 'halftone-lips-1', x: 0.82, y: 0.92, w: 0.2, rot: 0.3 },
+    ],
+  },
   {
     id: 'pinned-grid', name: 'Pinned grid', background: 'paper',
     items: [

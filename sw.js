@@ -5,7 +5,7 @@
 //    renamed rather than edited. Landing stills and the 3D files (only some
 //    devices need them) are cached the first time they are used.
 
-const VERSION = 'v1.1.0';
+const VERSION = 'v1.2.0';
 const CACHE = `digibooth-${VERSION}`;
 const NETWORK_TIMEOUT_MS = 3000;
 
@@ -50,6 +50,7 @@ const SHELL = [
   'themes/editorial/paper.js',
   'themes/editorial/decor.js',
   'themes/editorial/collage.js',
+  'themes/editorial/collage/pieces.js',
   'themes/editorial/fonts/bodoni-moda-normal.woff2',
   'themes/editorial/fonts/bodoni-moda-italic.woff2',
   'core/fonts/archivo-normal.woff2',
@@ -58,6 +59,7 @@ const SHELL = [
   'themes/y2k/paper.js',
   'themes/y2k/decor.js',
   'themes/y2k/collage.js',
+  'themes/y2k/collage/pieces.js',
   'themes/y2k/fonts/fredoka.woff2',
   'themes/y2k/fonts/vt323.woff2',
   'themes/retro/theme.json',
@@ -65,6 +67,7 @@ const SHELL = [
   'themes/retro/paper.js',
   'themes/retro/decor.js',
   'themes/retro/collage.js',
+  'themes/retro/collage/pieces.js',
   'themes/retro/fonts/fraunces-normal.woff2',
   'themes/retro/fonts/fraunces-italic.woff2',
   'icons/icon-192.png',

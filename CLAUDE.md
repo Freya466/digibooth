@@ -155,6 +155,11 @@ loading and interaction smooth on slower devices. Decide case by case what to ba
   tapping an empty holder opens the photo picker; Forward / Back / Copy / Delete; Undo / Redo; size toggle; drawer
   tabs Backgrounds / Holders / Stickers. Keys: arrows, + / −, [ / ], Delete, Enter (photo), Esc, Ctrl/Cmd+Z.
   Autosaves; the full-size JPEG is prepared ahead so "Save to Photos" can open the iOS share sheet from the tap.
+- Realistic pieces from the owner's photos live in `themes/<id>/collage/` (WebP) and are listed by the generated
+  `collage/pieces.js` (`imageBackgrounds`, `imageHolders`, `imageStickers`); a theme's `collage.js` puts them before
+  its code-drawn pieces. A holder with `image` paints the photo in its `window`, then the picture on top; a background
+  with `image` covers the page (`tile` repeats it). Logos are painted out. Rebuild with `tools/assets/` (see
+  `docs/STYLE.md` §8); the raw originals stay out of the repo.
 
 ## Decorate (frames, stickers, caption, date)
 

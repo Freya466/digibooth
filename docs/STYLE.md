@@ -361,12 +361,30 @@ must stay inside it.
 | Booth | Backgrounds | Holders | Stickers |
 |---|---|---|---|
 | Y2K Digicam | lilac glitter ✓, disco tiles ✓, dreamy sky ✓, pastel checks ✓; *holographic foil, pink fur (C2)* | silver ✓ / pink ✓ digicam, flip phone ✓, mp3 player ✓, OS window "photo.jpg" ✓, CRT "on the internet" ✓, sticker strip ✓; *gold/red digicams, candy-bar phone (C3)* | the 22 decor stickers ✓ + chrome heart ✓, balloon dog ✓, "not your baby" ✓, "that girl" ✓, "angel" ✓, 8-ball ✓, sparkle cloud ✓ |
-| Retro Rock | checkerboard ✓, harlequin ✓, leopard ✓, zebra ✓, vinyl ✓; *denim, brown corduroy, red velvet leopard (C2)* | polaroid ✓, film strip ✓, jeans pocket ✓, lace clipboard ✓; *record sleeve, cassette, CD case, ticket stub, scalloped photo corners (C3)* | decor stickers ✓ + cherries ✓, gingham star ✓, velvet bow ✓, safety pin ✓, playing cards ✓, dice ✓, alarm clock ✓, earbuds ✓ |
+| Retro Rock | checkerboard ✓, harlequin ✓, burgundy leopard ✓ (photo), tiger ✓ (photo), zebra studs ✓ (photo), vinyl ✓; *denim, brown corduroy, red velvet leopard (C2)* | polaroid ✓, film strip ✓, jeans pocket ✓, lace clipboard ✓; *record sleeve, cassette, CD case, ticket stub, scalloped photo corners (C3)* | decor stickers ✓ + cherries ✓, gingham star ✓, velvet bow ✓, safety pin ✓, playing cards ✓, dice ✓, alarm clock ✓, earbuds ✓ |
 | Minimal Editorial | warm paper ✓, concrete ✓, cowhide ✓, burgundy board ✓; *cream lace (C2)* | pinned card ✓, dossier clipboard ✓, booth slot "photos delivered here" ✓, contact sheet ✓, gallery mat ✓; *ring-binder page, magazine spread (C3)* | decor stickers ✓ + binder clip ✓, typed label ✓, push pin ✓, handwritten note ✓ |
 
 ✓ = shipped in C1. Templates (C1): Y2K "Digicam wall" and "Online"; Retro Rock "Checkerboard" and "Clipboard";
 Editorial "Pinned grid" and "Dossier". Phases: **C1** editor core (done) · **C2** generated textures · **C3** the
 remaining holders · **C4** text in the theme's fonts, more templates. GIF mode comes later as "animate this page".
+
+### Realistic photo pieces (owner's assets)
+
+The owner supplied ~100 realistic images (a Drive folder sorted by theme). They are cut out, cleaned and shipped as
+WebP in `themes/<id>/collage/{backgrounds,holders,stickers}/`, listed by the generated `collage/pieces.js`, and shown
+before the code-drawn pieces in each drawer. Rules followed, and to keep following:
+
+- **No brands:** maker names and logos (camera, phone, console, software icons) are painted out; pieces that are
+  mostly a brand, a character or a magazine cover are skipped.
+- **No people** as the subject; no busy collages; letters that touch (bubble alphabet) are skipped for now. The
+  ransom-note letter sheet is kept aside for a possible letters feature (C4).
+- Backgrounds **cover** the page (they are not tiled). Holders keep the real object and get a photo window
+  (screen, frame opening); the photo is drawn under the picture so glass, bezels and buttons sit on top.
+- Retro's code-drawn leopard and zebra were **replaced** by the realistic burgundy leopard, tiger and zebra prints.
+  Editorial's cowhide stays code-drawn (no realistic cowhide was supplied).
+- Templates using them: Y2K "Camera roll", Retro Rock "Rock den", Editorial "Still life".
+- Rebuild: `tools/assets/` (`build.py` holds every crop, cut-out, window and logo box; `emit.py` writes the theme
+  folders and `pieces.js`). The raw originals are not kept in the repo.
 
 ## 9. Review checklist (before shipping anything visible)
 
