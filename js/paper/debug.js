@@ -4,6 +4,9 @@
 // It changes nothing unless the page is opened with ?debug.
 
 const SWITCHES = [
+  { key: 'bg', label: 'Background colour', options: [['', 'normal'], ['pink', 'bright pink']] },
+  { key: 'depth', label: 'Depth buffer', options: [['', 'float (normal)'], ['24', '24-bit'], ['msaa', 'multisampled']] },
+  { key: 'clear', label: 'Clearing each frame', options: [['', 'normal'], ['strict', 'forced full clear']] },
   { key: 'shadow', label: 'Shadows', options: [['', 'soft (normal)'], ['hard', 'hard'], ['off', 'off']] },
   { key: 'post', label: 'Lens effects (blur, shading, grain, colour)', options: [['', 'on (normal)'], ['off', 'all off']] },
   { key: 'lens', label: 'One lens effect off', options: [['', 'none'], ['maxBlur:0', 'focus blur'], ['ao:0', 'contact shading'], ['edgeLine:0', 'edge lines'], ['grain:0', 'film grain'], ['hazeAmount:0', 'haze']] },
@@ -66,7 +69,7 @@ export async function mountDebug(container, H) {
   const caches_ = await (self.caches?.keys?.() ?? Promise.resolve([])).catch(() => []);
   const r = H.renderer;
   const info = [
-    `App: ${caches_.filter((k) => k.startsWith('digibooth-')).join(', ') || 'no offline copy'} (panel build 1.5.11)`,
+    `App: ${caches_.filter((k) => k.startsWith('digibooth-')).join(', ') || 'no offline copy'} (panel build 1.5.12)`,
     `Screen ${screen.width}×${screen.height}, window ${innerWidth}×${innerHeight}, device pixels ${devicePixelRatio}, drawing at ${r.getPixelRatio()}`,
     `Shadow map ${H.renderer.shadowMap.enabled ? 'on' : 'off'}, settings: ${[...Q].filter(([k]) => k !== 'debug').map(([k, v]) => v ? `${k}=${v}` : k).join(' ') || 'normal'}`,
     ...deviceReport(),
@@ -87,7 +90,7 @@ export async function mountDebug(container, H) {
 
   const help = document.createElement('p');
   help.style.margin = '6px 0';
-  help.textContent = 'Change one setting, tap Apply, then look at the dark wood. Set it back before trying the next one.';
+  help.textContent = 'Change one setting and tap Apply. Then turn the view down to the floor and back up, and look for streaks. Set it back before the next one.';
   body.append(help);
 
   const grid = document.createElement('div');

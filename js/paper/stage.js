@@ -54,6 +54,10 @@ export async function mountPaperStage(container, theme, { tags = [], door = null
     const opts = mod.settings({ tall, coarse });
     // tablets: no MSAA and a float depth texture, so the focus blur doesn't band on iPad Safari (see PaperPost)
     if (coarse) opts.lens = { ...opts.lens, samples: 0, depthFloat: true };
+    // ?depth=24 (no float depth) or msaa (the kit's original: multisampled, 24-bit), for a test on a real device
+    const DEPTH = new URLSearchParams(location.search).get('depth');
+    if (DEPTH === '24') opts.lens = { ...opts.lens, samples: 0, depthFloat: false };
+    if (DEPTH === 'msaa') opts.lens = { ...opts.lens, samples: 4, depthFloat: false };
     // ?lens=ao:0,maxBlur:0 overrides lens settings for a test on a real device (e.g. iPad Safari streaks)
     for (const kv of (new URLSearchParams(location.search).get('lens') ?? '').split(',').filter(Boolean)) {
       const [k, v] = kv.split(':'); if (k && v !== undefined) opts.lens = { ...opts.lens, [k]: v === 'true' ? true : v === 'false' ? false : +v };

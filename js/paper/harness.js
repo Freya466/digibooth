@@ -128,7 +128,7 @@ export function createHarness({ bounds = { x0: -64, x1: 64, z0: -62, z1: 38 }, g
   renderer.shadowMap.type = THREE.BasicShadowMap;     // the PCSS patch reads raw depth
   container.appendChild(renderer.domElement);   // Digibooth: into the container
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(ground);
+  scene.background = new THREE.Color(Q.get('bg') === 'pink' ? '#ff00c8' : ground);   // Digibooth: ?bg=pink shows stale depth
   const view = { yaw: 0, pitch: 47, dist: 66, fov: 26, ...view0 };
   view.tyaw = view.yaw; view.tpitch = view.pitch;
   if (flags.TEST) view.dist = testView.dist;          // close enough to judge edges, fibre, shadows, blur
@@ -513,6 +513,16 @@ export function createHarness({ bounds = { x0: -64, x1: 64, z0: -62, z1: 38 }, g
     if (+Q.get('smap')) lights.key.shadow.mapSize.set(+Q.get('smap'), +Q.get('smap'));
     if (+Q.get('bias')) { lights.key.shadow.bias *= +Q.get('bias'); lights.key.shadow.normalBias *= +Q.get('bias'); }
     const POST_OFF = Q.get('post') === 'off';
+    // ?clear=strict: erase colour, depth and stencil of the scene target by hand each frame, with every mask and the
+    // scissor reset first (tests whether the GPU keeps depth from earlier frames)
+    const STRICT = Q.get('clear') === 'strict';
+    function strictClear(target) {
+      const gl = renderer.getContext(), st = renderer.state.buffers;
+      renderer.setRenderTarget(target); renderer.setScissorTest(false);
+      st.color.setMask(true); st.depth.setMask(true); st.stencil.setMask(0xff);
+      st.color.setClear(0, 0, 0, 1); st.depth.setClear(1); st.stencil.setClear(0);
+      gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT | gl.STENCIL_BUFFER_BIT);
+    }
     const TEST = ['normal', 'flat', 'aniso', 'mips'].some((k) => Q.has(k)) ? { mats: new WeakSet(), texs: new WeakSet(), n: 0 } : null;
     const TEX_KEYS = ['map', 'normalMap', 'alphaMap', 'emissiveMap', 'roughnessMap', 'bumpMap'];
     function testMaterials() {
@@ -879,6 +889,7 @@ export function createHarness({ bounds = { x0: -64, x1: 64, z0: -62, z1: 38 }, g
         }
       }
       if (TEST && TEST.n++ % 30 === 0 && TEST.n < 1800) testMaterials();
+      if (STRICT) strictClear(POST_OFF ? null : post.rtScene);
       if (POST_OFF) renderer.render(scene, camera); else post.render(time);
     }
     // ?safe=: a vertical platform's UI-safe area (buttons, caption) and the feed crops (4:5, 3:4, 1:1) over a 9:16
