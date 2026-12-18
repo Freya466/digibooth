@@ -1014,9 +1014,7 @@ export function enableSoftShadows(light, { softness = 0.26, maxPenumbra = 1.2, m
 #define OR_MIN_UV ${f(minPenumbra / width)}
 #define OR_THICK ${f(sheet / range)}
 float orLitT = 1.0;
-// Digibooth: a 16x16 scrambled tile in small whole numbers (exact even at low precision): iPad Safari lost the y term of
-// the screen-position hash, so every pixel in a row got the same sample rotation and shadows striped horizontally.
-float orIGN( vec2 p ) { vec2 q = mod( floor( p ), 16.0 ); return mod( q.x * 7.0 + q.y * 11.0 + q.x * q.y * 3.0, 256.0 ) / 256.0; }
+float orIGN( vec2 p ) { return fract( 52.9829189 * fract( dot( p, vec2( 0.06711056, 0.00583715 ) ) ) ); }
 vec2 orVogel( int i, int n, float phi ) { float r = sqrt( ( float( i ) + 0.5 ) / float( n ) ); float t = float( i ) * 2.39996323 + phi; return vec2( cos( t ), sin( t ) ) * r; }
 float papercraftPCSS( sampler2D sm, vec2 uv, float zr ) {
   float phi = orIGN( gl_FragCoord.xy ) * 6.2831853;
@@ -1131,10 +1129,10 @@ float coc( vec2 uv ) {
   a = a * a * ( 3.0 - 2.0 * a ) * 0.35 + a * 0.65;
   return min( a * ( c < 0.0 ? uDof2.y : uDof2.z ), 1.0 ) * uDof2.x;
 }
-float ign( vec2 p ) { vec2 q = mod( floor( p ), 16.0 ); return mod( q.x * 7.0 + q.y * 11.0 + q.x * q.y * 3.0, 256.0 ) / 256.0; }   // Digibooth: precision-safe (see orIGN)
+float ign( vec2 p ) { return fract( 52.9829189 * fract( dot( p, vec2( 0.06711056, 0.00583715 ) ) ) ); }
 // white-noise hash (no diagonal structure: interleaved gradient noise needs TAA to vanish, without it the blur shows
 // a fine diagonal hatch that the references do not have)
-float hash12( vec2 p ) { vec2 q = mod( floor( p ), 16.0 ); return mod( q.x * 11.0 + q.y * 5.0 + q.x * q.y * 7.0, 256.0 ) / 256.0; }   // Digibooth: precision-safe (see orIGN)
+float hash12( vec2 p ) { vec3 p3 = fract( vec3( p.xyx ) * 0.1031 ); p3 += dot( p3, p3.yzx + 33.33 ); return fract( ( p3.x + p3.y ) * p3.z ); }
 `;
 
 const DOF_FRAG = COMMON + /* glsl */`
@@ -1284,8 +1282,7 @@ export class PaperPost {
     this.focus = new THREE.Vector3();
     renderer.toneMapping = THREE.NoToneMapping;
     const rtOpts = { type: opts.colorFloat ? THREE.FloatType : THREE.HalfFloatType, colorSpace: THREE.LinearSRGBColorSpace };   // Digibooth: opts.colorFloat (32-bit colour targets)
-    // Digibooth: opts.samples (default 4) and opts.depthFloat. iPad Safari resolves the depth of a multisampled target
-    // coarsely, which bands the depth-of-field blur; tablets ask for no MSAA and a 32-bit float depth texture.
+    // Digibooth: opts.samples (default 4) and opts.depthFloat (32-bit float depth), for device tests (?debug panel)
     this.rtScene = new THREE.WebGLRenderTarget(2, 2, { ...rtOpts, samples: opts.samples ?? 4 });
     this.rtScene.depthTexture = new THREE.DepthTexture(2, 2, opts.depthFloat ? THREE.FloatType : undefined);
     this.rtDof = new THREE.WebGLRenderTarget(2, 2, rtOpts);

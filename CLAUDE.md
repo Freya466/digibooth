@@ -100,18 +100,14 @@ A themeable digital photobooth web app. It makes nostalgic printed photobooth st
   door button over the doorway glows twice as a hint; a tap fades in the baked curtain-open picture, then zooms in.
 - Hotspots in theme.json: `anchor` is a point in paper units the tag is pinned to; `anchorPortrait` overrides it for
   tall screens. `place: "nav"` puts it in the masthead. `filter` preselects a filter on the camera screen.
-- Tablets and phones get lighter settings (fewer lens taps, less ambient occlusion, pixel ratio capped at 1.5), and the
-  lens draws without MSAA into a float depth texture (`samples: 0, depthFloat: true`, a marked `Digibooth:` patch in
-  `PaperPost`): iPad Safari banded the focus blur in streaks with the multisampled depth.
-- The kit's screen-space noise (`orIGN` for the soft-shadow sample rotation, `ign` for AO, `hash12` for the focus
-  blur) is a 16×16 tile of small whole numbers (a marked `Digibooth:` patch): the usual `fract(52.98 * fract(dot(p, …)))`
-  hashes lose precision on iPad GPUs, so every pixel of a row got the same rotation and soft shadows striped
-  horizontally on dark floors. Keep any new noise in the kit to small integers too.
+- Tablets and phones get lighter settings (fewer lens taps, less ambient occlusion, pixel ratio capped at 1.5).
+- iPad streaks (Dec 2026): screen-fixed streaks on iPad came from **CSS filters on page layers over the canvas** (see
+  "Theme styles"), not from the scene. The shaders, shadows, depth and noise were all ruled out on the device.
 - **`?debug` test panel** (`js/paper/debug.js`, mounted by the stage): reports the app version, the GPU, its float
-  precision and a GPU noise test, and switches one suspect at a time (shadows soft/hard/off, `post=off`, `lens=…`,
-  `normal=off`, `flat`, `aniso`, `mips=off`, `bias`, `smap`, `pr`, `live`, `bg=pink` to show stale depth, `depth=24|msaa`, `bare` (hides the page layers over the scene),
-  `clear=strict`); Apply reloads with those URL settings,
-  which the harness and stage read. Built to chase the iPad-only streaks on real devices; harmless otherwise.
+  precision and a GPU test of the kit's noise, and switches one suspect at a time (shadows soft/hard/off, `post=off`, `lens=…`,
+  `normal=off`, `flat`, `aniso`, `mips=off`, `bias`, `smap`, `pr`, `live`, `bg=pink` to show stale depth,
+  `depth=24|float` (no MSAA), `bare` (hides the page layers over the scene), `clear=strict`); Apply reloads with those
+  URL settings, which the harness and stage read. Built to chase device-only rendering bugs; harmless otherwise.
 - Glowing prints (`P.glow`) shine in the kit's warm yellow by default. For a colour of its own, paint the glow mask in
   that colour and set the card's emissive to white (see `neon()` / `lit()` in `themes/y2k/paper.js`).
 

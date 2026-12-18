@@ -6,7 +6,7 @@
 const SWITCHES = [
   { key: 'bare', label: 'Page layers over the scene', options: [['', 'shown (normal)'], ['1', 'hidden (tags, corners, caption, switcher)']] },
   { key: 'bg', label: 'Background colour', options: [['', 'normal'], ['pink', 'bright pink']] },
-  { key: 'depth', label: 'Depth buffer', options: [['', 'float (normal)'], ['24', '24-bit'], ['msaa', 'multisampled']] },
+  { key: 'depth', label: 'Depth buffer', options: [['', 'multisampled (normal)'], ['24', '24-bit, no MSAA'], ['float', 'float, no MSAA']] },
   { key: 'clear', label: 'Clearing each frame', options: [['', 'normal'], ['strict', 'forced full clear']] },
   { key: 'shadow', label: 'Shadows', options: [['', 'soft (normal)'], ['hard', 'hard'], ['off', 'off']] },
   { key: 'post', label: 'Lens effects (blur, shading, grain, colour)', options: [['', 'on (normal)'], ['off', 'all off']] },
@@ -57,8 +57,7 @@ function deviceReport() {
   const ext = ['EXT_color_buffer_float', 'EXT_color_buffer_half_float', 'OES_texture_float_linear', 'EXT_texture_filter_anisotropic', 'EXT_float_blend'];
   lines.push('Extensions: ' + ext.map((e) => `${e.replace(/^(EXT|OES)_/, '')} ${gl.getExtension(e) ? 'yes' : 'no'}`).join(', '));
   try {
-    lines.push('Old noise (kit original): ' + noiseTest(gl, 'float noise(vec2 p){ return fract(52.9829189 * fract(dot(p, vec2(0.06711056, 0.00583715)))); }'));
-    lines.push('New noise (installed fix): ' + noiseTest(gl, 'float noise(vec2 p){ vec2 q = mod(floor(p), 16.0); return mod(q.x * 7.0 + q.y * 11.0 + q.x * q.y * 3.0, 256.0) / 256.0; }'));
+    lines.push('Noise (kit): ' + noiseTest(gl, 'float noise(vec2 p){ return fract(52.9829189 * fract(dot(p, vec2(0.06711056, 0.00583715)))); }'));
     lines.push('Sine hash: ' + noiseTest(gl, 'float noise(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }'));
   } catch (e) { lines.push('Noise test failed: ' + e.message); }
   gl.getExtension('WEBGL_lose_context')?.loseContext();
@@ -70,7 +69,7 @@ export async function mountDebug(container, H) {
   const caches_ = await (self.caches?.keys?.() ?? Promise.resolve([])).catch(() => []);
   const r = H.renderer;
   const info = [
-    `App: ${caches_.filter((k) => k.startsWith('digibooth-')).join(', ') || 'no offline copy'} (panel build 1.5.15)`,
+    `App: ${caches_.filter((k) => k.startsWith('digibooth-')).join(', ') || 'no offline copy'} (panel build 1.5.16)`,
     `Screen ${screen.width}×${screen.height}, window ${innerWidth}×${innerHeight}, device pixels ${devicePixelRatio}, drawing at ${r.getPixelRatio()}`,
     `Shadow map ${H.renderer.shadowMap.enabled ? 'on' : 'off'}, settings: ${[...Q].filter(([k]) => k !== 'debug').map(([k, v]) => v ? `${k}=${v}` : k).join(' ') || 'normal'}`,
     ...deviceReport(),
