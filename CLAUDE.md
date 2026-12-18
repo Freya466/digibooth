@@ -125,6 +125,10 @@ A themeable digital photobooth web app. It makes nostalgic printed photobooth st
 - Fonts shared by several themes live in `core/fonts/` (Pinyon Script, Archivo) and are referenced from theme.json as
   `../../core/fonts/<file>`.
 - Extra font roles (e.g. `"lcd"`) in theme.json `fonts` become CSS variables (`--f-lcd`).
+- **No CSS `filter`, `backdrop-filter` or `mix-blend-mode` on anything drawn over the live paper scene** (tags,
+  switcher, masthead trims, captions). iPad Safari and Chrome composite such a layer over the WebGL canvas badly and
+  leave screen-fixed streaks wherever it has passed (found with the `?debug` panel's `bare` switch). Use `box-shadow`
+  or shading painted into the background instead.
 
 ## Prebaking (rule for any papercraft front-end in this project)
 

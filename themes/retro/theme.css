@@ -55,8 +55,8 @@ html[data-theme='retro'] .tag-face {
   box-shadow: none;
 }
 html[data-theme='retro'] .hotspot .tag-face { box-shadow: none; }
-html[data-theme='retro'] .hotspot { filter: drop-shadow(0 0.4rem 0.6rem rgb(42 23 18 / 0.28)); }
-html[data-theme='retro'] .hotspot::before { filter: none; }
+/* No CSS filter over the live scene (iPad leaves screen-fixed streaks); a box shadow instead. */
+html[data-theme='retro'] .hotspot { box-shadow: 0 0.5rem 0.8rem -0.35rem rgb(42 23 18 / 0.36); }
 html[data-theme='retro'] .tag-sub { font-family: var(--f-display); font-style: italic; text-transform: none; letter-spacing: 0; font-size: 0.78rem; color: var(--c-accent); }
 html[data-theme='retro'] .hotspot .tag-face::after {   /* washi tape across the top */
   content: '';
@@ -80,11 +80,11 @@ html[data-theme='retro'] .hero-caption { color: #f8f2e6; text-shadow: 0 0 0.5rem
 .curl[data-style='torn'] {
   --fold: 0;
   padding: 1.1rem calc(var(--safe-right) + 2.6rem) calc(var(--safe-bottom) + 0.9rem) 1.8rem;
-  background: #f6efe2;
+  /* the torn edge's shade is painted in (a CSS filter over the live scene streaks on iPad) */
+  background: linear-gradient(160deg, rgb(20 10 6 / 0.16), rgb(20 10 6 / 0) 22%), linear-gradient(80deg, rgb(20 10 6 / 0.12), rgb(20 10 6 / 0) 14%), #f6efe2;
   border-radius: 0;
   clip-path: polygon(4% 10%, 12% 3%, 22% 8%, 33% 1%, 45% 6%, 57% 0, 69% 5%, 80% 1%, 92% 6%, 100% 2%, 100% 100%, 0 100%, 2% 70%, 0 45%, 3% 22%);
   box-shadow: none;
-  filter: drop-shadow(-0.3rem -0.3rem 0.6rem rgb(20 10 6 / 0.35));
   transition: transform 200ms var(--ease-out);
 }
 .curl[data-style='torn']::after {   /* the arrow */

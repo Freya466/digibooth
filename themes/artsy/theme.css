@@ -18,7 +18,6 @@ html[data-theme='artsy'] .mast::after {
   bottom: -14px;
   height: 14px;
   background: var(--a-lace) 0 0 / 24px 14px repeat-x;
-  filter: drop-shadow(0 1px 1px rgb(46 34 28 / 0.12));
   pointer-events: none;
   z-index: 2;
 }
@@ -58,8 +57,9 @@ html[data-theme='artsy'] .tag-face {
   box-shadow: none;
 }
 html[data-theme='artsy'] .hotspot .tag-face { box-shadow: none; }
-html[data-theme='artsy'] .hotspot { filter: drop-shadow(0 0.35rem 0.5rem rgb(46 34 28 / 0.3)); }
-html[data-theme='artsy'] .hotspot::before { filter: none; }
+/* No CSS filter on anything over the live scene: iPad Safari/Chrome composite a filtered layer over the WebGL canvas
+   badly and leave screen-fixed streaks wherever it has moved. A box shadow looks the same under this near-square tag. */
+html[data-theme='artsy'] .hotspot { border-radius: 0.2rem; box-shadow: 0 0.45rem 0.7rem -0.3rem rgb(46 34 28 / 0.38); }
 html[data-theme='artsy'] .hotspot .tag-face::after {   /* the punched hole and its burgundy string */
   content: '';
   position: absolute;
