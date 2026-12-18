@@ -1281,7 +1281,7 @@ export class PaperPost {
     this.o = { ...LENS_DEFAULTS, ...opts };
     this.focus = new THREE.Vector3();
     renderer.toneMapping = THREE.NoToneMapping;
-    const rtOpts = { type: THREE.HalfFloatType, colorSpace: THREE.LinearSRGBColorSpace };
+    const rtOpts = { type: opts.colorFloat ? THREE.FloatType : THREE.HalfFloatType, colorSpace: THREE.LinearSRGBColorSpace };   // Digibooth: opts.colorFloat (32-bit colour targets)
     // Digibooth: opts.samples (default 4) and opts.depthFloat. iPad Safari resolves the depth of a multisampled target
     // coarsely, which bands the depth-of-field blur; tablets ask for no MSAA and a 32-bit float depth texture.
     this.rtScene = new THREE.WebGLRenderTarget(2, 2, { ...rtOpts, samples: opts.samples ?? 4 });

@@ -16,7 +16,7 @@ async function fetchJSON(url) {
 
 export async function initThemes() {
   ({ themes: order } = await fetchJSON('themes/index.json'));
-  const saved = load('theme', null);
+  const saved = new URLSearchParams(location.search).get('theme') || load('theme', null);   // ?theme=<id> opens that booth
   await setTheme(order.includes(saved) ? saved : order[0]);
 }
 
