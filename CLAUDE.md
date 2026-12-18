@@ -183,10 +183,14 @@ loading and interaction smooth on slower devices. Decide case by case what to ba
   are starting points; all the elements in `docs/STYLE.md` §9, built in phases (C1 editor core done; C2 generated
   textures; C3 remaining holders; C4 text and more templates).
 - Pages are kept on this device (IndexedDB store `collages`, `js/gallery-store.js`: `putCollage`, `listCollages`,
-  `getCollage`, `deleteCollage`) with a small thumbnail. A page: `{ id, theme, size, background, items }`; an item:
-  `{ key, kind: 'holder' | 'sticker', id, x, y (centre, page fractions), w (page-width fraction), rot, fill }` where
+  `getCollage`, `deleteCollage`) with a small thumbnail. A page: `{ id, theme, size, background, backgroundTheme?, items }`; an item:
+  `{ key, kind: 'holder' | 'sticker', id, theme?, x, y (centre, page fractions), w (page-width fraction), rot, fill }` where
   `fill = { stripId, photo }` (photo 0–3 cuts one photo out of the strip by its layout's slots; null = whole strip).
-- A page keeps the booth it was made in. A theme's kit is `themes/<id>/collage.js` (theme.json `collage`): exports
+- **Cross-booth editing (owner's decision):** a page opens in the editor of the booth you are in, whichever booth
+  made it, and the drawers offer that booth's backgrounds, holders, stickers and text. Each added item records its
+  booth (`item.theme`), and so does the background (`page.backgroundTheme`); items without one belong to `page.theme`
+  (the booth that made the page). `loadPageKit(page, theme, getTheme)` loads the current booth's kit plus every kit
+  the page uses, and `findPiece` / the renderer look each piece up in its own booth's kit. A theme's kit is `themes/<id>/collage.js` (theme.json `collage`): exports
   `backgrounds`, `holders`, `stickers` (added to the theme's decor stickers), `templates`, `fonts`. The contract is at
   the top of `js/collage/render.js`; `js/collage/paint.js` has small generic drawing helpers.
 - Editor (`js/screens/collage.js`): tap to select, drag to move, the corner handle resizes and turns, × removes;

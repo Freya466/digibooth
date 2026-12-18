@@ -9,7 +9,7 @@ import { play, soundToggle } from '../sound.js';
 import { saveImage, canShareImage } from '../save.js';
 import { getCollage, putCollage, listStrips, getStrip } from '../gallery-store.js';
 import {
-  SIZES, loadKit, findPiece, aspectOf, renderPage, piecePreview, loadMedia, exportPage, pageThumb, resizePage, fillSource,
+  SIZES, loadPageKit, findPiece, aspectOf, renderPage, piecePreview, loadMedia, exportPage, pageThumb, resizePage, fillSource,
 } from '../collage/render.js';
 
 const HISTORY = 60;
@@ -27,12 +27,13 @@ export async function mount(root, ctx) {
       h('button.shutter', { type: 'button', onclick: () => { location.hash = '#/gallery?tab=collages'; } }, h('span.shutter-label', 'Back to collages'))));
     return;
   }
-  // A page keeps the look of the booth it was made in.
-  const theme = stored.theme === currentTheme().id ? currentTheme() : await getTheme(stored.theme).catch(() => currentTheme());
-  const kit = await loadKit(theme);
+  // The drawers offer the booth you are in (owner's decision): a page made in another booth can take this booth's
+  // pieces too. Pieces already on the page keep drawing from their own booth's kit.
+  const theme = currentTheme();
+  const kit = await loadPageKit(stored, theme, getTheme);
   const media = await loadMedia(stored, getStrip);
 
-  let page = { id: stored.id, theme: stored.theme, size: stored.size, background: stored.background, items: stored.items, created: stored.created };
+  let page = { id: stored.id, theme: stored.theme, size: stored.size, background: stored.background, backgroundTheme: stored.backgroundTheme, items: stored.items, created: stored.created };
   let selected = null;            // item key
   let past = [], future = [];
   let alive = true;
@@ -143,7 +144,7 @@ export async function mount(root, ctx) {
   }
 
   // ---- history and saving --------------------------------------------------------------------------------------------
-  const snapshot = () => JSON.stringify({ size: page.size, background: page.background, items: page.items });
+  const snapshot = () => JSON.stringify({ size: page.size, background: page.background, backgroundTheme: page.backgroundTheme, items: page.items });
   function remember() {
     past.push(snapshot());
     if (past.length > HISTORY) past.shift();
@@ -151,6 +152,7 @@ export async function mount(root, ctx) {
     syncHistory();
   }
   function restore(json) {
+    page.backgroundTheme = undefined;   // older snapshots may not carry it
     Object.assign(page, JSON.parse(json));
     if (!selectedItem()) selected = null;
     sizeButtons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.size === page.size)));
@@ -175,7 +177,7 @@ export async function mount(root, ctx) {
       const thumb = await pageThumb(copy, kit, media).catch(() => null);
       await putCollage({ ...copy, thumb });
       // have the full-size picture ready, so Save to Photos can open the share sheet straight from the tap
-      if (alive && snapshot() === JSON.stringify({ size: copy.size, background: copy.background, items: copy.items })) await prepare().catch(() => {});
+      if (alive && snapshot() === JSON.stringify({ size: copy.size, background: copy.background, backgroundTheme: copy.backgroundTheme, items: copy.items })) await prepare().catch(() => {});
     });
     return saving;
   }
@@ -314,7 +316,7 @@ export async function mount(root, ctx) {
     let w = kind === 'holder' ? (aspect < 0.5 ? 0.28 : 0.5) : kind === 'text' ? 0.5 : 0.26;
     if ((w * W) / aspect > H * 0.6) w = (H * 0.6 * aspect) / W;
     const jitter = (page.items.length % 5) * 0.03 - 0.06;
-    const it = { key: `i${nextKey++}`, kind, id: piece.id, x: 0.5 + jitter, y: 0.45 + jitter, w, rot: kind === 'sticker' ? (Math.random() - 0.5) * 0.3 : 0, fill: null };
+    const it = { key: `i${nextKey++}`, kind, id: piece.id, theme: theme.id, x: 0.5 + jitter, y: 0.45 + jitter, w, rot: kind === 'sticker' ? (Math.random() - 0.5) * 0.3 : 0, fill: null };
     if (kind === 'text') { it.text = piece.sample; it.rot = (Math.random() - 0.5) * 0.12; }
     page.items.push(it);
     selected = it.key;
@@ -324,9 +326,10 @@ export async function mount(root, ctx) {
     if (kind === 'text') editText(it, true);
   }
   function setBackground(id) {
-    if (page.background === id) return;
+    if (page.background === id && (page.backgroundTheme ?? page.theme) === theme.id) return;
     remember();
     page.background = id;
+    page.backgroundTheme = theme.id;
     tray.querySelectorAll('[data-piece]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.piece === id)));
     changed();
   }
@@ -372,7 +375,7 @@ export async function mount(root, ctx) {
     tray.dataset.kind = id;
     tray.replaceChildren(...pieces.map((p) => h('button.collage-piece', {
       type: 'button', title: p.name, 'aria-label': id === 'background' ? `Background: ${p.name}` : id === 'text' ? `Add text: ${p.name}` : `Add ${p.name}`,
-      dataset: { piece: p.id }, 'aria-pressed': id === 'background' ? String(p.id === page.background) : null,
+      dataset: { piece: p.id }, 'aria-pressed': id === 'background' ? String(p.id === page.background && (page.backgroundTheme ?? page.theme) === theme.id) : null,
       onclick: () => (id === 'background' ? setBackground(p.id) : add(id, p)),
     }, h('img', { src: piecePreview(kit, id, p, id === 'background' ? 140 : 110), alt: '' }), h('span', p.name))));
   }
@@ -411,9 +414,10 @@ export async function mount(root, ctx) {
     textFor = it.key;
     field.value = it.text ?? '';
     styles.replaceChildren(...kit.textStyles.map((st) => h('button.collage-text-style', {
-      type: 'button', role: 'radio', 'aria-checked': String(st.id === it.id), title: st.name, 'aria-label': st.name,
+      type: 'button', role: 'radio', 'aria-checked': String(st.id === it.id && (it.theme ?? page.theme) === theme.id), title: st.name, 'aria-label': st.name,
       onclick: (e) => {
         it.id = st.id;
+        it.theme = theme.id;
         styles.querySelectorAll('button').forEach((b) => b.setAttribute('aria-checked', String(b === e.currentTarget)));
         draw();
       },

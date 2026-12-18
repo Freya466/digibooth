@@ -79,8 +79,33 @@ export function loadKit(theme) {
   return kits.get(theme.id);
 }
 
-export const findPiece = (kit, item) =>
-  ({ holder: kit.holders, sticker: kit.stickers, text: kit.textStyles }[item.kind] ?? []).find((p) => p.id === item.id) ?? null;
+/**
+ * The kit for editing a page in a booth: that booth's pieces in the drawers, plus the kits of every booth the page
+ * already uses, so pieces added in other booths keep drawing. An item (and the page's background, via
+ * `page.backgroundTheme`) records the booth it came from in `theme`; without one it belongs to `page.theme`.
+ */
+export async function loadPageKit(page, theme, getTheme) {
+  const ids = new Set([page.theme, page.backgroundTheme, ...page.items.map((i) => i.theme)].filter(Boolean));
+  ids.delete(theme.id);
+  const kit = await loadKit(theme);
+  const kits = new Map([[theme.id, kit]]);
+  await Promise.all([...ids].map(async (id) => {
+    const t = await getTheme(id).catch(() => null);
+    if (t) kits.set(id, await loadKit(t));
+  }));
+  return { ...kit, home: page.theme, kits };
+}
+const kitFor = (kit, themeId) => kit.kits?.get(themeId ?? kit.home) ?? kit;
+export const findPiece = (kit, item) => {
+  const list = (k) => ({ holder: k.holders, sticker: k.stickers, text: k.textStyles }[item.kind] ?? []);
+  const find = (k) => list(k).find((p) => p.id === item.id);
+  return find(kitFor(kit, item.theme)) ?? find(kit) ?? null;
+};
+const backgroundOf = (kit, page) => {
+  const k = kitFor(kit, page.backgroundTheme);
+  const bg = k.backgrounds.find((b) => b.id === page.background);
+  return bg ? [bg, k.theme] : [kit.backgrounds.find((b) => b.id === page.background) ?? kit.backgrounds[0], kit.theme];
+};
 export const aspectOf = (kit, item) => {
   const piece = findPiece(kit, item);
   if (item.kind === 'text') return piece ? textBox(piece, item.text).aspect : 1;
@@ -236,8 +261,8 @@ function drawContain(g, img, x, y, w, h) {
 export function renderPage(g, page, W, H, kit, media, { editing = false } = {}) {
   g.save();
   g.clearRect(0, 0, W, H);
-  const bg = kit.backgrounds.find((b) => b.id === page.background) ?? kit.backgrounds[0];
-  drawBackground(g, bg, W, H, kit.theme);
+  const [bg, bgTheme] = backgroundOf(kit, page);
+  drawBackground(g, bg, W, H, bgTheme);
   for (const item of page.items) {
     const piece = findPiece(kit, item);
     if (!piece) continue;
