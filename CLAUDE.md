@@ -9,9 +9,13 @@ A themeable digital photobooth web app. It makes nostalgic printed photobooth st
 - All URLs are **relative** (the site is served from `/<repo>/` on GitHub Pages).
 - Third-party libraries (e.g. Three.js) and fonts are **vendored into the repo**, never loaded from a CDN, so the installed app works offline.
 - Every file the app needs at startup is listed in `sw.js` (`SHELL`). Bump `VERSION` in `sw.js` on each release.
-- Updates: the service worker installs with `cache: 'reload'` and fetches code network-first with `cache: 'no-cache'`
-  (GitHub Pages lets browsers keep files ~10 min), `register(…, { updateViaCache: 'none' })` checks on every visit,
-  and `js/app.js` reloads the page once when a new version takes over, so a release shows on the first visit.
+- Updates and caching (`sw.js`, owner asked for faster loads): code and data (HTML, JS, CSS, JSON) sit in a cache per
+  `VERSION`, served from it at once and refreshed from GitHub in the background (`cache: 'no-cache'`; GitHub Pages lets
+  browsers keep files ~10 min). Media (images, fonts, audio) sit in one cache kept across versions (`digibooth-media`),
+  cache first; when a new version activates it re-checks every saved media file with a conditional request and
+  re-downloads only changed ones, before taking over the page. `register(…, { updateViaCache: 'none' })` checks for a
+  new `sw.js` on every visit, and `js/app.js` reloads the page once when a new version takes over, so a release still
+  shows on the first visit. Always bump `VERSION` with a release, or code stays on the saved copy.
 - Routing is hash-based (`#/`, `#/camera`, ...). Each screen is a module exporting `mount(root, ctx)` that returns an `unmount()` cleanup. Screens must release everything heavy (camera tracks, WebGL contexts, animation loops) in `unmount()`.
 
 ## Architecture: one engine, many theme packs
