@@ -5,7 +5,7 @@
 //    renamed rather than edited. Landing stills and the 3D files (only some
 //    devices need them) are cached the first time they are used.
 
-const VERSION = 'v1.5.13';
+const VERSION = 'v1.5.14';
 const CACHE = `digibooth-${VERSION}`;
 const NETWORK_TIMEOUT_MS = 3000;
 
@@ -83,7 +83,9 @@ const SHELL = [
 ];
 
 self.addEventListener('install', (event) => {
-  event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(SHELL)));
+  // cache: 'reload' skips the browser's HTTP cache (GitHub Pages lets it keep files ~10 min), so a new version
+  // never installs stale copies of its own files
+  event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(SHELL.map((u) => new Request(u, { cache: 'reload' })))));
   self.skipWaiting();
 });
 
@@ -115,7 +117,8 @@ async function cacheFirst(request) {
 async function networkFirst(request) {
   const cache = await caches.open(CACHE);
   try {
-    const response = await withTimeout(fetch(request), NETWORK_TIMEOUT_MS);
+    // no-cache: always ask GitHub (a cheap revalidation), never the HTTP cache, so code is never minutes stale
+    const response = await withTimeout(fetch(new Request(request, { cache: 'no-cache' })), NETWORK_TIMEOUT_MS);
     if (response.ok) cache.put(request, response.clone());
     return response;
   } catch {

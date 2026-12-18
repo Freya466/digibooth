@@ -9,6 +9,9 @@ A themeable digital photobooth web app. It makes nostalgic printed photobooth st
 - All URLs are **relative** (the site is served from `/<repo>/` on GitHub Pages).
 - Third-party libraries (e.g. Three.js) and fonts are **vendored into the repo**, never loaded from a CDN, so the installed app works offline.
 - Every file the app needs at startup is listed in `sw.js` (`SHELL`). Bump `VERSION` in `sw.js` on each release.
+- Updates: the service worker installs with `cache: 'reload'` and fetches code network-first with `cache: 'no-cache'`
+  (GitHub Pages lets browsers keep files ~10 min), `register(…, { updateViaCache: 'none' })` checks on every visit,
+  and `js/app.js` reloads the page once when a new version takes over, so a release shows on the first visit.
 - Routing is hash-based (`#/`, `#/camera`, ...). Each screen is a module exporting `mount(root, ctx)` that returns an `unmount()` cleanup. Screens must release everything heavy (camera tracks, WebGL contexts, animation loops) in `unmount()`.
 
 ## Architecture: one engine, many theme packs

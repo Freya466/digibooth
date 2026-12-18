@@ -70,7 +70,7 @@ export async function mountDebug(container, H) {
   const caches_ = await (self.caches?.keys?.() ?? Promise.resolve([])).catch(() => []);
   const r = H.renderer;
   const info = [
-    `App: ${caches_.filter((k) => k.startsWith('digibooth-')).join(', ') || 'no offline copy'} (panel build 1.5.13)`,
+    `App: ${caches_.filter((k) => k.startsWith('digibooth-')).join(', ') || 'no offline copy'} (panel build 1.5.14)`,
     `Screen ${screen.width}×${screen.height}, window ${innerWidth}×${innerHeight}, device pixels ${devicePixelRatio}, drawing at ${r.getPixelRatio()}`,
     `Shadow map ${H.renderer.shadowMap.enabled ? 'on' : 'off'}, settings: ${[...Q].filter(([k]) => k !== 'debug').map(([k, v]) => v ? `${k}=${v}` : k).join(' ') || 'normal'}`,
     ...deviceReport(),

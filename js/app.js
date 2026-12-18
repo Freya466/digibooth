@@ -24,7 +24,17 @@ async function boot() {
 
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   addEventListener('load', () => {
-    navigator.serviceWorker.register('sw.js').catch((err) => console.warn('Offline support unavailable', err));
+    // updateViaCache 'none': the update check always reaches GitHub. When a new version takes over a page that an
+    // older one served, reload once so the page runs the new code at once (otherwise only after the next visit).
+    const hadController = !!navigator.serviceWorker.controller;
+    let reloaded = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (!hadController || reloaded) return;
+      reloaded = true; location.reload();
+    });
+    navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' })
+      .then((reg) => reg.update().catch(() => {}))
+      .catch((err) => console.warn('Offline support unavailable', err));
   });
 }
 
