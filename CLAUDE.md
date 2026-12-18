@@ -35,7 +35,7 @@ A themeable digital photobooth web app. It makes nostalgic printed photobooth st
 - Themes, in switcher order: **Minimal Editorial** (the clean baseline), **Y2K Digicam**, **Retro Rock** (70s
   indie-rock den; the mockup's "Retro Indie", renamed by the owner), **A Little Artsy** (id `artsy`; the romantic vintage
   scrapbook room; the mockup's "Scrapbook Edition", named by the owner).
-- Landing page: an interactive **pop-up paper diorama** (papercraft kit on Three.js) on large screens with WebGL; a **2.5D textured landing** on phones. Pick the mode by screen size and capability (`js/device.js`), not by device type. The fallback is a **sharp, high-resolution still image**, rendered from the same paper scene.
+- Landing page: an interactive **pop-up paper diorama** (papercraft kit on Three.js) on large screens with WebGL; a **2.5D textured landing** on phones. Pick the mode by screen size and capability (`js/device.js`), not by device type: the **screen's** short side ≥ 700 px (not the window's, so an iPad held sideways under Safari's bars keeps the turnable 3D scene) and the window's ≥ 480 px (Slide Over gets the phone landing). The fallback is a **sharp, high-resolution still image**, rendered from the same paper scene.
 - Clickable elements on the landing page are **2D elements printed with visible thickness**, shared by the 3D, 2.5D and fallback modes.
 - The theme switcher lives on the landing page (steps to the next theme). On phones the masthead keeps the gallery link,
   Themes and sound (the curtain is the way in, so "Enter booth" is hidden there). Every masthead also has **Themes**, which
