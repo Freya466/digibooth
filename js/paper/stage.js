@@ -50,7 +50,10 @@ export async function mountPaperStage(container, theme, { tags = [], door = null
     const rect = container.getBoundingClientRect();
     const tall = rect.height > rect.width, coarse = matchMedia('(pointer: coarse)').matches;
     // touch screens (tablets) draw at up to 1.5x: the lens blur costs per pixel, and smooth turning matters more
-    H = createHarness({ ...mod.settings({ tall, coarse }), container: el, autoOpen: false, maxPixelRatio: coarse ? 1.5 : 2 });
+    const opts = mod.settings({ tall, coarse });
+    // tablets: no MSAA and a float depth texture, so the focus blur doesn't band on iPad Safari (see PaperPost)
+    if (coarse) opts.lens = { ...opts.lens, samples: 0, depthFloat: true };
+    H = createHarness({ ...opts, container: el, autoOpen: false, maxPixelRatio: coarse ? 1.5 : 2 });
     const world = mod.build(H);
     H.start();
     const report = bakeReport();

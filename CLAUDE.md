@@ -97,7 +97,9 @@ A themeable digital photobooth web app. It makes nostalgic printed photobooth st
   door button over the doorway glows twice as a hint; a tap fades in the baked curtain-open picture, then zooms in.
 - Hotspots in theme.json: `anchor` is a point in paper units the tag is pinned to; `anchorPortrait` overrides it for
   tall screens. `place: "nav"` puts it in the masthead. `filter` preselects a filter on the camera screen.
-- Tablets and phones get lighter settings (fewer lens taps, less ambient occlusion, pixel ratio capped at 1.5).
+- Tablets and phones get lighter settings (fewer lens taps, less ambient occlusion, pixel ratio capped at 1.5), and the
+  lens draws without MSAA into a float depth texture (`samples: 0, depthFloat: true`, a marked `Digibooth:` patch in
+  `PaperPost`): iPad Safari banded the focus blur in streaks with the multisampled depth.
 - Glowing prints (`P.glow`) shine in the kit's warm yellow by default. For a colour of its own, paint the glow mask in
   that colour and set the card's emissive to white (see `neon()` / `lit()` in `themes/y2k/paper.js`).
 
