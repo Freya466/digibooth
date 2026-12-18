@@ -53,6 +53,10 @@ export async function mountPaperStage(container, theme, { tags = [], door = null
     const opts = mod.settings({ tall, coarse });
     // tablets: no MSAA and a float depth texture, so the focus blur doesn't band on iPad Safari (see PaperPost)
     if (coarse) opts.lens = { ...opts.lens, samples: 0, depthFloat: true };
+    // ?lens=ao:0,maxBlur:0 overrides lens settings for a test on a real device (e.g. iPad Safari streaks)
+    for (const kv of (new URLSearchParams(location.search).get('lens') ?? '').split(',').filter(Boolean)) {
+      const [k, v] = kv.split(':'); if (k && v !== undefined) opts.lens = { ...opts.lens, [k]: v === 'true' ? true : v === 'false' ? false : +v };
+    }
     H = createHarness({ ...opts, container: el, autoOpen: false, maxPixelRatio: coarse ? 1.5 : 2 });
     const world = mod.build(H);
     H.start();
