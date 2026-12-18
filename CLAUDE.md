@@ -104,6 +104,10 @@ A themeable digital photobooth web app. It makes nostalgic printed photobooth st
   blur) is a 16×16 tile of small whole numbers (a marked `Digibooth:` patch): the usual `fract(52.98 * fract(dot(p, …)))`
   hashes lose precision on iPad GPUs, so every pixel of a row got the same rotation and soft shadows striped
   horizontally on dark floors. Keep any new noise in the kit to small integers too.
+- **`?debug` test panel** (`js/paper/debug.js`, mounted by the stage): reports the app version, the GPU, its float
+  precision and a GPU noise test, and switches one suspect at a time (shadows soft/hard/off, `post=off`, `lens=…`,
+  `normal=off`, `flat`, `aniso`, `mips=off`, `bias`, `smap`, `pr`, `live`); Apply reloads with those URL settings,
+  which the harness and stage read. Built to chase the iPad-only streaks on real devices; harmless otherwise.
 - Glowing prints (`P.glow`) shine in the kit's warm yellow by default. For a colour of its own, paint the glow mask in
   that colour and set the card's emissive to white (see `neon()` / `lit()` in `themes/y2k/paper.js`).
 

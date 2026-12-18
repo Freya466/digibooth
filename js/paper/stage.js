@@ -26,7 +26,7 @@ export async function mountPaperStage(container, theme, { tags = [], door = null
   tagLayer.append(...tags.map((t) => t.el));
   if (door) tagLayer.append(door);
 
-  let H = null, frameId = 0, alive = true;
+  let H = null, frameId = 0, alive = true, dropDebug = null;
   const timers = new Set();
   const later = (fn, ms) => { const t = setTimeout(() => { timers.delete(t); fn(); }, ms); timers.add(t); };
   const offs = [];
@@ -36,6 +36,7 @@ export async function mountPaperStage(container, theme, { tags = [], door = null
     cancelAnimationFrame(frameId);
     for (const t of timers) clearTimeout(t);
     for (const off of offs.splice(0)) off();
+    dropDebug?.(); dropDebug = null;
     H?.dispose();
     el.remove();
     tagLayer.remove();
@@ -57,9 +58,11 @@ export async function mountPaperStage(container, theme, { tags = [], door = null
     for (const kv of (new URLSearchParams(location.search).get('lens') ?? '').split(',').filter(Boolean)) {
       const [k, v] = kv.split(':'); if (k && v !== undefined) opts.lens = { ...opts.lens, [k]: v === 'true' ? true : v === 'false' ? false : +v };
     }
-    H = createHarness({ ...opts, container: el, autoOpen: false, maxPixelRatio: coarse ? 1.5 : 2 });
+    const SP = new URLSearchParams(location.search);
+    H = createHarness({ ...opts, container: el, autoOpen: false, maxPixelRatio: +SP.get('pr') || (coarse ? 1.5 : 2) });
     const world = mod.build(H);
     H.start();
+    if (SP.has('debug')) import('./debug.js').then((m) => m.mountDebug(el, H)).then((off) => { if (alive) dropDebug = off; else off(); }).catch((e) => console.warn('debug panel', e));
     const report = bakeReport();
     if (mode === 'record') window.__paperBake = { export: exportBake, report: () => report };
     else { endBake(); window.__paperBake = { report: () => report }; }

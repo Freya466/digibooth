@@ -509,6 +509,35 @@ export function createHarness({ bounds = { x0: -64, x1: 64, z0: -62, z1: 38 }, g
     if (Q.get('shadow') !== 'hard') enableSoftShadows(lights.key, { softness: L.softness, maxPenumbra: L.maxPenumbra });
     const post = new PaperPost(renderer, scene, camera, { haze: '#d8bf8e', hazeStart: 34, hazeEnd: 95, hazeAmount: 0.3, focusBand: 0.3, ramp: 0.3, maxBlur: 18,
       tint: [1.03, 0.985, 0.98], saturation: 0.96, greenDesat: 0.3, exposure: 0.82, contrast: 1.18, vignette: 0.03, ...lens });
+    // Digibooth: test switches for a real device, set from the ?debug panel (js/paper/debug.js). URL-only, off by default.
+    if (+Q.get('smap')) lights.key.shadow.mapSize.set(+Q.get('smap'), +Q.get('smap'));
+    if (+Q.get('bias')) { lights.key.shadow.bias *= +Q.get('bias'); lights.key.shadow.normalBias *= +Q.get('bias'); }
+    const POST_OFF = Q.get('post') === 'off';
+    const TEST = ['normal', 'flat', 'aniso', 'mips'].some((k) => Q.has(k)) ? { mats: new WeakSet(), texs: new WeakSet(), n: 0 } : null;
+    const TEX_KEYS = ['map', 'normalMap', 'alphaMap', 'emissiveMap', 'roughnessMap', 'bumpMap'];
+    function testMaterials() {
+      scene.traverse((o) => {
+        if (!o.material) return;
+        const list = Array.isArray(o.material) ? o.material : [o.material];
+        list.forEach((m, i) => {
+          if (TEST.mats.has(m)) return;
+          if (Q.get('normal') === 'off' && m.normalMap) { m.normalMap = null; m.needsUpdate = true; }
+          for (const k of TEX_KEYS) {
+            const t = m[k]; if (!t || TEST.texs.has(t)) continue; TEST.texs.add(t);
+            if (Q.get('aniso')) t.anisotropy = +Q.get('aniso');
+            if (Q.get('mips') === 'off') { t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; }
+            if (Q.get('aniso') || Q.get('mips')) t.needsUpdate = true;
+          }
+          TEST.mats.add(m);
+          if (Q.has('flat') && !m.isMeshBasicMaterial && (m.isMeshStandardMaterial || m.isMeshLambertMaterial || m.isMeshPhongMaterial || m.isMeshPhysicalMaterial)) {
+            const b = new THREE.MeshBasicMaterial({ map: m.map, color: m.color, alphaMap: m.alphaMap, transparent: m.transparent, opacity: m.opacity,
+              alphaTest: m.alphaTest, side: m.side, depthWrite: m.depthWrite });
+            TEST.mats.add(b);
+            if (Array.isArray(o.material)) o.material[i] = b; else o.material = b;
+          }
+        });
+      });
+    }
     // Moods, and light that changes over time. H.mixMood(a, b = a, k = 0) applies mood a blended k (0..1) of the way to
     // mood b: names in `moods`, 'day' (the light this world was built with) or mood objects { key, ki, dir, fill, fi,
     // sky, skyG, si, leak, wrap, glow, lamp, post: { ...lens and grade keys } }; a key a mood leaves out takes the day
@@ -849,7 +878,8 @@ export function createHarness({ bounds = { x0: -64, x1: 64, z0: -62, z1: 38 }, g
           post.focus.copy(target);
         }
       }
-      post.render(time);
+      if (TEST && TEST.n++ % 30 === 0 && TEST.n < 1800) testMaterials();
+      if (POST_OFF) renderer.render(scene, camera); else post.render(time);
     }
     // ?safe=: a vertical platform's UI-safe area (buttons, caption) and the feed crops (4:5, 3:4, 1:1) over a 9:16
     // frame, as fractions [top, right, bottom, left] (references/formats.md); a preview aid, never part of the render
