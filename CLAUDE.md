@@ -100,6 +100,10 @@ A themeable digital photobooth web app. It makes nostalgic printed photobooth st
 - Tablets and phones get lighter settings (fewer lens taps, less ambient occlusion, pixel ratio capped at 1.5), and the
   lens draws without MSAA into a float depth texture (`samples: 0, depthFloat: true`, a marked `Digibooth:` patch in
   `PaperPost`): iPad Safari banded the focus blur in streaks with the multisampled depth.
+- The kit's screen-space noise (`orIGN` for the soft-shadow sample rotation, `ign` for AO, `hash12` for the focus
+  blur) is a 16×16 tile of small whole numbers (a marked `Digibooth:` patch): the usual `fract(52.98 * fract(dot(p, …)))`
+  hashes lose precision on iPad GPUs, so every pixel of a row got the same rotation and soft shadows striped
+  horizontally on dark floors. Keep any new noise in the kit to small integers too.
 - Glowing prints (`P.glow`) shine in the kit's warm yellow by default. For a colour of its own, paint the glow mask in
   that colour and set the card's emissive to white (see `neon()` / `lit()` in `themes/y2k/paper.js`).
 
