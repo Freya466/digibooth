@@ -4,6 +4,7 @@
 // It changes nothing unless the page is opened with ?debug.
 
 const SWITCHES = [
+  { key: 'bare', label: 'Page layers over the scene', options: [['', 'shown (normal)'], ['1', 'hidden (tags, corners, caption, switcher)']] },
   { key: 'bg', label: 'Background colour', options: [['', 'normal'], ['pink', 'bright pink']] },
   { key: 'depth', label: 'Depth buffer', options: [['', 'float (normal)'], ['24', '24-bit'], ['msaa', 'multisampled']] },
   { key: 'clear', label: 'Clearing each frame', options: [['', 'normal'], ['strict', 'forced full clear']] },
@@ -69,7 +70,7 @@ export async function mountDebug(container, H) {
   const caches_ = await (self.caches?.keys?.() ?? Promise.resolve([])).catch(() => []);
   const r = H.renderer;
   const info = [
-    `App: ${caches_.filter((k) => k.startsWith('digibooth-')).join(', ') || 'no offline copy'} (panel build 1.5.12)`,
+    `App: ${caches_.filter((k) => k.startsWith('digibooth-')).join(', ') || 'no offline copy'} (panel build 1.5.13)`,
     `Screen ${screen.width}×${screen.height}, window ${innerWidth}×${innerHeight}, device pixels ${devicePixelRatio}, drawing at ${r.getPixelRatio()}`,
     `Shadow map ${H.renderer.shadowMap.enabled ? 'on' : 'off'}, settings: ${[...Q].filter(([k]) => k !== 'debug').map(([k, v]) => v ? `${k}=${v}` : k).join(' ') || 'normal'}`,
     ...deviceReport(),
@@ -99,7 +100,8 @@ export async function mountDebug(container, H) {
   for (const s of SWITCHES) {
     const lab = document.createElement('label'); lab.textContent = s.label; lab.htmlFor = 'dbg-' + s.key;
     const sel = document.createElement('select'); sel.id = 'dbg-' + s.key;
-    const cur = s.key === 'live' ? (Q.has('live') ? '1' : '') : (Q.get(s.key) ?? '');
+    const flag = s.key === 'live' || s.key === 'bare';
+    const cur = flag ? (Q.has(s.key) ? '1' : '') : (Q.get(s.key) ?? '');
     for (const [v, t] of s.options) { const o = new Option(t, v); o.selected = v === cur; sel.add(o); }
     selects[s.key] = sel; grid.append(lab, sel);
   }
@@ -110,7 +112,7 @@ export async function mountDebug(container, H) {
   btn('Apply', () => {
     const q = new URLSearchParams(); q.set('debug', '');
     const theme = document.documentElement.dataset.theme; if (theme) q.set('theme', theme);
-    for (const [k, sel] of Object.entries(selects)) if (sel.value) q.set(k, k === 'live' ? '' : sel.value);
+    for (const [k, sel] of Object.entries(selects)) if (sel.value) q.set(k, k === 'live' || k === 'bare' ? '' : sel.value);
     location.replace(location.pathname + '?' + q.toString().replace(/=(&|$)/g, '$1') + location.hash);
   });
   btn('Reset all', () => { for (const sel of Object.values(selects)) sel.value = ''; });
@@ -128,5 +130,12 @@ export async function mountDebug(container, H) {
 
   for (const e of ['pointerdown', 'wheel', 'keydown', 'touchstart']) box.addEventListener(e, (ev) => ev.stopPropagation());
   document.body.append(box);
-  return () => box.remove();
+  // ?bare: hide every page element drawn over the scene, to test the browser's compositing of those layers
+  let bare = null;
+  if (Q.has('bare')) {
+    bare = document.createElement('style');
+    bare.textContent = '.stage-tags, .hero::after, .hero::before, .curl, [class*="switch"], .hero-caption, .entrance-caption { display: none !important; } .hero { isolation: auto !important; }';
+    document.head.append(bare);
+  }
+  return () => { box.remove(); bare?.remove(); };
 }
